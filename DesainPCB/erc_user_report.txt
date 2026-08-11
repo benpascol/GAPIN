@@ -1,0 +1,57 @@
+ERC report (2026-08-06T10:04:25, Encoding UTF8)
+Report includes: Errors, Warnings
+
+***** Sheet /
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error
+    @(76.20 mm, 54.61 mm): Symbol #PWR09 Pin 1 [Power input, Line]
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error
+    @(86.36 mm, 88.90 mm): Symbol #PWR01 Pin 1 [Power input, Line]
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error
+    @(86.36 mm, 91.44 mm): Symbol #PWR02 Pin 1 [Power input, Line]
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(62.23 mm, 59.69 mm): Label 'MODEM_TX'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(62.23 mm, 62.23 mm): Label 'MODEM_RX'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(62.23 mm, 64.77 mm): Label 'MODEM_POWER'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(64.77 mm, 74.93 mm): Label 'RS485_RX'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(64.77 mm, 77.47 mm): Label 'RS485_TX'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(177.80 mm, 53.34 mm): Label 'I2C_SCL (IO22)'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(177.80 mm, 60.96 mm): Label 'I2C_SDA (IO21)'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(177.80 mm, 63.50 mm): Label 'RS485_RX (IO19)'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(177.80 mm, 66.04 mm): Label 'RS485_TX (IO18)'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(177.80 mm, 76.20 mm): Label 'MODEM_PWR (IO4)'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(177.80 mm, 93.98 mm): Label 'MODEM_TX (IO27)'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(177.80 mm, 96.52 mm): Label 'MODEM_RX (IO26)'
+
+ ** ERC messages: 15  Errors 3  Warnings 12
+
+ ** Ignored checks:
+    - Global label only appears once in the schematic
+    - Four connection points are joined together
+    - SPICE model issue
+    - Assigned footprint doesn't match footprint filters

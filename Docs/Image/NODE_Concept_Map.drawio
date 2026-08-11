@@ -1,0 +1,127 @@
+<mxfile host="app.diagrams.net" modified="2026-08-05T00:00:00Z" agent="Antigravity" version="21.0.0" type="device">
+  <diagram name="Concept Map" id="concept-map-node">
+    <mxGraphModel dx="1400" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" value="NODE - Sistem Monitoring Gardu Pintar (Data Lineage &amp; ML Concept Map)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="280" y="40" width="800" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- kWh Meter (Gardu) -->
+        <mxCell id="meter-group" value="Infrastruktur Fisik" style="swimlane;fontStyle=1;align=center;verticalAlign=top;horizontal=1;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="120" width="200" height="340" as="geometry" />
+        </mxCell>
+        <mxCell id="kwh-meter" value="kWh Meter&#xa;(Gardu Distribusi)&#xa;FORT FCN300 (3-Fasa)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="80" y="240" width="120" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- NODE (IoT Gateway) -->
+        <mxCell id="node-group" value="NODE (IoT Gateway Edge)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;horizontal=1;startSize=30;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="320" y="120" width="360" height="340" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="rtc" value="DS3231 (RTC)&#xa;Precision Timestamp" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="450" y="150" width="120" height="40" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="sht31" value="SHT31 (Temp)&#xa;Suhu Gardu" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffcccc;strokeColor=#ff0000;" vertex="1" parent="1">
+          <mxGeometry x="450" y="200" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="esp32" value="ESP32-WROOM-32U&#xa;(Microcontroller)&#xa;[Quality Gating &amp; Lineage]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="420" y="270" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="rs485" value="XY-017&#xa;(RS485 Converter)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="340" y="370" width="110" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="modem" value="SIMCom A7670C&#xa;(Modem 4G)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="540" y="370" width="110" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Cloud / Server -->
+        <mxCell id="cloud-group" value="Infrastruktur Cloud, Analytics &amp; Frontend" style="swimlane;fontStyle=1;align=center;verticalAlign=top;horizontal=1;startSize=30;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="740" y="120" width="580" height="340" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="mqtt-broker" value="MQTT Broker&#xa;(Message Queue)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="780" y="170" width="110" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ingestion" value="Next.js Ingestion Service&#xa;(Data Validator)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="960" y="180" width="150" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="postgres" value="PostgreSQL&#xa;(Time-Series DB)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="975" y="310" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="dashboard" value="Next.js Dashboard&#xa;(UI &amp; Monitoring)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="760" y="320" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ml-engine" value="ML Engine (Python)&#xa;Isolation Forest / XGBoost" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="1140" y="320" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Connections (Arrows) -->
+        
+        <!-- Meter to RS485 -->
+        <mxCell id="conn-meter-rs485" value="Modbus RTU&#xa;(Data Kelistrikan)" style="endArrow=classic;startArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#666666;" edge="1" parent="1" source="kwh-meter" target="rs485">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="140" y="395" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- Inside NODE -->
+        <mxCell id="conn-rs485-esp" value="UART2" style="endArrow=classic;startArrow=classic;html=1;rounded=0;strokeWidth=1;strokeColor=#666666;fontSize=10;" edge="1" parent="1" source="rs485" target="esp32">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="conn-modem-esp" value="UART1" style="endArrow=classic;startArrow=classic;html=1;rounded=0;strokeWidth=1;strokeColor=#666666;fontSize=10;" edge="1" parent="1" source="modem" target="esp32">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="conn-rtc-esp" value="I2C" style="endArrow=classic;html=1;rounded=0;strokeWidth=1;strokeColor=#666666;fontSize=10;" edge="1" parent="1" source="rtc" target="esp32">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="conn-sht-esp" value="I2C" style="endArrow=classic;html=1;rounded=0;strokeWidth=1;strokeColor=#ff0000;fontSize=10;" edge="1" parent="1" source="sht31" target="esp32">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <!-- NODE to Cloud -->
+        <mxCell id="conn-modem-cloud" value="4G LTE&#xa;(Kanonik &amp; Temp)" style="shape=flexArrow;endArrow=classic;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;width=10;endSize=6;" edge="1" parent="1" source="modem" target="mqtt-broker">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="700" y="395" />
+              <mxPoint x="700" y="210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- Broker to Ingestion -->
+        <mxCell id="conn-broker-ingest" value="Subscribe Data" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#666666;" edge="1" parent="1" source="mqtt-broker" target="ingestion">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Broker to Dashboard (TEMP BYPASS) -->
+        <mxCell id="conn-broker-dash-temp" value="Subscribe Temp (Bypass)" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#ff0000;dashed=1;" edge="1" parent="1" source="mqtt-broker" target="dashboard">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Ingestion to DB -->
+        <mxCell id="conn-ingest-db" value="Normalize &amp; Write" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#666666;" edge="1" parent="1" source="ingestion" target="postgres">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- DB to Dashboard -->
+        <mxCell id="conn-db-dash" value="Read 3-Fasa" style="endArrow=classic;startArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#666666;" edge="1" parent="1" source="postgres" target="dashboard">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- DB to ML -->
+        <mxCell id="conn-db-ml" value="Read ml_feature_snapshot" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#666666;strokeDashArray=5 5;" edge="1" parent="1" source="postgres" target="ml-engine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,171 @@
+<mxfile host="app.diagrams.net" modified="2026-08-05T00:00:00Z" agent="Antigravity" version="21.0.0" type="device">
+  <diagram name="Flowchart" id="flowchart-node">
+    <mxGraphModel dx="1200" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <mxCell id="title" value="Flowchart Alur Passing Data NODE (Ontology Data Lineage)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="210" y="20" width="600" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Nodes -->
+        <mxCell id="start" value="START&#xa;(Siklus 30 Menit)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="340" y="80" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="read-rtc" value="Baca Waktu (RTC) &amp;&#xa;Suhu (SHT31)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="340" y="180" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="req-modbus" value="Kirim Request Modbus&#xa;(Read Input Register)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="340" y="280" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dec-meter" value="Balasan&#xa;Meter OK?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="350" y="380" width="120" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- RETRY MECHANISM -->
+        <mxCell id="dec-retry" value="Retry &lt; 3x?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="170" y="380" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="fmt-err" value="Bentuk JSON Error&#xa;(Quality: INVALID/TIMEOUT)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="140" y="500" width="180" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ext-data" value="Ekstraksi Data Modbus&#xa;(3-Fasa Tanpa Netral)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="340" y="500" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="fmt-json" value="Bentuk 2 Payload JSON&#xa;(Kanonik &amp; Temp)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="330" y="600" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="conn-mqtt" value="Buka TCP &amp; Autentikasi&#xa;MQTT (Modem 4G)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="340" y="700" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dec-net" value="Koneksi&#xa;Sukses?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="350" y="800" width="120" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="err-net" value="Simpan ke Buffer&#xa;(Store &amp; Forward)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="540" y="720" width="120" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="pub-mqtt" value="Publish JSON ke&#xa;Cloud Server" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="920" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cloud-ingest" value="Next.js Ingestion&#xa;(Validasi Data 3-Fasa)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="520" y="920" width="150" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="dashboard-alert" value="Next.js UI&#xa;(Real-time Temp Alert)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="720" y="820" width="140" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="postgres-db" value="PostgreSQL&#xa;(Tulis Tabel)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="740" y="910" width="100" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sleep" value="Modem Masuk&#xa;Sleep Mode" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="340" y="1040" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="end" value="END&#xa;(Tunggu Interupsi)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="340" y="1140" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e1" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;" edge="1" parent="1" source="start" target="read-rtc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;" edge="1" parent="1" source="read-rtc" target="req-modbus">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;" edge="1" parent="1" source="req-modbus" target="dec-meter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="e4" value="Ya" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;align=left;verticalAlign=bottom;" edge="1" parent="1" source="dec-meter" target="ext-data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="Tidak" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;align=center;verticalAlign=bottom;" edge="1" parent="1" source="dec-meter" target="dec-retry">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <!-- Retry edges -->
+        <mxCell id="e_retry_ya" value="Ya" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;align=right;verticalAlign=bottom;" edge="1" parent="1" source="dec-retry" target="req-modbus">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="230" y="310" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_retry_tidak" value="Tidak" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;align=center;verticalAlign=bottom;" edge="1" parent="1" source="dec-retry" target="fmt-err">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_fmt_err_to_mqtt" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;dashed=1;" edge="1" parent="1" source="fmt-err" target="conn-mqtt">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="230" y="730" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e6" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;" edge="1" parent="1" source="ext-data" target="fmt-json">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;" edge="1" parent="1" source="fmt-json" target="conn-mqtt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;" edge="1" parent="1" source="conn-mqtt" target="dec-net">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e9" value="Ya" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;align=left;verticalAlign=bottom;" edge="1" parent="1" source="dec-net" target="pub-mqtt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="Tidak" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;align=center;verticalAlign=bottom;" edge="1" parent="1" source="dec-net" target="err-net">
+          <mxGeometry relative="1" as="geometry">
+             <Array as="points">
+              <mxPoint x="600" y="840" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10b" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;dashed=1;" edge="1" parent="1" source="err-net" target="sleep">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="600" y="1070" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Cloud Extensions -->
+        <mxCell id="e_pub_cloud" value="Terima Data (3-Fasa)" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;dashed=1;" edge="1" parent="1" source="pub-mqtt" target="cloud-ingest">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pub_dash" value="Topik: Temp" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;dashed=1;strokeColor=#ff0000;fontColor=#ff0000;" edge="1" parent="1" source="pub-mqtt" target="dashboard-alert">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="850" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_cloud_db" value="Tulis" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;" edge="1" parent="1" source="cloud-ingest" target="postgres-db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e11" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;" edge="1" parent="1" source="pub-mqtt" target="sleep">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;" edge="1" parent="1" source="sleep" target="end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
