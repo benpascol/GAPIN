@@ -13,11 +13,12 @@ Buku ini adalah hukum tertinggi dan aturan main dalam pengembangan proyek **GAPI
 
 ## 📝 Pilar 2: Aturan Manajemen Versi (Git & Commits Rules)
 1. **Gitflow Workflow (3 Level Branches):**
-   - **Level 1 (`main`):** DILARANG KERAS commit langsung. Hanya untuk kode *Production-Ready* yang stabil dan lolos uji fisik.
-   - **Level 2 (`develop`):** Cabang integrasi (Panci Rebusan). Tempat menggabungkan fitur-fitur dari anggota tim untuk diuji coba.
-   - **Level 3 (Feature Branches):** Area kerja utama. Selalu buat cabang baru dari `develop` dengan format `nama-orang/nama-fitur` (misal: `ben/modbus`, `fiola/dashboard`).
+   - **Level 1 (`main`):** Titik puncak (*The Peak*). DILARANG KERAS commit langsung. Hanya untuk kode final yang sudah bebas *bug* di `develop` dan siap untuk di-*deploy* ke gardu.
+   - **Level 2 (`develop`):** Cabang pengujian (Panci Rebusan). Tempat menggabungkan fitur-fitur dari anggota tim untuk dites integrasinya. **PERHATIAN: Pembaruan dokumen *Trinity* (`WHITEBOARD.md`, `RULEBOOK.md`, `README.md`) HANYA boleh dilakukan di branch ini**, bukan di branch personal, untuk mencegah *merge conflict*.
+   - **Level 3 (Personal/Feature Branches):** Area kerja lokal. "Branch personal" BUKAN berarti membuat branch permanen di server, melainkan waktu dan ruang di mana kita mengedit kode kita sendiri di *device* kita sendiri secara lokal. Format penamaan: `nama-orang/nama-fitur`. Jika sudah beres, kode dari sini di-*Pull Request* (PR) ke `develop`.
 
 2. **Protokol Khusus Agen AI (Wajib Dipatuhi oleh AI / Antigravity):**
+   - **TRINITY ANALYSIS:** Kamu (AI) **WAJIB** membaca dan menganalisa isi `WHITEBOARD.md`, `RULEBOOK.md`, dan `README.md` **sebelum** mulai menulis baris kode pertama, DAN **sesudah** selesai menulis kode untuk memastikan tidak ada aturan yang dilanggar.
    - **STOP & THINK:** Sebelum melakukan `git commit` atau `git push`, kamu (AI) WAJIB memeriksa sedang berada di *branch* mana dengan perintah `git branch`.
    - **VERIFIKASI BRANCH:** Pastikan kamu tidak berada di branch `main` atau `develop` saat ingin melakukan perubahan kode. Lakukan `git checkout` ke *feature branch* yang sesuai.
    - **MINTA IZIN DULU:** Kamu WAJIB bertanya secara eksplisit kepada Pascol (atau rekan yang kamu asistensi): *"Kode ini mau di-commit dengan pesan apa, dan mau di-push ke branch mana?"*. Dilarang keras melakukan eksekusi *push* secara sepihak!

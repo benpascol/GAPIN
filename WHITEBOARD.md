@@ -4,6 +4,9 @@
 > **Affected Areas:** Kode `src/main.cpp`, Wiring Hardware (MAX485).
 > **Success Criteria:** ESP32 dapat membaca data Tegangan dari memory register secara stabil tanpa rentetan error timeout `0xE2`, dan datanya cocok (233V) dengan layar fisik KWH Meter. *(Status: ACHIEVED)*
 
+> [!WARNING]
+> **ATURAN PEMBARUAN WHITEBOARD:** Dokumen ini HANYA BOLEH diedit dan di-*commit* di dalam branch `develop`. DILARANG KERAS mengedit dokumen ini di *Personal/Feature Branch* untuk menghindari *Merge Conflict*. Jika ada ide atau *log* bug baru, pindah (*checkout*) ke `develop`, tuliskan di sini, *commit*, lalu kembali ke branch kerjamu.
+
 ---
 
 # 💡 Section 2: Ideas to Discuss
