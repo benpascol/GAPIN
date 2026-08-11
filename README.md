@@ -12,7 +12,7 @@ Aplikasi ini bertindak sebagai *central controller* di lapangan:
 1. **ESP32 Microcontroller**: Berjalan menggunakan C++ (Framework Arduino) di environment **PlatformIO**. Menangani konektivitas WiFi/IoT (mendatang) dan logika pembacaan.
 2. **Module MAX485 (RS485 to TTL)**: Menjembatani sinyal serial dari ESP32 (UART) ke protokol diferensial RS485 yang dipahami oleh meteran industri.
 3. **KWH Meter Industri (Fort FCN3000)**: Sensor utama yang membaca tegangan 220V/380V. Terhubung via kabel twisted pair A dan B ke module MAX485.
-4. **Web Dashboard (Mendatang)**: Antarmuka pengguna berbasis **Next.js** untuk memonitor data kelistrikan secara *real-time*, modern, dan nyaman.
+4. **Web Dashboard (Next.js)**: Antarmuka pengguna berbasis **Next.js** terintegrasi di dalam monorepo (direktori `Code/webapp`) untuk memonitor data kelistrikan secara *real-time*, modern, dan nyaman.
 5. **Machine Learning Engine (Mendatang)**: Modul AI untuk menganalisa pola data kelistrikan dan memberikan insight otomatis untuk mempermudah operasional user.
 
 ### Tech Stack & Dependensi Hardware

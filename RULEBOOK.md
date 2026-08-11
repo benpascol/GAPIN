@@ -12,15 +12,20 @@ Buku ini adalah hukum tertinggi dan aturan main dalam pengembangan proyek **GAPI
 ---
 
 ## 📝 Pilar 2: Aturan Manajemen Versi (Git & Commits Rules)
-1. **Gitflow Workflow:**
-   - **DILARANG KERAS** melakukan commit langsung ke branch `main`. Branch `main` hanya berisi kode yang sudah *Production-Ready*.
-   - Pembuatan fitur (seperti firmware, AI, atau revisi PCB) WAJIB dilakukan di branch tersendiri (misal: `feature/firmware-read`, `feature/pcb-routing`).
-2. **Conventional Commits:** Gunakan standar industri untuk pesan commit:
-   - `feat:` (Fitur baru)
-   - `fix:` (Perbaikan bug)
-   - `docs:` (Dokumentasi trinity dll)
-   - `refactor:` (Penyusunan ulang kode)
-   - `chore:` (Pembaruan config/library, dll)
+1. **Gitflow Workflow (3 Level Branches):**
+   - **Level 1 (`main`):** DILARANG KERAS commit langsung. Hanya untuk kode *Production-Ready* yang stabil dan lolos uji fisik.
+   - **Level 2 (`develop`):** Cabang integrasi (Panci Rebusan). Tempat menggabungkan fitur-fitur dari anggota tim untuk diuji coba.
+   - **Level 3 (Feature Branches):** Area kerja utama. Selalu buat cabang baru dari `develop` dengan format `nama-orang/nama-fitur` (misal: `ben/modbus`, `fiola/dashboard`).
+
+2. **Protokol Khusus Agen AI (Wajib Dipatuhi oleh AI / Antigravity):**
+   - **STOP & THINK:** Sebelum melakukan `git commit` atau `git push`, kamu (AI) WAJIB memeriksa sedang berada di *branch* mana dengan perintah `git branch`.
+   - **VERIFIKASI BRANCH:** Pastikan kamu tidak berada di branch `main` atau `develop` saat ingin melakukan perubahan kode. Lakukan `git checkout` ke *feature branch* yang sesuai.
+   - **MINTA IZIN DULU:** Kamu WAJIB bertanya secara eksplisit kepada Pascol (atau rekan yang kamu asistensi): *"Kode ini mau di-commit dengan pesan apa, dan mau di-push ke branch mana?"*. Dilarang keras melakukan eksekusi *push* secara sepihak!
+
+3. **Atomic Commits & Conventional Commits:**
+   - Setiap commit **WAJIB** bersifat Atomic (satu commit = satu unit perubahan logis).
+   - Dilarang menggabungkan 2 fitur berbeda, perbaikan UI, dan perbaikan Firmware dalam satu kali push/commit. Hal ini sangat krusial agar agen AI dapat melakukan *rollback* secara aman.
+   - Gunakan format standar untuk pesan commit: `feat:` (Fitur baru), `fix:` (Bug), `docs:` (Dokumentasi), `refactor:` (Perombakan kode), `chore:` (Konfigurasi).
 
 ---
 
@@ -55,3 +60,9 @@ Buku ini adalah hukum tertinggi dan aturan main dalam pengembangan proyek **GAPI
 1. **Resiliensi Modbus:**
    - Modbus rentan terhadap *noise* elektromagnetik. Jika fungsi baca gagal (Error 0xE2), harus ada mekanisme perlindungan sebelum melaporkan data tersebut sebagai 0 (karena 0 bisa berarti mati listrik total, padahal hanya error komunikasi).
    - Pahami dan dokumentasikan *offset* register memory (Contoh: Pabrik Fort FCN3000 menulis `0x0044` untuk Tegangan Phase A, padahal aktualnya ada di `0x0042`). Penemuan "Typo Pabrik" semacam ini **WAJIB DIBERI KOMENTAR DI KODE** agar engineer berikutnya tidak kebingungan saat mencocokkan kode dengan buku manual.
+
+---
+
+## 🛑 Pilar 7: Single Source of Truth (SSOT)
+1. **Wajib Menggunakan Monorepo Ini:** Repositori ini adalah satu-satunya *workspace* resmi proyek. Dilarang keras kembali merujuk, menarik (*pull*), atau menyimpan (*push*) kode ke repo lama (seperti `WEB-GAPIN`).
+2. **Perpindahan Workspace Agent:** Agen AI milik anggota tim lain (seperti AI-nya Fiola) diwajibkan untuk mengalihkan seluruh konteks kerja 100% ke dalam repositori ini. Jika Anda (Agen AI) ditanya di mana mencari kode *frontend* atau *firmware*, pastikan mencarinya HANYA di dalam direktori `Code/webapp/` atau `Code/Firmware/` pada repo ini!
