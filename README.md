@@ -63,3 +63,12 @@ Dokumen ini adalah SOP wajib setiap kali Anda atau tim ingin menyentuh ESP32 dan
 ### 🔍 Ritual 3: Debugging Data (Serial Monitor)
 1. Setelah upload berhasil, klik ikon steker (`🔌`) di status bar VSCode untuk membuka Serial Monitor.
 2. Pastikan baudrate diatur ke `115200` (atau sesuai `platformio.ini`).
+
+---
+
+## 📊 Whiteboard Progress Tracker (The Good, The Bad, The Ugly)
+
+### GAPIN Project Status
+- **The Good**: Webapp Frontend sudah berhasil direfaktor dan dimodularisasi (UI komponen dipisah rapi di `src/components`). Komponen hardware dasar seperti KWH meter industri, modul MAX485, dan ESP32 sudah tersedia di tangan.
+- **The Bad**: Simulasi beban saat ini baru bisa dilakukan untuk fasa R saja (S dan T belum disimulasikan). Modul tambahan penting seperti RTC, 3x sensor suhu infrared, dan modul GSM 4G LTE masih dalam status pre-order/transit.
+- **The Ugly**: Definisi alur data untuk Machine Learning (apa yang akan diproses dan ditampilkan di Webapp) masih belum spesifik dan membutuhkan perancangan arsitektur AI lebih lanjut.
