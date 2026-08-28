@@ -1,69 +1,92 @@
 #include <Arduino.h>
-#include <ModbusMaster.h>
+#include <Wire.h>
+#include <Adafruit_MLX90614.h>
 
-// Definisikan Pin untuk Modul MAX485
-#define RXD2 16
-#define TXD2 17
-#define MAX485_RE_DE 4
+// Definisi Pin I2C ESP32
+#define I2C_SDA 21
+#define I2C_SCL 22
+#define LED_PIN 2  // LED Biru Onboard ESP32
 
-ModbusMaster node;
+Adafruit_MLX90614 mlx = Adafruit_MLX90614();
+bool mlxFound = false;
 
-void preTransmission() {
-  digitalWrite(MAX485_RE_DE, 1);
-}
-
-void postTransmission() {
-  digitalWrite(MAX485_RE_DE, 0);
+void scanI2CBus() {
+  Serial.println("\n[SCANNER] Memindai seluruh alamat I2C (0x01 - 0x7F)...");
+  byte count = 0;
+  for (byte i = 1; i < 127; i++) {
+    Wire.beginTransmission(i);
+    byte error = Wire.endTransmission();
+    if (error == 0) {
+      Serial.print("  -> DITEMUKAN: 0x");
+      if (i < 16) Serial.print("0");
+      Serial.print(i, HEX);
+      if (i == 0x5A) Serial.print(" (Sensor Suhu MLX90614 / GY-906)");
+      if (i == 0x68) Serial.print(" (RTC DS3231)");
+      Serial.println();
+      count++;
+    }
+  }
+  if (count == 0) {
+    Serial.println("  -> [HASIL]: Tidak ada perangkat I2C yang terdeteksi!");
+    Serial.println("  -> Tips: Cek apakah kabel SDA di GPIO 21, SCL di GPIO 22, VCC di 3.3V, GND di GND.");
+  } else {
+    Serial.printf("  -> [HASIL]: Selesai. Total %d perangkat ditemukan.\n", count);
+  }
+  Serial.println("--------------------------------------------------\n");
 }
 
 void setup() {
+  pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, HIGH); // Nyalakan LED tanda booting
+
   Serial.begin(115200);
-  pinMode(MAX485_RE_DE, OUTPUT);
-  digitalWrite(MAX485_RE_DE, 0);
+  delay(2000); // Jeda 2 detik agar Serial Monitor laptop siap menangkap teks
 
-  Serial2.begin(9600, SERIAL_8N1, RXD2, TXD2);
-  node.begin(1, Serial2);
-  node.preTransmission(preTransmission);
-  node.postTransmission(postTransmission);
+  Serial.println("\n\n==================================================");
+  Serial.println("  🔥 ESP32 BOOTING BERHASIL! (GAPIN SENSOR TEST)  ");
+  Serial.println("==================================================");
 
-  Serial.println("KWH Meter Fort FCN3000 Ready!");
-  Serial.println("Mengambil data Tegangan Phase R...");
+  // 1. Inisialisasi I2C dengan Timeout Anti-Hang
+  Serial.println("[1] Menginisialisasi Bus I2C pada SDA=21, SCL=22...");
+  Wire.begin(I2C_SDA, I2C_SCL);
+  Wire.setTimeOut(100); // Batas waktu 100ms agar tidak macet/hang jika kabel longgar
+
+  // 2. Jalankan I2C Scanner
+  scanI2CBus();
+
+  // 3. Inisialisasi Sensor MLX90614
+  Serial.println("[2] Menghubungkan ke Sensor MLX90614 di Alamat 0x5A...");
+  if (mlx.begin(0x5A, &Wire)) {
+    mlxFound = true;
+    Serial.println("  -> [STATUS]: MLX90614 SIAP DIGUNAKAN! ✅\n");
+  } else {
+    mlxFound = false;
+    Serial.println("  -> [STATUS]: Gagal inisialisasi MLX90614! ❌\n");
+  }
 }
 
 void loop() {
-  uint8_t result;
-  
-  Serial.println("======================================");
-  
-  // 1. MEMBACA TEGANGAN (VOLTAGE) PHASE R
-  // KOREKSI MANUAL: Buku pabrik salah ketik 0x0044, data aslinya di 0x0042!
-  result = node.readHoldingRegisters(0x0042, 2);
-  if (result == node.ku8MBSuccess) {
-    uint32_t rawData = (node.getResponseBuffer(0) << 16) | node.getResponseBuffer(1);
-    float voltageR = rawData / 10000.0;
-    Serial.print("Tegangan Phase R : ");
-    Serial.print(voltageR, 2);
-    Serial.println(" Volt");
+  // Kedipkan LED onboard sebagai tanda sistem berjalan normal (Heartbeat)
+  digitalWrite(LED_PIN, !digitalRead(LED_PIN));
+
+  if (mlxFound) {
+    double ambientTemp = mlx.readAmbientTempC();
+    double objectTemp = mlx.readObjectTempC();
+
+    Serial.print("🌡️ Suhu Udara (Ambient): ");
+    Serial.print(ambientTemp, 2);
+    Serial.print(" °C   |   🎯 Suhu Target Objek: ");
+    Serial.print(objectTemp, 2);
+    Serial.println(" °C");
   } else {
-    Serial.print("Gagal membaca Tegangan. Error: 0x");
-    Serial.println(result, HEX);
+    Serial.println("⏳ Menunggu sensor terhubung... (Coba periksa kabel jumper)");
+    // Coba re-scan jika belum ketemu
+    scanI2CBus();
+    if (mlx.begin(0x5A, &Wire)) {
+      mlxFound = true;
+      Serial.println("✅ Sensor MLX90614 akhirnya terdeteksi!");
+    }
   }
 
-  // 2. MEMBACA ARUS (CURRENT) PHASE R
-  // KOREKSI MANUAL: Buku pabrik tulis 0x0058, karena semua geser mundur 2, ini jadi 0x0056
-  delay(300); // Jeda santai biar nggak Timeout
-  result = node.readHoldingRegisters(0x0056, 2);
-  if (result == node.ku8MBSuccess) {
-    uint32_t rawData = (node.getResponseBuffer(0) << 16) | node.getResponseBuffer(1);
-    float currentR = rawData / 10000.0;
-    Serial.print("Arus Phase R     : ");
-    Serial.print(currentR, 2);
-    Serial.println(" Ampere");
-  } else {
-    Serial.print("Gagal membaca Arus. Error: 0x");
-    Serial.println(result, HEX);
-  }
-
-  Serial.println("======================================");
-  delay(2000); // Tunggu 2 detik sebelum ngukur lagi
+  delay(1000);
 }
