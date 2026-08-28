@@ -38,3 +38,17 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# 7. Android Project (Code/aplikasi)
+*.iml
+.gradle
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+.idea/
+**/build/
+*.apk
+*.aab
+
