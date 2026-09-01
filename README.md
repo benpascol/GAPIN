@@ -24,7 +24,7 @@ Sistem ini berfungsi sebagai sentral cerdas di gardu trafo distribusi PLN untuk 
                               │     (Custom 2-Layer PCB GAPIN)  │
                               │     [ Power Supply: 5V 3A SMPS ]│
                               └────────────────┬────────────────┘
-                                               │ (4G LTE / Indosat M2M / SIMCom A7670C)
+                                               │ (4G LTE / Indosat Cisco Jasper M2M)
                                                ▼
                                   [ MQTT Broker / Cloud Server ]
                                   (Payload JSON Short Keys ~140B)
@@ -33,6 +33,7 @@ Sistem ini berfungsi sebagai sentral cerdas di gardu trafo distribusi PLN untuk 
                       ▼                                                 ▼
           [ Web Dashboard (Next.js) ]                     [ Android App (Jetpack Compose) ]
           📁 Code/webapp/                                 📁 Code/aplikasi/
+          (Incl. Network & CSQ Card)                      (Incl. Network & CSQ Card)
 ```
 
 ### 🧩 Komponen Perangkat Keras:
@@ -44,7 +45,7 @@ Sistem ini berfungsi sebagai sentral cerdas di gardu trafo distribusi PLN untuk 
    - **Fasa S:** Alamat I2C `0x5B`
    - **Fasa T:** Alamat I2C `0x5C`
 5. **RTC DS3231:** Jam presisi real-time I2C (`0x68`) untuk *offline time-stamping*.
-6. **Modem 4G LTE (SIMCom A7670C):** Modul seluler IoT menggunakan kartu **Indosat M2M** (standar PLN AMR) dengan strategi transmisi *Always-On MQTT* (Keep-Alive 60s & *Instant Emergency Alert*).
+6. **Modem 4G LTE (SIMCom A7670C):** Modul seluler IoT menggunakan kartu **Indosat Cisco Jasper M2M** (MSISDN `0814-xxxx-xxxx`, ICCID `89620100001825576743`, aktif s/d 2037) dengan strategi transmisi *Always-On MQTT* (Keep-Alive 60s & *Instant Emergency Alert*).
 7. **Catu Daya (Power Supply):** Adaptor/SMPS Industri **5V 3A (15 Watt)** untuk menjamin stabilitas tanpa risiko *brownout* saat transmisi 4G.
 8. **Custom 2-Layer PCB:** Papan sirkuit cetak $114.50\text{ mm} \times 87.00\text{ mm}$ dengan jalur daya tebal 1.2mm dan lempengan Ground Plane (`B.Cu`).
 
@@ -61,11 +62,13 @@ Payload dikirim secara periodik (setiap 30 menit) serta seketika saat terjadi ko
   "vr": 220.5, "vs": 221.2, "vt": 219.8,
   "ir": 4.82,  "is": 0.0,   "it": 0.0,
   "tr": 31.4,  "ts_t": 29.8,"tt": 28.9,
-  "p": 1064,   "f": 50.0,   "st": 0
+  "p": 1064,   "f": 50.0,   "st": 0,
+  "csq": 24,   "kb": 2150
 }
 ```
 * **Ukuran per Transmisi:** $\approx 140\text{ Byte}$
 * **Estimasi Total Kuota Bulanan:** $\approx 2 - 3\text{ MB / bulan}$ (termasuk MQTT Keep-Alive).
+* **Network Health Tracking:** Melaporkan kekuatan sinyal seluler `csq` (0-31) dan akumulasi pemakaian kuota `kb` (tersimpan persisten di Flash NVS ESP32).
 
 ---
 
@@ -78,7 +81,7 @@ GAPIN/
 │   │   ├── src/main.cpp    # Master Controller Loop (Modbus 3-Fasa + 3x IR)
 │   │   └── platformio.ini  # Konfigurasi board & dependencies
 │   ├── webapp/             # Web Dashboard Operator (Next.js / TypeScript)
-│   │   └── src/components/ # Komponen UI Modular (Header, Phase, Thermal, Charts)
+│   │   └── src/components/ # Komponen UI Modular (Header, Phase, Thermal, Charts, NetworkCard)
 │   └── aplikasi/           # Aplikasi Mobile Android Teknisi (Kotlin / Jetpack Compose)
 │       └── app/src/main/   # UI Material 3, ViewModel, & Data Models
 ├── DesainPCB/              # Desain Hardware PCB 2-Layer (KiCad 8.0)
@@ -94,7 +97,7 @@ GAPIN/
 ## 🛠 Panduan Kompilasi & Pengujian Firmware
 
 ### 1. Prasyarat:
-* Pastikan **VS Code** terpasang dengan ekstensi **PlatformIO IDE**.
+* Pastikan **VS Code / Antigravity IDE** terpasang dengan ekstensi **PlatformIO IDE**.
 * Dependensi library otomatis diunduh saat build:
   * `4-20ma/ModbusMaster@^2.0.1`
   * `adafruit/Adafruit MLX90614 Library@^2.1.5`
@@ -118,6 +121,6 @@ GAPIN/
 ## 📊 Whiteboard Progress Tracker
 
 ### GAPIN Project Status
-- **The Good**: Desain PCB 2-Layer ($114.5 \times 87\text{ mm}$) 100% lulus audit. 3x Sensor suhu IR berhasil dialamatkan (`0x5A`, `0x5B`, `0x5C`) dan teruji live. PSU 5V 3A & Kartu Indosat M2M terverifikasi siap pakai. Webapp dan Aplikasi Android sudah siap menerima data JSON.
+- **The Good**: Desain PCB 2-Layer ($114.5 \times 87\text{ mm}$) 100% lulus audit. 3x Sensor suhu IR berhasil dialamatkan (`0x5A`, `0x5B`, `0x5C`) dan teruji live. PSU 5V 3A & Kartu Indosat Cisco Jasper M2M resmi (aktif s/d 2037) telah terverifikasi. Webapp dan Aplikasi Android siap dengan format JSON data telemetri.
 - **The Bad**: Simulasi beban di meja kerja saat ini baru mencakup 1 fasa (Fasa R $\approx 220\text{V}$), fasa S dan T akan aktif penuh saat dipasang di trafo 3-fasa PLN.
 - **The Ugly**: Integrasi transmisi 4G MQTT dari lapangan ke backend cloud perlu dipastikan tahan terhadap *signal loss* dan *network drops*.
