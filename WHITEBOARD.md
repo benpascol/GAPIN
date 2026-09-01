@@ -28,10 +28,11 @@
   - Menggunakan APN M2M (`m2m.indosat.com` / APN Korporat PLN).
   - Terintegrasi dengan ekosistem Cisco Jasper Control Center untuk pemantauan sesi IoT industri.
 
-### [Status: SELESAI] Desain Fitur Network & Connectivity Health Card
-- **Tanggal & Inisiator:** `[01-09-2026]` - Pascol & Agent
-- **Ide:** Menambahkan kartu status koneksi pada Webapp dan Android App untuk memantau kesehatan jaringan modem 4G di gardu besi tebal.
-- **Hasil & Keputusan:** **[SELESAI / TERTETAPKAN]**
+### [Status: TERINTEGRASI DI WEBAPP] Desain Fitur Network & Connectivity Health Card
+- **Tanggal & Inisiator:** `[01-09-2026]` - Pascol, Agent, & Noval Rangga Prasetyo
+- **Ide:** Menambahkan kartu status koneksi pada Webapp dan Android App untuk memantau kesehatan jaringan modem 4G dan kuota kartu SIM M2M di gardu.
+- **Hasil & Keputusan:** **[TERINTEGRASI DI WEBAPP]**
+  - **Implementasi UI Webapp (Noval):** Komponen visual sisa kuota SIM M2M Indosat, sinyal 4G LTE, dan status Cisco Jasper API telah ditambahkan di `HeaderPanel.tsx` dan `NodeTab.tsx` (`Code/webapp/`).
   - **Indikator Sinyal:** Parameter `csq` (0–31 / dBm) via AT-Command `AT+CSQ`.
   - **Data Usage Counter:** Penghitung pemakaian kuota mandiri di ESP32 (`kb`) disimpan ke memori Flash NVS (`Preferences.h`) agar tidak reset saat mati listrik.
   - **Jasper API Integration:** Kompatibel untuk penarikan data kuota otomatis via REST API Cisco Jasper di backend.
