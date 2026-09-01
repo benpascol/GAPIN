@@ -1,5 +1,5 @@
 import React from "react";
-import { Zap, Radio, ShieldCheck, MapPin, Globe, Sliders, Signal, Clock } from "lucide-react";
+import { Zap, Radio, ShieldCheck, MapPin, Globe, Sliders, Signal, Clock, Wifi } from "lucide-react";
 
 export interface Gardu {
   id: string;
@@ -77,6 +77,11 @@ export default function HeaderPanel({
               <span>{isLive ? "LIVE STREAM" : "PAUSED"}</span>
             </button>
 
+            <div className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold">
+              <Wifi className="h-4 w-4 text-amber-400" />
+              <span>SIM IoT (IM3): <strong>1.62 GB</strong> / 2.00 GB</span>
+            </div>
+
             <div className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-semibold">
               <ShieldCheck className="h-4 w-4" />
               <span>QUALITY: VALID</span>
@@ -103,6 +108,10 @@ export default function HeaderPanel({
           </div>
 
           <div className="flex items-center space-x-6 font-mono">
+            <span className="flex items-center space-x-1.5 bg-slate-950 px-2.5 py-1 rounded-md border border-slate-800">
+              <Wifi className="h-3.5 w-3.5 text-yellow-400" />
+              <span className="text-slate-300">Indosat M2M: <strong className="text-yellow-400">1.62 GB Sisa Kuota (81%)</strong></span>
+            </span>
             <span className="flex items-center space-x-1">
               <Signal className="h-3.5 w-3.5 text-emerald-400" />
               <span>4G LTE (-73 dBm)</span>
