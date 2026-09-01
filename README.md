@@ -22,10 +22,12 @@ Sistem ini berfungsi sebagai sentral cerdas di gardu trafo distribusi PLN untuk 
                               ┌─────────────────────────────────┐
                               │     ESP32 MASTER CONTROLLER     │
                               │     (Custom 2-Layer PCB GAPIN)  │
+                              │     [ Power Supply: 5V 3A SMPS ]│
                               └────────────────┬────────────────┘
-                                               │ (4G LTE / SIMCom A7670C)
+                                               │ (4G LTE / Indosat M2M / SIMCom A7670C)
                                                ▼
-                                      [ MQTT Broker / Cloud ]
+                                  [ MQTT Broker / Cloud Server ]
+                                  (Payload JSON Short Keys ~140B)
                                                │
                       ┌────────────────────────┴────────────────────────┐
                       ▼                                                 ▼
@@ -36,14 +38,34 @@ Sistem ini berfungsi sebagai sentral cerdas di gardu trafo distribusi PLN untuk 
 ### 🧩 Komponen Perangkat Keras:
 1. **ESP32 Microcontroller (DevKit V1 / WROOM-32U):** Otak pengendali firmware berbasis C++ di environment PlatformIO.
 2. **KWH Meter Industri (Fort FCN3000):** Pengukur parameter listrik 3-fasa berakurasi tinggi via Modbus RTU 9600 bps.
-3. **Konverter RS485 (MAX485):** Transceiver serial diferensial half-duplex dengan kendali otomatis arah data.
+3. **Konverter RS485 (MAX485):** Transceiver serial diferensial half-duplex dengan proteksi buffer flush pada pin DE/RE.
 4. **3x Sensor Suhu Infrared (MLX90614 / GY-906):** Sensor radiasi termal non-kontak terkalibrasi:
    - **Fasa R:** Alamat I2C `0x5A`
    - **Fasa S:** Alamat I2C `0x5B`
    - **Fasa T:** Alamat I2C `0x5C`
-5. **RTC DS3231:** Jam presisi real-time I2C (`0x68`) untuk time-stamping data offline.
-6. **Modem 4G LTE (SIMCom A7670C):** Modul komunikasi seluler berkecepatan tinggi untuk transmisi JSON data ke cloud.
-7. **Custom 2-Layer PCB:** Papan sirkuit cetak berukuran $114.50\text{ mm} \times 87.00\text{ mm}$ dengan jalur power tebal 1.2mm dan lempengan Ground Plane (`B.Cu`).
+5. **RTC DS3231:** Jam presisi real-time I2C (`0x68`) untuk *offline time-stamping*.
+6. **Modem 4G LTE (SIMCom A7670C):** Modul seluler IoT menggunakan kartu **Indosat M2M** (standar PLN AMR) dengan strategi transmisi *Always-On MQTT* (Keep-Alive 60s & *Instant Emergency Alert*).
+7. **Catu Daya (Power Supply):** Adaptor/SMPS Industri **5V 3A (15 Watt)** untuk menjamin stabilitas tanpa risiko *brownout* saat transmisi 4G.
+8. **Custom 2-Layer PCB:** Papan sirkuit cetak $114.50\text{ mm} \times 87.00\text{ mm}$ dengan jalur daya tebal 1.2mm dan lempengan Ground Plane (`B.Cu`).
+
+---
+
+## 📡 Format Payload Telemetri (JSON Level 1 - Short Keys)
+
+Payload dikirim secara periodik (setiap 30 menit) serta seketika saat terjadi kondisi darurat (*threshold alarm*):
+
+```json
+{
+  "id": "G01",
+  "ts": 1788244200,
+  "vr": 220.5, "vs": 221.2, "vt": 219.8,
+  "ir": 4.82,  "is": 0.0,   "it": 0.0,
+  "tr": 31.4,  "ts_t": 29.8,"tt": 28.9,
+  "p": 1064,   "f": 50.0,   "st": 0
+}
+```
+* **Ukuran per Transmisi:** $\approx 140\text{ Byte}$
+* **Estimasi Total Kuota Bulanan:** $\approx 2 - 3\text{ MB / bulan}$ (termasuk MQTT Keep-Alive).
 
 ---
 
@@ -53,7 +75,7 @@ Sistem ini berfungsi sebagai sentral cerdas di gardu trafo distribusi PLN untuk 
 GAPIN/
 ├── Code/
 │   ├── Firmware/           # Firmware ESP32 C++ (PlatformIO)
-│   │   ├── src/main.cpp    # Master Controller Loop (Modbus + 3x IR)
+│   │   ├── src/main.cpp    # Master Controller Loop (Modbus 3-Fasa + 3x IR)
 │   │   └── platformio.ini  # Konfigurasi board & dependencies
 │   ├── webapp/             # Web Dashboard Operator (Next.js / TypeScript)
 │   │   └── src/components/ # Komponen UI Modular (Header, Phase, Thermal, Charts)
@@ -62,7 +84,7 @@ GAPIN/
 ├── DesainPCB/              # Desain Hardware PCB 2-Layer (KiCad 8.0)
 │   ├── DesainPCB.kicad_pcb # Layout PCB, Footprint, & Edge.Cuts
 │   └── DesainPCB.kicad_sch # Skematik Sirkuit GAPIN
-├── Docs/                   # Dokumentasi, Gambar Desain, & Backup Kode
+├── Docs/                   # Dokumentasi, Estimasi Payload, Gambar & Blueprint
 ├── WHITEBOARD.md           # Grand Plan, Log Ide, & Status Tracker Proyek
 └── RULEBOOK.md             # Konstitusi Aturan Main & Gitflow Workflow
 ```
@@ -96,6 +118,6 @@ GAPIN/
 ## 📊 Whiteboard Progress Tracker
 
 ### GAPIN Project Status
-- **The Good**: Desain PCB 2-Layer ($114.5 \times 87\text{ mm}$) 100% lulus audit. 3x Sensor suhu IR berhasil dialamatkan (`0x5A`, `0x5B`, `0x5C`) dan teruji live. Webapp dan Aplikasi Android sudah termodularisasi dengan UI PLN modern. Modem 4G LTE A7670C sudah siap diuji.
+- **The Good**: Desain PCB 2-Layer ($114.5 \times 87\text{ mm}$) 100% lulus audit. 3x Sensor suhu IR berhasil dialamatkan (`0x5A`, `0x5B`, `0x5C`) dan teruji live. PSU 5V 3A & Kartu Indosat M2M terverifikasi siap pakai. Webapp dan Aplikasi Android sudah siap menerima data JSON.
 - **The Bad**: Simulasi beban di meja kerja saat ini baru mencakup 1 fasa (Fasa R $\approx 220\text{V}$), fasa S dan T akan aktif penuh saat dipasang di trafo 3-fasa PLN.
 - **The Ugly**: Integrasi transmisi 4G MQTT dari lapangan ke backend cloud perlu dipastikan tahan terhadap *signal loss* dan *network drops*.
