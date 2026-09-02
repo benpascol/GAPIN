@@ -36,18 +36,72 @@ Sistem ini berfungsi sebagai sentral cerdas di gardu trafo distribusi PLN untuk 
           (Incl. Network & CSQ Card)                      (Incl. Network & CSQ Card)
 ```
 
-### 🧩 Komponen Perangkat Keras:
-1. **ESP32 Microcontroller (DevKit V1 / WROOM-32U):** Otak pengendali firmware berbasis C++ di environment PlatformIO.
-2. **KWH Meter Industri (Fort FCN3000):** Pengukur parameter listrik 3-fasa berakurasi tinggi via Modbus RTU 9600 bps.
-3. **Konverter RS485 (MAX485):** Transceiver serial diferensial half-duplex dengan proteksi buffer flush pada pin DE/RE.
-4. **3x Sensor Suhu Infrared (MLX90614 / GY-906):** Sensor radiasi termal non-kontak terkalibrasi:
-   - **Fasa R:** Alamat I2C `0x5A`
-   - **Fasa S:** Alamat I2C `0x5B`
-   - **Fasa T:** Alamat I2C `0x5C`
-5. **RTC DS3231:** Jam presisi real-time I2C (`0x68`) untuk *offline time-stamping*.
-6. **Modem 4G LTE (SIMCom A7670C):** Modul seluler IoT menggunakan kartu **Indosat Cisco Jasper M2M** (MSISDN `0814-xxxx-xxxx`, ICCID `89620100001825576743`, aktif s/d 2037) dengan strategi transmisi *Always-On MQTT* (Keep-Alive 60s & *Instant Emergency Alert*).
-7. **Catu Daya (Power Supply):** Adaptor/SMPS Industri **5V 3A (15 Watt)** untuk menjamin stabilitas tanpa risiko *brownout* saat transmisi 4G.
-8. **Custom 2-Layer PCB:** Papan sirkuit cetak $114.50\text{ mm} \times 87.00\text{ mm}$ dengan jalur daya tebal 1.2mm dan lempengan Ground Plane (`B.Cu`).
+---
+
+## 🔌 Spesifikasi Pin & Skema Penyambungan Perangkat Keras
+
+### 📌 Tabel Pemetaan Pin ESP32 (Master Pinout):
+
+| Periferal / Modul | Pin Modul | Pin ESP32 | Protokol / Tegangan | Keterangan Fungsi |
+| :--- | :--- | :--- | :--- | :--- |
+| **Catu Daya Sistem** | `+5V` (VCC)<br>`GND` | `5V (VIN)`<br>`GND` | DC 5V 3A (SMPS) | Terminal Daya Utama `J9` + Elco $100\mu	ext{F}$ (`C1`) |
+| **KWH Meter (MAX485)** | `RO` (Receiver Out)<br>`DI` (Driver In)<br>`DE` & `RE` (Jumper)<br>`VCC` / `GND` | `GPIO 16 (RX2)`<br>`GPIO 17 (TX2)`<br>`GPIO 4`<br>`5V` / `GND` | UART2 (Serial2)<br>9600 bps, 8-N-1 | Komunikasi Modbus RTU ke KWH Meter Fort FCN3000 |
+| **3x Sensor IR Busbar**<br>*(MLX90614 GY-906)* | `SDA` (Semua)<br>`SCL` (Semua)<br>`VIN` (Semua)<br>`GND` (Semua) | `GPIO 21 (SDA)`<br>`GPIO 22 (SCL)`<br>`3.3V`<br>`GND` | I2C Bus (Paralel)<br>Frekuensi 100 kHz | • Fasa R: Alamat `0x5A`<br>• Fasa S: Alamat `0x5B`<br>• Fasa T: Alamat `0x5C` |
+| **RTC DS3231** | `SDA`<br>`SCL`<br>`VCC`<br>`GND` | `GPIO 21 (SDA)`<br>`GPIO 22 (SCL)`<br>`3.3V` / `5V`<br>`GND` | I2C Bus (Alamat `0x68`) | *Real-Time Clock* untuk *time-stamping* data |
+| **Modem 4G LTE**<br>*(SIMCom A7670C)* | `TXD`<br>`RXD`<br>`PWK / PEN`<br>`VIN`<br>`GND` | `GPIO 14 (RX1)`<br>`GPIO 27 (TX1)`<br>`GPIO 12`<br>`5V` (Direct PSU)<br>`GND` | UART1 (Serial1)<br>115200 bps | Telemetri Seluler MQTT (Indosat Cisco Jasper M2M) |
+| **Indikator Sistem** | Anoda (+) | `GPIO 2` | Digital Output | LED Heartbeat / Status Pemrosesan |
+
+---
+
+### 📐 Skema Sambungan Fisik (Wiring Diagram):
+
+#### 1. Rangkaian Komunikasi Modbus RS485 (KWH Meter $\leftrightarrow$ MAX485 $\leftrightarrow$ ESP32)
+```
+┌────────────────────────┐                   ┌────────────────────────┐                   ┌────────────────────────┐
+│  KWH METER FORT FCN3000│                   │      MODUL MAX485      │                   │     ESP32 DEVKIT V1    │
+├────────────────────────┤                   ├────────────────────────┤                   ├────────────────────────┤
+│ Terminal A (RS485+) ───┼───────────────────┼──► Pin A               │                   │                        │
+│ Terminal B (RS485-) ───┼───────────────────┼──► Pin B               │                   │                        │
+│                        │                   │                        │                   │                        │
+│                        │                   │    Pin RO (Data Keluar)├───────────────────┼──► GPIO 16 (RX2)       │
+│                        │                   │    Pin DI (Data Masuk) ├───────────────────┼──► GPIO 17 (TX2)       │
+│                        │                   │    Pin DE & RE (Jumper)├───────────────────┼──► GPIO 4 (Arah Kirim) │
+│                        │                   │    Pin VCC ────────────┼───────────────────┼──► 5V                  │
+│                        │                   │    Pin GND ────────────┼───────────────────┼──► GND                 │
+└────────────────────────┘                   └────────────────────────┘                   └────────────────────────┘
+```
+
+#### 2. Rangkaian Multi-Drop I2C Bus (3x Sensor Suhu IR + RTC DS3231)
+```
+┌────────────────────────┐
+│     ESP32 DEVKIT V1    │
+├────────────────────────┤
+│ GPIO 21 (SDA) ─────────┼──────┬──────────────────────┬──────────────────────┬──────────────────────┐
+│ GPIO 22 (SCL) ─────────┼───┐  │                      │                      │                      │
+│ 3.3V          ─────────┼─┐ │  │                      │                      │                      │
+│ GND           ─────────┼─┼─┼──┼───────────────────┐  │                      │                      │
+└────────────────────────┘ │ │  │                   │  │                      │                      │
+                           │ │  ▼                   ▼  ▼                      ▼  ▼                   ▼  ▼
+                     ┌─────┴─┴──────┐         ┌─────┴──┴─────┐          ┌─────┴──┴─────┐       ┌─────┴──┴─────┐
+                     │ RTC DS3231   │         │ IR SENSOR R  │          │ IR SENSOR S  │       │ IR SENSOR T  │
+                     │ (Alamat 0x68)│         │ (Alamat 0x5A)│          │ (Alamat 0x5B)│       │ (Alamat 0x5C)│
+                     └──────────────┘         └──────────────┘          └──────────────┘       └──────────────┘
+```
+
+#### 3. Rangkaian Modem 4G LTE SIMCom A7670C
+```
+┌─────────────────────────────────┐                     ┌───────────────────────────────┐
+│     MODEM 4G SIMCOM A7670C      │                     │        ESP32 DEVKIT V1        │
+│   (Indosat Cisco Jasper M2M)    │                     │                               │
+├─────────────────────────────────┤                     ├───────────────────────────────┤
+│ Pin 1: VIN (5V Daya Tinggi)     │ ◄───────────────────┼── Sumber 5V PSU Eksternal     │
+│ Pin 2: GND                      │ ◄───────────────────┼── GND Bersama (Common Ground) │
+│ Pin 3: TXD (Kirim ke ESP32)     │ ────────────────────┼──► GPIO 14 (RX1)              │
+│ Pin 4: RXD (Terima dari ESP32)  │ ◄───────────────────┼─── GPIO 27 (TX1)              │
+│ Pin 5: PEN / PWK (Power Key)    │ ◄───────────────────┼─── GPIO 12                    │
+└─────────────────────────────────┘                     └───────────────────────────────┘
+*(Catatan: Sisi hijau modul A7670C dengan slot Nano-SIM & konektor antena IPEX wajib menghadap ke atas).*
+```
 
 ---
 
