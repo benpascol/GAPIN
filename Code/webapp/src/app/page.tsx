@@ -8,6 +8,7 @@ import TelemetryCharts from "@/components/TelemetryCharts";
 import LineageTab from "@/components/LineageTab";
 import MLTab from "@/components/MLTab";
 import NodeTab from "@/components/NodeTab";
+import { useMqttTelemetry } from "@/hooks/useMqttTelemetry";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -16,30 +17,46 @@ export default function Home() {
   const [chartData, setChartData] = useState<any[]>([]);
   const [lastUpdated, setLastUpdated] = useState<string>("");
 
+  const { mqttConnected, latestMqttSnapshot } = useMqttTelemetry();
+
   useEffect(() => {
     setChartData(generateTimeSeriesData());
     const now = new Date();
     setLastUpdated(now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+  }, []);
 
-    if (!isLive) return;
+  // Update chart data when fresh MQTT Cloud snapshot arrives
+  useEffect(() => {
+    if (!latestMqttSnapshot || !isLive) return;
+
+    setChartData((prev) => {
+      const newData = [...prev];
+      if (newData.length > 30) newData.shift();
+      newData.push(latestMqttSnapshot);
+      return newData;
+    });
+    setLastUpdated(latestMqttSnapshot.time || new Date().toLocaleTimeString("id-ID"));
+  }, [latestMqttSnapshot, isLive]);
+
+  // Fallback simulation when MQTT stream is paused or disconnected
+  useEffect(() => {
+    if (!isLive || mqttConnected) return;
 
     const interval = setInterval(() => {
       setChartData((prev) => {
+        if (prev.length === 0) return prev;
         const newData = [...prev];
         const last = newData[newData.length - 1];
-        newData.shift(); // Remove oldest
+        newData.shift();
 
-        // Generate new data point based on last one to make it look realistic
         const time = new Date();
-        
-        // Simulating realistic fluctuation
         const vR = +(last.vR + (Math.random() * 2 - 1)).toFixed(1);
         const iR = +(last.iR + (Math.random() * 4 - 2)).toFixed(1);
         const tR = +(last.tempCableR + (Math.random() * 1.5 - 0.75)).toFixed(1);
 
         newData.push({
           ...last,
-          time: time.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+          time: time.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
           vR,
           iR,
           tempCableR: tR,
@@ -48,10 +65,10 @@ export default function Home() {
         return newData;
       });
       setLastUpdated(new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
-    }, 5000); // Update every 5 seconds for simulation
+    }, 5000);
 
     return () => clearInterval(interval);
-  }, [isLive, selectedGardu]);
+  }, [isLive, mqttConnected]);
 
   if (chartData.length === 0) return <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-400">Loading Telemetry Data...</div>;
 
@@ -66,6 +83,7 @@ export default function Home() {
         isLive={isLive}
         setIsLive={setIsLive}
         lastUpdated={lastUpdated}
+        mqttConnected={mqttConnected}
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -126,9 +144,11 @@ export default function Home() {
           <span>Sesuai Ontologi Pengukuran Gardu PLN v0.1</span>
         </div>
         <div className="flex items-center space-x-4 font-mono">
-          <span>PostgreSQL Time-Series DB Connected</span>
+          <span>Server: EMQX Cloud Broker (wss://broker.emqx.io:8084/mqtt)</span>
           <span>•</span>
-          <span className="text-emerald-400">System Healthy</span>
+          <span className={mqttConnected ? "text-emerald-400 font-semibold" : "text-amber-400"}>
+            {mqttConnected ? "MQTT Cloud Connected ✅" : "Connecting..."}
+          </span>
         </div>
       </footer>
     </div>

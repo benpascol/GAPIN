@@ -98,6 +98,7 @@
 | 🟡 | `01-09-2026` | Potensi pemotongan bit CRC UART pada switching pin DE/RE MAX485 | Menambahkan instruksi `Serial2.flush()` sebelum pin `DE/RE` ditarik ke `LOW`. | `DONE` | `31-08-2026` |
 | 🟢 | `01-09-2026` | Inefisiensi polling 8x query terpisah pada Modbus | Mengganti menjadi Multi-Register Block Read (6 register tegangan & 6 register arus). | `DONE` | `31-08-2026` |
 | 🟡 | `01-09-2026` | Ketiadaan antarmuka USSD pada kartu M2M korporat untuk cek kuota | Menggunakan *Software Byte Counter* berbasis NVS Flash (`Preferences.h`) pada ESP32 serta integrasi API Cisco Jasper. | `DONE` | `01-09-2026` |
-| 🟡 | `01-09-2026` | **Mock Data Dependency:** Data Webapp & Android masih di-generate oleh timer lokal | Mengintegrasikan client MQTT (WebSocket untuk Webapp & Paho/HiveMQ untuk Android) ke topik gardu. | `IN PROGRESS` | — |
-| 🟡 | `01-09-2026` | **JSON Schema Mismatch:** Perbedaan nama key antara payload ESP32 (`vr, tr, csq`) dan UI (`voltagePhaseR`) | Membuat fungsi *Payload Deserializer Adapter* di Webapp (`lib/mapper.ts`) dan Android (`GapinModels.kt`). | `TODO` | — |
-| 🔴 | `01-09-2026` | **MQTT Ingestion Broker:** Belum ada target server broker MQTT aktif untuk trial | Menyiapkan instance broker MQTT (HiveMQ Cloud / EMQX staging) untuk menerima publish data dari A7670C. | `TODO` | — |
+| 🟢 | `03-09-2026` | **JSON Schema Mismatch:** Perbedaan nama key antara payload ESP32 (`vr, tr, csq`) dan UI (`voltagePhaseR`) | Membuat fungsi *Payload Deserializer Adapter* di Webapp (`lib/mqttMapper.ts`). | `DONE` | `03-09-2026` |
+| 🟢 | `03-09-2026` | **MQTT Ingestion Broker:** Belum ada target server broker MQTT aktif untuk trial | Menyiapkan instance broker MQTT EMQX Staging (`wss://broker.emqx.io:8084/mqtt`) dan skrip simulator `simulator.js`. | `DONE` | `03-09-2026` |
+| 🟢 | `03-09-2026` | **UI Header Clipping:** Tampilan header webapp agak terpotong pada viewport sedang | Merestrukturisasi `HeaderPanel.tsx` menjadi 2 baris rapi dengan label sinyal 4G LTE & sisa kuota M2M yang tegas. | `DONE` | `03-09-2026` |
+
