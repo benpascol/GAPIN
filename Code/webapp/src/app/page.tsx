@@ -70,15 +70,15 @@ export default function Home() {
     return () => clearInterval(interval);
   }, [isLive, mqttConnected]);
 
-  if (chartData.length === 0) return <div className="min-h-screen bg-[#0f0a1c] flex items-center justify-center text-pink-300 font-mono">Loading Telemetry Data...</div>;
+  if (chartData.length === 0) return <div className="min-h-screen bg-[#fff5f8] flex items-center justify-center text-pink-700 font-mono font-bold">Loading Telemetry Data...</div>;
 
   const currentSnapshot = chartData[chartData.length - 1];
 
   return (
-    <div className="min-h-screen text-pink-50 font-sans selection:bg-pink-500/30 selection:text-pink-100 relative overflow-hidden">
+    <div className="min-h-screen text-purple-950 font-sans selection:bg-pink-300/40 selection:text-pink-900 relative overflow-hidden">
       
-      {/* Soft Ambient Radial Pink Background Glow */}
-      <div className="fixed inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(236,72,153,0.18),rgba(255,255,255,0))] pointer-events-none z-0" />
+      {/* Soft Ambient Radial Pastel Pink Glow */}
+      <div className="fixed inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(244,114,182,0.15),rgba(255,255,255,0))] pointer-events-none z-0" />
 
       <div className="relative z-10">
         <HeaderPanel
@@ -93,14 +93,14 @@ export default function Home() {
 
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
           
-          {/* Vibrant Pink Colorful Tab Navigation */}
-          <div className="flex border-b border-pink-500/20 space-x-1">
+          {/* Bright Soft Pastel Tab Navigation */}
+          <div className="flex border-b border-purple-200/80 space-x-1">
             <button
               onClick={() => setActiveTab("overview")}
               className={`px-5 py-3 text-sm font-bold border-b-2 transition-all duration-300 ${
                 activeTab === "overview" 
-                  ? "border-pink-400 text-pink-300 pink-glow-text bg-pink-500/15 rounded-t-xl" 
-                  : "border-transparent text-pink-200/70 hover:text-pink-100 hover:border-pink-500/30"
+                  ? "border-pink-500 text-pink-700 pastel-glow-text bg-pink-100/80 rounded-t-xl shadow-sm" 
+                  : "border-transparent text-purple-900/70 hover:text-purple-950 hover:border-pink-300"
               }`}
             >
               Real-Time Overview
@@ -109,8 +109,8 @@ export default function Home() {
               onClick={() => setActiveTab("lineage")}
               className={`px-5 py-3 text-sm font-bold border-b-2 transition-all duration-300 ${
                 activeTab === "lineage" 
-                  ? "border-fuchsia-400 text-fuchsia-300 pink-glow-text bg-fuchsia-500/15 rounded-t-xl" 
-                  : "border-transparent text-pink-200/70 hover:text-pink-100 hover:border-pink-500/30"
+                  ? "border-purple-500 text-purple-800 pastel-glow-text bg-purple-100/80 rounded-t-xl shadow-sm" 
+                  : "border-transparent text-purple-900/70 hover:text-purple-950 hover:border-purple-300"
               }`}
             >
               Data Lineage
@@ -119,8 +119,8 @@ export default function Home() {
               onClick={() => setActiveTab("ml")}
               className={`px-5 py-3 text-sm font-bold border-b-2 transition-all duration-300 ${
                 activeTab === "ml" 
-                  ? "border-emerald-400 text-emerald-300 pink-glow-text bg-emerald-500/15 rounded-t-xl" 
-                  : "border-transparent text-pink-200/70 hover:text-pink-100 hover:border-pink-500/30"
+                  ? "border-emerald-500 text-emerald-800 pastel-glow-text bg-emerald-100/80 rounded-t-xl shadow-sm" 
+                  : "border-transparent text-purple-900/70 hover:text-purple-950 hover:border-emerald-300"
               }`}
             >
               AI & ML Insights
@@ -129,8 +129,8 @@ export default function Home() {
               onClick={() => setActiveTab("node")}
               className={`px-5 py-3 text-sm font-bold border-b-2 transition-all duration-300 ${
                 activeTab === "node" 
-                  ? "border-amber-400 text-amber-300 pink-glow-text bg-amber-500/15 rounded-t-xl" 
-                  : "border-transparent text-pink-200/70 hover:text-pink-100 hover:border-pink-500/30"
+                  ? "border-amber-500 text-amber-800 pastel-glow-text bg-amber-100/80 rounded-t-xl shadow-sm" 
+                  : "border-transparent text-purple-900/70 hover:text-purple-950 hover:border-amber-300"
               }`}
             >
               Telemetri Hardware Node
@@ -152,16 +152,16 @@ export default function Home() {
           {activeTab === "node" && <NodeTab selectedGardu={selectedGardu} currentSnapshot={currentSnapshot} />}
         </main>
 
-        <footer className="border-t border-pink-500/20 bg-purple-950/40 backdrop-blur-md py-4 px-4 sm:px-6 lg:px-8 text-xs text-pink-200/70 flex flex-wrap items-center justify-between gap-y-2">
+        <footer className="border-t border-purple-200/80 bg-white/70 backdrop-blur-md py-4 px-4 sm:px-6 lg:px-8 text-xs text-purple-900/80 flex flex-wrap items-center justify-between gap-y-2">
           <div className="flex items-center space-x-4">
-            <span className="font-semibold text-pink-200">Proyek GAPIN © 2026 - PT PLN (Persero) UP3 Mojokerto</span>
+            <span className="font-bold text-purple-950">Proyek GAPIN © 2026 - PT PLN (Persero) UP3 Mojokerto</span>
             <span>•</span>
             <span>Monitoring Gardu Distribusi PLN</span>
           </div>
-          <div className="flex items-center space-x-4 font-mono">
+          <div className="flex items-center space-x-4 font-mono font-semibold">
             <span>Server: EMQX Cloud Broker (wss://broker.emqx.io:8084/mqtt)</span>
             <span>•</span>
-            <span className={mqttConnected ? "text-emerald-300 font-bold" : "text-amber-300"}>
+            <span className={mqttConnected ? "text-emerald-700 font-extrabold" : "text-amber-700"}>
               {mqttConnected ? "MQTT Cloud Connected ✅" : "Connecting..."}
             </span>
           </div>
