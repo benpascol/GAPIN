@@ -70,87 +70,103 @@ export default function Home() {
     return () => clearInterval(interval);
   }, [isLive, mqttConnected]);
 
-  if (chartData.length === 0) return <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-400">Loading Telemetry Data...</div>;
+  if (chartData.length === 0) return <div className="min-h-screen bg-slate-950 flex items-center justify-center text-sky-300 font-mono">Loading Stitch Telemetry Data...</div>;
 
   const currentSnapshot = chartData[chartData.length - 1];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 font-sans selection:bg-cyan-500/30">
-      <HeaderPanel
-        selectedGardu={selectedGardu}
-        garduList={GARDU_LIST}
-        setSelectedGardu={setSelectedGardu}
-        isLive={isLive}
-        setIsLive={setIsLive}
-        lastUpdated={lastUpdated}
-        mqttConnected={mqttConnected}
-      />
+    <div className="min-h-screen text-slate-100 font-sans selection:bg-cyan-400/30 selection:text-cyan-200 relative overflow-hidden">
+      
+      {/* Soft Ambient Radial Background Glow */}
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(14,165,233,0.18),rgba(255,255,255,0))] pointer-events-none z-0" />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div className="flex border-b border-slate-800">
-          <button
-            onClick={() => setActiveTab("overview")}
-            className={`px-4 py-3 text-sm font-medium border-b-2 transition-all ${
-              activeTab === "overview" ? "border-cyan-400 text-cyan-400" : "border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-700"
-            }`}
-          >
-            Real-Time Overview
-          </button>
-          <button
-            onClick={() => setActiveTab("lineage")}
-            className={`px-4 py-3 text-sm font-medium border-b-2 transition-all ${
-              activeTab === "lineage" ? "border-indigo-400 text-indigo-400" : "border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-700"
-            }`}
-          >
-            Data Lineage
-          </button>
-          <button
-            onClick={() => setActiveTab("ml")}
-            className={`px-4 py-3 text-sm font-medium border-b-2 transition-all ${
-              activeTab === "ml" ? "border-emerald-400 text-emerald-400" : "border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-700"
-            }`}
-          >
-            AI & ML Insights
-          </button>
-          <button
-            onClick={() => setActiveTab("node")}
-            className={`px-4 py-3 text-sm font-medium border-b-2 transition-all ${
-              activeTab === "node" ? "border-amber-400 text-amber-400" : "border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-700"
-            }`}
-          >
-            Telemetri Hardware Node
-          </button>
-        </div>
+      <div className="relative z-10">
+        <HeaderPanel
+          selectedGardu={selectedGardu}
+          garduList={GARDU_LIST}
+          setSelectedGardu={setSelectedGardu}
+          isLive={isLive}
+          setIsLive={setIsLive}
+          lastUpdated={lastUpdated}
+          mqttConnected={mqttConnected}
+        />
 
-        {activeTab === "overview" && (
-          <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <PhaseCards currentSnapshot={currentSnapshot} />
-              <ThermalCards currentSnapshot={currentSnapshot} />
-            </div>
-            <TelemetryCharts chartData={chartData} selectedGardu={selectedGardu} />
-          </>
-        )}
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+          
+          {/* Stitch Sky Theme Tab Navigation */}
+          <div className="flex border-b border-sky-500/20 space-x-1">
+            <button
+              onClick={() => setActiveTab("overview")}
+              className={`px-5 py-3 text-sm font-bold border-b-2 transition-all duration-300 ${
+                activeTab === "overview" 
+                  ? "border-cyan-400 text-cyan-300 stitch-glow-text bg-sky-500/10 rounded-t-xl" 
+                  : "border-transparent text-sky-300/70 hover:text-sky-100 hover:border-sky-500/30"
+              }`}
+            >
+              Real-Time Overview
+            </button>
+            <button
+              onClick={() => setActiveTab("lineage")}
+              className={`px-5 py-3 text-sm font-bold border-b-2 transition-all duration-300 ${
+                activeTab === "lineage" 
+                  ? "border-sky-400 text-sky-300 stitch-glow-text bg-sky-500/10 rounded-t-xl" 
+                  : "border-transparent text-sky-300/70 hover:text-sky-100 hover:border-sky-500/30"
+              }`}
+            >
+              Data Lineage
+            </button>
+            <button
+              onClick={() => setActiveTab("ml")}
+              className={`px-5 py-3 text-sm font-bold border-b-2 transition-all duration-300 ${
+                activeTab === "ml" 
+                  ? "border-emerald-400 text-emerald-300 stitch-glow-text bg-emerald-500/10 rounded-t-xl" 
+                  : "border-transparent text-sky-300/70 hover:text-sky-100 hover:border-sky-500/30"
+              }`}
+            >
+              AI & ML Insights
+            </button>
+            <button
+              onClick={() => setActiveTab("node")}
+              className={`px-5 py-3 text-sm font-bold border-b-2 transition-all duration-300 ${
+                activeTab === "node" 
+                  ? "border-amber-400 text-amber-300 stitch-glow-text bg-amber-500/10 rounded-t-xl" 
+                  : "border-transparent text-sky-300/70 hover:text-sky-100 hover:border-sky-500/30"
+              }`}
+            >
+              Telemetri Hardware Node
+            </button>
+          </div>
 
-        {activeTab === "lineage" && <LineageTab selectedGardu={selectedGardu} />}
-        {activeTab === "ml" && <MLTab selectedGardu={selectedGardu} />}
-        {activeTab === "node" && <NodeTab selectedGardu={selectedGardu} currentSnapshot={currentSnapshot} />}
-      </main>
+          {activeTab === "overview" && (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <PhaseCards currentSnapshot={currentSnapshot} />
+                <ThermalCards currentSnapshot={currentSnapshot} />
+              </div>
+              <TelemetryCharts chartData={chartData} selectedGardu={selectedGardu} />
+            </>
+          )}
 
-      <footer className="border-t border-slate-800 bg-slate-950 py-4 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-y-2">
-        <div className="flex items-center space-x-4">
-          <span>Proyek GAPIN © 2026 - PT PLN (Persero) UP3 Mojokerto</span>
-          <span>•</span>
-          <span>Sesuai Ontologi Pengukuran Gardu PLN v0.1</span>
-        </div>
-        <div className="flex items-center space-x-4 font-mono">
-          <span>Server: EMQX Cloud Broker (wss://broker.emqx.io:8084/mqtt)</span>
-          <span>•</span>
-          <span className={mqttConnected ? "text-emerald-400 font-semibold" : "text-amber-400"}>
-            {mqttConnected ? "MQTT Cloud Connected ✅" : "Connecting..."}
-          </span>
-        </div>
-      </footer>
+          {activeTab === "lineage" && <LineageTab selectedGardu={selectedGardu} />}
+          {activeTab === "ml" && <MLTab selectedGardu={selectedGardu} />}
+          {activeTab === "node" && <NodeTab selectedGardu={selectedGardu} currentSnapshot={currentSnapshot} />}
+        </main>
+
+        <footer className="border-t border-sky-500/20 bg-sky-950/40 backdrop-blur-md py-4 px-4 sm:px-6 lg:px-8 text-xs text-sky-300/70 flex flex-wrap items-center justify-between gap-y-2">
+          <div className="flex items-center space-x-4">
+            <span className="font-semibold text-sky-200">Proyek GAPIN © 2026 - PT PLN (Persero) UP3 Mojokerto</span>
+            <span>•</span>
+            <span>Stitch Ocean Blue Theme Edition v2.0</span>
+          </div>
+          <div className="flex items-center space-x-4 font-mono">
+            <span>Server: EMQX Cloud Broker (wss://broker.emqx.io:8084/mqtt)</span>
+            <span>•</span>
+            <span className={mqttConnected ? "text-emerald-300 font-bold" : "text-amber-300"}>
+              {mqttConnected ? "MQTT Cloud Connected ✅" : "Connecting..."}
+            </span>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }
