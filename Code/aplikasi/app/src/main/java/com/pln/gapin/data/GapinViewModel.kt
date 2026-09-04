@@ -25,6 +25,23 @@ class GapinViewModel : ViewModel() {
         startSimulationEngine()
     }
 
+    fun selectGardu(gardu: GarduItem) {
+        _uiState.update { currentState ->
+            val updatedNodeInfo = currentState.nodeInfo.copy(
+                nodeId = gardu.id,
+                nodeName = gardu.name,
+                ulp = gardu.ulp,
+                location = gardu.location,
+                feeder = gardu.feeder,
+                ctRatio = gardu.ctRatio
+            )
+            currentState.copy(
+                selectedGardu = gardu,
+                nodeInfo = updatedNodeInfo
+            )
+        }
+    }
+
     fun toggleSimulationMode() {
         _uiState.update { currentState ->
             currentState.copy(isSimulated = !currentState.isSimulated)
@@ -124,7 +141,10 @@ class GapinViewModel : ViewModel() {
         val healthIndex = if (anomalyScore < 0.2) 96 else 80
 
         val canonicalMap = mapOf(
-            "node_id" to _uiState.value.nodeInfo.nodeId,
+            "node_id" to _uiState.value.selectedGardu.id,
+            "gardu_name" to _uiState.value.selectedGardu.name,
+            "ulp" to _uiState.value.selectedGardu.ulp,
+            "location" to _uiState.value.selectedGardu.location,
             "timestamp" to System.currentTimeMillis(),
             "telemetry" to mapOf(
                 "phase_r" to mapOf("v" to String.format("%.2f", vR), "i" to String.format("%.2f", iR), "kw" to String.format("%.2f", kwR)),

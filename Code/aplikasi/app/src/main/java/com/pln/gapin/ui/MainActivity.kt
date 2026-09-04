@@ -103,7 +103,8 @@ fun MainScreen(viewModel: GapinViewModel) {
         ) {
             HeaderPanel(
                 state = state,
-                onToggleSimulated = { viewModel.toggleSimulationMode() }
+                onToggleSimulated = { viewModel.toggleSimulationMode() },
+                onSelectGardu = { gardu -> viewModel.selectGardu(gardu) }
             )
 
             // Official PLN Light Tab Row
