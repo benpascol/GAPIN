@@ -1,21 +1,22 @@
 package com.pln.gapin.ui.theme
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private val DarkColorScheme = darkColorScheme(
-    primary = PlnBlue,
+private val PlnLightColorScheme = lightColorScheme(
+    primary = PlnPrimaryBlue,
     onPrimary = Color.White,
-    primaryContainer = PlnCyan,
-    onPrimaryContainer = Color.White,
-    secondary = PlnLightBlue,
-    background = DarkBackground,
+    primaryContainer = PlnYellow,
+    onPrimaryContainer = TextPrimary,
+    secondary = PlnBlue,
+    onSecondary = Color.White,
+    background = LightBackground,
     onBackground = TextPrimary,
-    surface = DarkSurface,
+    surface = LightSurface,
     onSurface = TextPrimary,
-    surfaceVariant = DarkCard,
+    surfaceVariant = LightCardSubtle,
     onSurfaceVariant = TextSecondary
 )
 
@@ -24,7 +25,7 @@ fun GapinTheme(
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
-        colorScheme = DarkColorScheme,
+        colorScheme = PlnLightColorScheme,
         content = content
     )
 }

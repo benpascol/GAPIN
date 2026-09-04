@@ -1,5 +1,6 @@
 package com.pln.gapin.ui.components
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -30,7 +31,7 @@ fun MLTabSection(mlMetrics: MLMetrics) {
             Icon(
                 imageVector = Icons.Default.Psychology,
                 contentDescription = "AI Engine",
-                tint = PlnCyan,
+                tint = PlnPrimaryBlue,
                 modifier = Modifier.size(22.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
@@ -43,10 +44,12 @@ fun MLTabSection(mlMetrics: MLMetrics) {
         }
 
         Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(1.dp, LightCardBorder, RoundedCornerShape(14.dp)),
+            colors = CardDefaults.cardColors(containerColor = LightSurface),
             shape = RoundedCornerShape(14.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -62,7 +65,8 @@ fun MLTabSection(mlMetrics: MLMetrics) {
                         Text(
                             text = "Anomaly Score",
                             color = TextSecondary,
-                            fontSize = 12.sp
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
                         )
                         Text(
                             text = String.format("%.2f", mlMetrics.anomalyScore),
@@ -76,7 +80,8 @@ fun MLTabSection(mlMetrics: MLMetrics) {
                         Text(
                             text = "Health Index",
                             color = TextSecondary,
-                            fontSize = 12.sp
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
                         )
                         Text(
                             text = "${mlMetrics.healthIndex}%",
@@ -96,24 +101,24 @@ fun MLTabSection(mlMetrics: MLMetrics) {
                         .fillMaxWidth()
                         .height(8.dp),
                     color = StatusNormal,
-                    trackColor = DarkCard
+                    trackColor = LightCardSubtle
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
-                Divider(color = DarkCard)
+                Divider(color = LightCardBorder)
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.AutoAwesome,
                         contentDescription = "Recommendation",
-                        tint = PlnLightBlue,
+                        tint = PlnPrimaryBlue,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "Rekomendasi AI:",
-                        color = PlnLightBlue,
+                        color = PlnPrimaryBlue,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
@@ -124,7 +129,8 @@ fun MLTabSection(mlMetrics: MLMetrics) {
                     text = mlMetrics.recommendation,
                     color = TextPrimary,
                     fontSize = 12.sp,
-                    lineHeight = 16.sp
+                    lineHeight = 16.sp,
+                    fontWeight = FontWeight.Medium
                 )
             }
         }

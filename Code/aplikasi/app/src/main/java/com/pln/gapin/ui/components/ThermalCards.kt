@@ -1,6 +1,7 @@
 package com.pln.gapin.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,7 +43,7 @@ fun ThermalCardsSection(
             Icon(
                 imageVector = Icons.Default.Thermostat,
                 contentDescription = "Thermal",
-                tint = StatusWarning,
+                tint = PlnRed,
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
@@ -78,7 +79,7 @@ fun ThermalCardsSection(
             Icon(
                 imageVector = Icons.Default.MeetingRoom,
                 contentDescription = "Room Temp",
-                tint = PlnCyan,
+                tint = PlnPrimaryBlue,
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
@@ -99,8 +100,10 @@ fun ThermalCardsSection(
         if (onToggleSensorOnline != null) {
             Spacer(modifier = Modifier.height(14.dp))
             Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = DarkSurface),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(1.dp, LightCardBorder, RoundedCornerShape(12.dp)),
+                colors = CardDefaults.cardColors(containerColor = LightSurface),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Column(
@@ -146,9 +149,9 @@ fun ThermalCardsSection(
                                     )
                                 },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = StatusCritical.copy(alpha = 0.25f),
+                                    selectedContainerColor = StatusCritical.copy(alpha = 0.15f),
                                     selectedLabelColor = StatusCritical,
-                                    containerColor = DarkCard,
+                                    containerColor = LightCardSubtle,
                                     labelColor = TextSecondary
                                 )
                             )
@@ -175,10 +178,12 @@ fun SingleThermalCard(
     }
 
     Card(
-        modifier = modifier.then(if (onToggle != null) Modifier.clickable { onToggle() } else Modifier),
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
+        modifier = modifier
+            .border(1.dp, LightCardBorder, RoundedCornerShape(12.dp))
+            .then(if (onToggle != null) Modifier.clickable { onToggle() } else Modifier),
+        colors = CardDefaults.cardColors(containerColor = LightSurface),
         shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier
@@ -190,7 +195,7 @@ fun SingleThermalCard(
                 text = item.sensorId,
                 color = TextSecondary,
                 fontSize = 11.sp,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Bold
             )
             Text(
                 text = item.location,
@@ -215,7 +220,7 @@ fun SingleThermalCard(
             }
             Spacer(modifier = Modifier.height(4.dp))
             Surface(
-                color = statusColor.copy(alpha = 0.2f),
+                color = statusColor.copy(alpha = 0.15f),
                 shape = RoundedCornerShape(10.dp)
             ) {
                 Text(
@@ -239,16 +244,17 @@ fun RoomThermalCard(
     val statusColor = when {
         isOffline -> StatusCritical
         roomThermal.status == "WARNING" -> StatusWarning
-        else -> PlnCyan
+        else -> PlnPrimaryBlue
     }
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            .border(1.dp, LightCardBorder, RoundedCornerShape(14.dp))
             .then(if (onToggle != null) Modifier.clickable { onToggle() } else Modifier),
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
+        colors = CardDefaults.cardColors(containerColor = LightSurface),
         shape = RoundedCornerShape(14.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Row(
             modifier = Modifier
@@ -267,7 +273,7 @@ fun RoomThermalCard(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Surface(
-                        color = statusColor.copy(alpha = 0.2f),
+                        color = statusColor.copy(alpha = 0.15f),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
@@ -297,7 +303,7 @@ fun RoomThermalCard(
 
             Box(
                 modifier = Modifier
-                    .background(statusColor.copy(alpha = 0.15f), shape = RoundedCornerShape(10.dp))
+                    .background(statusColor.copy(alpha = 0.12f), shape = RoundedCornerShape(10.dp))
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center
             ) {

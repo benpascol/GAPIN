@@ -1,6 +1,7 @@
 package com.pln.gapin.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,7 +35,7 @@ fun NodeTabSection(state: GapinTelemetryState) {
             Icon(
                 imageVector = Icons.Default.DeveloperBoard,
                 contentDescription = "Node Info",
-                tint = PlnLightBlue,
+                tint = PlnPrimaryBlue,
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
@@ -48,10 +49,12 @@ fun NodeTabSection(state: GapinTelemetryState) {
 
         // Hardware Details Card
         Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(1.dp, LightCardBorder, RoundedCornerShape(14.dp)),
+            colors = CardDefaults.cardColors(containerColor = LightSurface),
             shape = RoundedCornerShape(14.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -73,10 +76,12 @@ fun NodeTabSection(state: GapinTelemetryState) {
 
         // Raw JSON Payload Card
         Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(1.dp, LightCardBorder, RoundedCornerShape(14.dp)),
+            colors = CardDefaults.cardColors(containerColor = LightSurface),
             shape = RoundedCornerShape(14.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -87,7 +92,7 @@ fun NodeTabSection(state: GapinTelemetryState) {
                     Icon(
                         imageVector = Icons.Default.Code,
                         contentDescription = "JSON",
-                        tint = PlnCyan,
+                        tint = PlnPrimaryBlue,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -105,7 +110,7 @@ fun NodeTabSection(state: GapinTelemetryState) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(180.dp)
-                        .background(Color(0xFF090D16), shape = RoundedCornerShape(8.dp))
+                        .background(Color(0xFF0F172A), shape = RoundedCornerShape(8.dp))
                         .padding(10.dp)
                 ) {
                     Text(
@@ -129,7 +134,7 @@ fun InfoRow(label: String, value: String) {
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(text = label, color = TextSecondary, fontSize = 12.sp)
-        Text(text = value, color = TextPrimary, fontWeight = FontWeight.Medium, fontSize = 12.sp)
+        Text(text = label, color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+        Text(text = value, color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
     }
 }

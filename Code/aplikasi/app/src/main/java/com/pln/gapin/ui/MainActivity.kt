@@ -7,6 +7,7 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assessment
@@ -15,6 +16,7 @@ import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -56,24 +58,43 @@ fun MainScreen(viewModel: GapinViewModel) {
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text(
-                            text = "GAPIN SCADA Mobile",
-                            color = TextPrimary,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp
-                        )
-                        Text(
-                            text = "Sistem Pemantauan Gardu PLN",
-                            color = TextSecondary,
-                            fontSize = 11.sp
-                        )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        // Yellow Box with Red Lightning Bolt Icon (Official PLN Logo identity)
+                        Surface(
+                            color = PlnYellow,
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.Bolt,
+                                    contentDescription = "PLN Logo",
+                                    tint = PlnRed,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column {
+                            Text(
+                                text = "GAPIN SCADA Mobile",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 17.sp
+                            )
+                            Text(
+                                text = "PT PLN (Persero) UP3 Mojokerto",
+                                color = PlnYellow,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 11.sp
+                            )
+                        }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = DarkBackground)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = PlnDarkBlue)
             )
         },
-        containerColor = DarkBackground
+        containerColor = LightBackground
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -85,12 +106,12 @@ fun MainScreen(viewModel: GapinViewModel) {
                 onToggleSimulated = { viewModel.toggleSimulationMode() }
             )
 
-            // Tab Row
+            // Official PLN Light Tab Row
             TabRow(
                 selectedTabIndex = selectedTabIndex,
-                containerColor = DarkSurface,
-                contentColor = PlnLightBlue,
-                divider = { Divider(color = DarkCard) }
+                containerColor = LightSurface,
+                contentColor = PlnPrimaryBlue,
+                divider = { Divider(color = LightCardBorder) }
             ) {
                 tabTitles.forEachIndexed { index, title ->
                     Tab(
@@ -100,15 +121,15 @@ fun MainScreen(viewModel: GapinViewModel) {
                             Text(
                                 text = title,
                                 fontSize = 12.sp,
-                                fontWeight = if (selectedTabIndex == index) FontWeight.Bold else FontWeight.Normal,
-                                color = if (selectedTabIndex == index) PlnLightBlue else TextSecondary
+                                fontWeight = if (selectedTabIndex == index) FontWeight.Bold else FontWeight.Medium,
+                                color = if (selectedTabIndex == index) PlnPrimaryBlue else TextSecondary
                             )
                         },
                         icon = {
                             Icon(
                                 imageVector = tabIcons[index],
                                 contentDescription = title,
-                                tint = if (selectedTabIndex == index) PlnLightBlue else TextSecondary,
+                                tint = if (selectedTabIndex == index) PlnPrimaryBlue else TextSecondary,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -125,7 +146,7 @@ fun MainScreen(viewModel: GapinViewModel) {
             ) {
                 when (selectedTabIndex) {
                     0 -> {
-                        // Overview Tab: Show 3-Phase + Thermal + ML Summary
+                        // Overview Tab
                         PhaseCardsSection(
                             phaseR = state.phaseR,
                             phaseS = state.phaseS,

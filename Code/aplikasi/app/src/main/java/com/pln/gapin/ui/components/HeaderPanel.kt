@@ -1,6 +1,7 @@
 package com.pln.gapin.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -26,10 +27,11 @@ fun HeaderPanel(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
+            .padding(16.dp)
+            .border(1.dp, LightCardBorder, RoundedCornerShape(16.dp)),
+        colors = CardDefaults.cardColors(containerColor = LightSurface),
         shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(
             modifier = Modifier
@@ -45,7 +47,7 @@ fun HeaderPanel(
                     Icon(
                         imageVector = Icons.Default.ElectricalServices,
                         contentDescription = "GAPIN Icon",
-                        tint = PlnLightBlue,
+                        tint = PlnRed,
                         modifier = Modifier.size(28.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -59,15 +61,17 @@ fun HeaderPanel(
                         Text(
                             text = state.nodeInfo.nodeId,
                             color = TextSecondary,
-                            fontSize = 12.sp
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
                         )
                     }
                 }
 
                 // Connection badge
                 Surface(
-                    color = if (state.isSimulated) Color(0xFF3B82F6).copy(alpha = 0.2f) else StatusNormal.copy(alpha = 0.2f),
-                    shape = RoundedCornerShape(20.dp)
+                    color = if (state.isSimulated) PlnYellow.copy(alpha = 0.3f) else StatusNormal.copy(alpha = 0.15f),
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.border(1.dp, if (state.isSimulated) PlnYellow else StatusNormal.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -77,15 +81,15 @@ fun HeaderPanel(
                             modifier = Modifier
                                 .size(8.dp)
                                 .background(
-                                    if (state.isSimulated) Color(0xFF3B82F6) else StatusNormal,
+                                    if (state.isSimulated) PlnPrimaryBlue else StatusNormal,
                                     shape = RoundedCornerShape(4.dp)
                                 )
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = if (state.isSimulated) "SIMULATED" else "LIVE MQTT",
-                            color = if (state.isSimulated) Color(0xFF60A5FA) else StatusNormal,
-                            fontWeight = FontWeight.SemiBold,
+                            color = if (state.isSimulated) PlnPrimaryBlue else StatusNormal,
+                            fontWeight = FontWeight.Bold,
                             fontSize = 11.sp
                         )
                     }
@@ -103,34 +107,36 @@ fun HeaderPanel(
                     Icon(
                         imageVector = Icons.Default.Router,
                         contentDescription = "RS485",
-                        tint = TextSecondary,
+                        tint = PlnPrimaryBlue,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = state.nodeInfo.rs485Status,
                         color = TextSecondary,
-                        fontSize = 12.sp
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium
                     )
                 }
 
                 Button(
                     onClick = onToggleSimulated,
-                    colors = ButtonDefaults.buttonColors(containerColor = DarkCard),
+                    colors = ButtonDefaults.buttonColors(containerColor = PlnYellow),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
                         contentDescription = "Toggle Mode",
-                        tint = PlnLightBlue,
+                        tint = TextPrimary,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = if (state.isSimulated) "Switch to Live" else "Switch to Demo",
                         fontSize = 11.sp,
-                        color = TextPrimary
+                        color = TextPrimary,
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }

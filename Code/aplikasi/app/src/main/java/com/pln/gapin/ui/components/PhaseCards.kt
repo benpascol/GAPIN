@@ -1,6 +1,7 @@
 package com.pln.gapin.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -51,10 +52,12 @@ fun SinglePhaseCard(
     accentColor: Color
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, LightCardBorder, RoundedCornerShape(14.dp)),
+        colors = CardDefaults.cardColors(containerColor = LightSurface),
         shape = RoundedCornerShape(14.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(
             modifier = Modifier
@@ -90,7 +93,7 @@ fun SinglePhaseCard(
             }
 
             Spacer(modifier = Modifier.height(10.dp))
-            Divider(color = DarkCard)
+            Divider(color = LightCardBorder)
             Spacer(modifier = Modifier.height(10.dp))
 
             Row(
@@ -127,7 +130,8 @@ fun MetricItem(
         Text(
             text = label,
             color = TextSecondary,
-            fontSize = 11.sp
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium
         )
         Spacer(modifier = Modifier.height(2.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -143,7 +147,7 @@ fun MetricItem(
             Text(
                 text = value,
                 color = if (isWarning) StatusWarning else TextPrimary,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 fontSize = 14.sp
             )
         }
