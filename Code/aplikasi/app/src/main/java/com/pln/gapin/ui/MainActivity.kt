@@ -112,7 +112,7 @@ fun MainScreen(viewModel: GapinViewModel) {
                 selectedTabIndex = selectedTabIndex,
                 containerColor = LightSurface,
                 contentColor = PlnPrimaryBlue,
-                divider = { Divider(color = LightCardBorder) }
+                divider = { HorizontalDivider(color = LightCardBorder) }
             ) {
                 tabTitles.forEachIndexed { index, title ->
                     Tab(

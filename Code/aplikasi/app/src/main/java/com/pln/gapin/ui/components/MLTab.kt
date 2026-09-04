@@ -105,7 +105,7 @@ fun MLTabSection(mlMetrics: MLMetrics) {
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
-                Divider(color = LightCardBorder)
+                HorizontalDivider(color = LightCardBorder)
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Row(verticalAlignment = Alignment.CenterVertically) {

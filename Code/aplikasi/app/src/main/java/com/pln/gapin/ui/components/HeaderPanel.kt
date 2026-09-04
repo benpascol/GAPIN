@@ -107,7 +107,7 @@ fun HeaderPanel(
             }
 
             Spacer(modifier = Modifier.height(12.dp))
-            Divider(color = LightCardBorder)
+            HorizontalDivider(color = LightCardBorder)
             Spacer(modifier = Modifier.height(12.dp))
 
             // Row 2: Gardu Dropdown Selector & ULP Metadata

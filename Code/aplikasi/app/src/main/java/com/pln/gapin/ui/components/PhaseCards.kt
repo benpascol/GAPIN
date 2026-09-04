@@ -93,7 +93,7 @@ fun SinglePhaseCard(
             }
 
             Spacer(modifier = Modifier.height(10.dp))
-            Divider(color = LightCardBorder)
+            HorizontalDivider(color = LightCardBorder)
             Spacer(modifier = Modifier.height(10.dp))
 
             Row(
