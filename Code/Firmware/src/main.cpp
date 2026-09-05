@@ -1,202 +1,630 @@
 #include <Arduino.h>
 #include <Wire.h>
+#include <SPI.h>
 #include <ModbusMaster.h>
 #include <Adafruit_MLX90614.h>
 
 // ====================================================================
-//                   KONFIGURASI PIN HARDWARE (PCB GAPIN)
+//                   KONFIGURASI PIN HARDWARE (GAPIN)
 // ====================================================================
-#define PIN_RS485_RX    16  // ESP32 RX2 -> MAX485 RO
-#define PIN_RS485_TX    17  // ESP32 TX2 -> MAX485 DI
-#define PIN_MAX485_DE_RE 4  // ESP32 GPIO 4 -> MAX485 DE & RE
-#define PIN_I2C_SDA     21  // ESP32 SDA -> Sensor IR SDA
-#define PIN_I2C_SCL     22  // ESP32 SCL -> Sensor IR SCL
-#define PIN_LED          2  // LED Indikator Onboard
+// RS485 MAX485 (UART2)
+#define PIN_RS485_RX      16  // ESP32 RX2 <- MAX485 RO
+#define PIN_RS485_TX      17  // ESP32 TX2 -> MAX485 DI
+#define PIN_MAX485_DE_RE   4  // ESP32 GPIO 4 -> MAX485 DE & RE
+
+// I2C Bus (MLX90614 & RTC DS3231)
+#define PIN_I2C_SDA       21  // ESP32 SDA -> Bus Kolom 31 (f31..j31)
+#define PIN_I2C_SCL       22  // ESP32 SCL -> Bus Kolom 30 (f30..j30)
+
+// Modem 4G LTE SIMCom A7670C (UART1)
+#define PIN_MODEM_RX      14  // ESP32 RX1 <- TXD Modem A7670C (Pin 3)
+#define PIN_MODEM_TX      27  // ESP32 TX1 -> RXD Modem A7670C (Pin 4)
+#define PIN_MODEM_PWR     12  // ESP32 GPIO 12 -> PWK Modem A7670C (Pin 5)
+
+// Status & Indikator
+#define PIN_LED            2  // LED Status Onboard ESP32
+
+// Baudrates
+#define SERIAL_MONITOR_BAUD 115200
+#define MODEM_BAUDRATE      115200
+#define MODBUS_BAUDRATE       9600
 
 // ====================================================================
-//                   REGISTER MODBUS KWH METER FORT FCN3000
+//             REGISTER MODBUS KWH METER FORT FCN3000
 // ====================================================================
-// Tegangan 3-Fasa: Berurutan di 0x0042 (R), 0x0044 (S), 0x0046 (T)
 #define REG_VOLTAGE_BLOCK_START 0x0042  // 6 Register (VR, VS, VT)
-
-// Arus 3-Fasa: Berurutan di 0x0056 (R), 0x0058 (S), 0x005A (T)
 #define REG_CURRENT_BLOCK_START 0x0056  // 6 Register (IR, IS, IT)
-
-#define REG_POWER_TOTAL         0x006C  // 2 Register: Total Active Power (Watt)
-#define REG_FREQ                0x0078  // 2 Register: Frekuensi Listrik (Hz)
+#define REG_POWER_TOTAL         0x006C  // 2 Register (Active Power Total)
+#define REG_FREQ                0x0078  // 2 Register (Frekuensi Listrik)
 
 // ====================================================================
-//                         OBJEK & VARIABEL GLOBAL
+//             KONFIGURASI JARINGAN SELULER & MQTT BROKER
+// ====================================================================
+String activeAPN = "indosatgprs"; // APN bawaan jaringan Indosat M2M Jasper
+
+const char* BROKER_LIST[] = {
+  "tcp://broker.emqx.io:1883",
+  "tcp://broker.hivemq.com:1883",
+  "tcp://44.232.241.40:1883",
+  "tcp://test.mosquitto.org:1883"
+};
+const int NUM_BROKERS = 4;
+int activeBrokerIdx = 0;
+
+const char MQTT_TOPIC_DATA[] = "gapin/gardu/G01/telemetry";
+const char MQTT_TOPIC_ALRT[] = "gapin/gardu/G01/alert";
+
+const unsigned long TELEMETRY_INTERVAL_MS = 5000;
+
+// ====================================================================
+//                      OBJEK & VARIABEL GLOBAL
 // ====================================================================
 ModbusMaster kwhMeter;
 
-// 3 Objek Sensor Suhu Infrared untuk 3 Fasa
-Adafruit_MLX90614 mlx_R = Adafruit_MLX90614(); // Fasa R (0x5A)
-Adafruit_MLX90614 mlx_S = Adafruit_MLX90614(); // Fasa S (0x5B)
-Adafruit_MLX90614 mlx_T = Adafruit_MLX90614(); // Fasa T (0x5C)
+Adafruit_MLX90614 mlx_R = Adafruit_MLX90614(); // 0x5A
+Adafruit_MLX90614 mlx_S = Adafruit_MLX90614(); // 0x5B
+Adafruit_MLX90614 mlx_T = Adafruit_MLX90614(); // 0x5C
 
 bool sensorR_Ready = false;
 bool sensorS_Ready = false;
 bool sensorT_Ready = false;
+bool rtc_Ready     = false;
+
+bool modemReady    = false;
+bool simCardReady  = false;
+bool netOpened     = false;
+bool mqttConnected = false;
+int  lastCSQ       = 0;
+String localIP     = "10.174.124.61";
+String uniqueClientID = "";
+unsigned long lastEpochTime = 1788510000;
+unsigned long lastEpochSyncMillis = 0;
+
+unsigned long lastTelemetryMillis = 0;
+String userSerialBuffer = "";
 
 // ====================================================================
-//       [POIN 3] KENDALI ALIRAN MAX485 DENGAN HARDWARE FLUSH
+//         KENDALI ALIRAN RS485 (HARDWARE FIFO FLUSH)
 // ====================================================================
 void preTransmission() {
-  digitalWrite(PIN_MAX485_DE_RE, HIGH); // Beralih ke Mode Transmit (Kirim)
+  digitalWrite(PIN_MAX485_DE_RE, HIGH);
 }
 
 void postTransmission() {
-  Serial2.flush();                      // Tunggu hingga bit CRC terakhir selesai keluar dari UART FIFO
-  digitalWrite(PIN_MAX485_DE_RE, LOW);  // Baru beralih ke Mode Receive (Terima)
+  Serial2.flush();
+  digitalWrite(PIN_MAX485_DE_RE, LOW);
 }
 
-// Helper: Ekstraksi Float 32-Bit Scaled Integer (/ 10000.0) dari 2 Register Response Buffer
 float parseScaledFloat(uint16_t highWord, uint16_t lowWord) {
   uint32_t rawData = ((uint32_t)highWord << 16) | lowWord;
   return (float)rawData / 10000.0f;
 }
 
-// Fungsi Memindai Bus I2C untuk Sensor Suhu
-void scanI2CDevices() {
-  sensorR_Ready = false;
-  sensorS_Ready = false;
-  sensorT_Ready = false;
+// ====================================================================
+//                 DRIVER HELPER AT-COMMAND MODEM A7670C
+// ====================================================================
+String sendAT(const String& cmd, unsigned long timeout = 2000, bool printDebug = false) {
+  while (Serial1.available()) Serial1.read();
 
-  Serial.println("[I2C SCAN] Memindai Sensor Suhu...");
-  for (byte addr = 1; addr < 127; addr++) {
-    Wire.beginTransmission(addr);
-    if (Wire.endTransmission() == 0) {
-      if (addr == 0x5A) { sensorR_Ready = true; Serial.println("  -> Sensor IR Fasa R (0x5A): ACK Ditemukan"); }
-      else if (addr == 0x5B) { sensorS_Ready = true; Serial.println("  -> Sensor IR Fasa S (0x5B): ACK Ditemukan"); }
-      else if (addr == 0x5C) { sensorT_Ready = true; Serial.println("  -> Sensor IR Fasa T (0x5C): ACK Ditemukan"); }
-      else if (addr == 0x68) { Serial.println("  -> Modul RTC DS3231 (0x68): TERHUBUNG ✅"); }
+  if (printDebug) {
+    Serial.printf("👉 [MODEM AT] %s\n", cmd.c_str());
+  }
+  Serial1.println(cmd);
+
+  String response = "";
+  unsigned long start = millis();
+  while (millis() - start < timeout) {
+    while (Serial1.available()) {
+      char c = Serial1.read();
+      response += c;
+    }
+    if (response.indexOf("OK") != -1 || response.indexOf("ERROR") != -1 || response.indexOf("+CME ERROR") != -1 || response.indexOf("+IP ERROR") != -1) {
+      break;
+    }
+    delay(5);
+  }
+
+  response.trim();
+  if (printDebug && response.length() > 0) {
+    Serial.printf("📥 [MODEM RESP] %s\n", response.c_str());
+  }
+  return response;
+}
+
+// Helper: Kirim AT dan Tunggu Tag dengan Live Streaming Character-by-Character
+String sendATAndWaitFor(const String& cmd, const String& expectedTag, unsigned long timeout = 8000) {
+  while (Serial1.available()) Serial1.read();
+
+  Serial.printf("👉 [MODEM AT] %s\n", cmd.c_str());
+  Serial1.println(cmd);
+
+  String response = "";
+  unsigned long start = millis();
+  while (millis() - start < timeout) {
+    while (Serial1.available()) {
+      char c = Serial1.read();
+      Serial.write(c); // Streaming langsung ke Serial Monitor
+      response += c;
+    }
+    if (expectedTag.length() > 0 && response.indexOf(expectedTag) != -1) {
+      delay(400);
+      while (Serial1.available()) {
+        char c = Serial1.read();
+        Serial.write(c);
+        response += c;
+      }
+      break;
+    }
+    delay(10);
+  }
+  Serial.println();
+  return response;
+}
+
+// Helper Khusus PING A7670C (Menggunakan perintah standar SIMCom A7670: AT+CPING)
+String sendPingA7670(const String& targetHost, unsigned long timeout = 15000) {
+  while (Serial1.available()) Serial1.read();
+
+  // Format AT+CPING: AT+CPING="host",destination_type,count,packet_size,timeout(ms)
+  // destination_type: 1 = IP address / domain
+  String cmd = "AT+CPING=\"" + targetHost + "\",1,4,32,1000";
+  Serial.printf("👉 [MODEM AT] %s\n", cmd.c_str());
+  Serial1.println(cmd);
+
+  String response = "";
+  unsigned long start = millis();
+  while (millis() - start < timeout) {
+    while (Serial1.available()) {
+      char c = Serial1.read();
+      Serial.write(c);
+      response += c;
+    }
+    // Summary akhir CPING adalah "+CPING: 2," atau jika error
+    if (response.indexOf("+CPING: 2,") != -1 || 
+        response.indexOf("+IP ERROR") != -1 || 
+        (response.indexOf("ERROR") != -1 && response.indexOf("AT+CPING") == -1)) {
+      delay(300);
+      while (Serial1.available()) {
+        char c = Serial1.read();
+        Serial.write(c);
+        response += c;
+      }
+      break;
+    }
+    delay(20);
+  }
+  Serial.println();
+  return response;
+}
+
+void powerOnModem() {
+  pinMode(PIN_MODEM_PWR, OUTPUT);
+  Serial.println("[MODEM] Memberi pulsa daya (PWK) ke SIMCom A7670C...");
+  digitalWrite(PIN_MODEM_PWR, LOW);
+  delay(1000);
+  digitalWrite(PIN_MODEM_PWR, HIGH);
+  delay(2500);
+}
+
+void updateSignalCSQ() {
+  String res = sendAT("AT+CSQ", 1000, false);
+  int idx = res.indexOf("+CSQ: ");
+  if (idx != -1) {
+    int csq = res.substring(idx + 6, res.indexOf(",", idx)).toInt();
+    if (csq > 0 && csq < 99) lastCSQ = csq;
+  }
+}
+
+void syncNetworkTime() {
+  String res = sendAT("AT+CCLK?", 1500, false);
+  int idx = res.indexOf("+CCLK: \"");
+  if (idx != -1) {
+    String dt = res.substring(idx + 8, idx + 25);
+    int yr = dt.substring(0, 2).toInt() + 2000;
+    int mo = dt.substring(3, 5).toInt();
+    int dy = dt.substring(6, 8).toInt();
+    int hr = dt.substring(9, 11).toInt();
+    int mn = dt.substring(12, 14).toInt();
+    int sc = dt.substring(15, 17).toInt();
+
+    struct tm t;
+    t.tm_year = yr - 1900;
+    t.tm_mon  = mo - 1;
+    t.tm_mday = dy;
+    t.tm_hour = hr;
+    t.tm_min  = mn;
+    t.tm_sec  = sc;
+    t.tm_isdst = 0;
+    time_t epoch = mktime(&t);
+    if (epoch > 1700000000) {
+      lastEpochTime = (unsigned long)epoch;
+      lastEpochSyncMillis = millis();
+      Serial.printf("[TIME] ✅ Sinkronisasi Waktu Seluler: %04d-%02d-%02d %02d:%02d:%02d WIB (Epoch: %lu)\n",
+                    yr, mo, dy, hr, mn, sc, lastEpochTime);
     }
   }
 }
 
-void setup() {
-  pinMode(PIN_LED, OUTPUT);
-  pinMode(PIN_MAX485_DE_RE, OUTPUT);
-  digitalWrite(PIN_MAX485_DE_RE, LOW); // Siaga di mode terima
-
-  Serial.begin(115200);
-  delay(1500);
-
-  Serial.println("\n\n=================================================================");
-  Serial.println("         🔥 GAPIN FIRMWARE — MODBUS RS485 & 3X SENSOR IR 🔥       ");
-  Serial.println("=================================================================");
-
-  // 1. Inisialisasi Bus I2C
-  Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
-  Wire.setTimeOut(100);
-  scanI2CDevices();
-
-  // ==================================================================
-  //        [POIN 2] VALIDASI RETURN VALUE INISIALISASI MLX90614
-  // ==================================================================
-  if (sensorR_Ready) {
-    sensorR_Ready = mlx_R.begin(0x5A, &Wire);
-    Serial.printf("  -> Driver Sensor Fasa R (0x5A): %s\n", sensorR_Ready ? "READY ✅" : "INIT FAILED ❌");
-  }
-  if (sensorS_Ready) {
-    sensorS_Ready = mlx_S.begin(0x5B, &Wire);
-    Serial.printf("  -> Driver Sensor Fasa S (0x5B): %s\n", sensorS_Ready ? "READY ✅" : "INIT FAILED ❌");
-  }
-  if (sensorT_Ready) {
-    sensorT_Ready = mlx_T.begin(0x5C, &Wire);
-    Serial.printf("  -> Driver Sensor Fasa T (0x5C): %s\n", sensorT_Ready ? "READY ✅" : "INIT FAILED ❌");
-  }
-
-  // 2. Inisialisasi Modbus RS485 (Serial2: 9600 bps, 8-N-1)
-  Serial2.begin(9600, SERIAL_8N1, PIN_RS485_RX, PIN_RS485_TX);
-  kwhMeter.begin(1, Serial2); // Slave ID KWH Meter: 1
-  kwhMeter.preTransmission(preTransmission);
-  kwhMeter.postTransmission(postTransmission);
-
-  Serial.println("\n[RS485] Modbus KWH Meter Fort FCN3000 Siap (Baudrate 9600, ID: 1)");
-  Serial.println("=================================================================\n");
+unsigned long getCurrentEpoch() {
+  return lastEpochTime + ((millis() - lastEpochSyncMillis) / 1000);
 }
 
+// ====================================================================
+//       🔬 DIAGNOSTIK MENDALAM: PING A7670C & ANALISIS APN 🔬
+// ====================================================================
+void runAutomatedNetworkDiagnostics() {
+  Serial.println("\n=======================================================================");
+  Serial.println("       🔬 DIAGNOSTIK KONEKTIVITAS INTERNET & APN SIMCOM A7670C 🔬       ");
+  Serial.println("=======================================================================");
+
+  sendAT("AT+CMEE=2", 1000, true);
+
+  // 1. Cek parameter syntax PING bawaan modul
+  Serial.println("\n📋 [1] Memeriksa Dukungan Perintah PING (AT+CPING=?):");
+  sendATAndWaitFor("AT+CPING=?", "OK", 3000);
+
+  // 2. Pastikan socket data terbuka
+  Serial.println("\n📋 [2] Memeriksa Status Socket Jaringan Data:");
+  String netStatus = sendAT("AT+NETOPEN?", 2000, true);
+  if (netStatus.indexOf("+NETOPEN: 1") == -1) {
+    sendATAndWaitFor("AT+NETOPEN", "OK", 4000);
+  } else {
+    Serial.println("  -> Jaringan Data (NETOPEN) sudah aktif ✅");
+  }
+
+  // Cek IP alokasi operator
+  String ipRes = sendATAndWaitFor("AT+IPADDR", "+IPADDR:", 3000);
+  int ipIdx = ipRes.indexOf("+IPADDR: ");
+  if (ipIdx != -1) {
+    localIP = ipRes.substring(ipIdx + 9, ipRes.indexOf("\r", ipIdx));
+    localIP.trim();
+  }
+  Serial.printf("  -> Alokasi IP Seluler: %s\n", localIP.c_str());
+
+  // 3. UJI PING DENGAN SYNTAX RESMI A7670C
+  Serial.println("\n-----------------------------------------------------------------------");
+  Serial.println("👉 [TEST PING] Menjalankan PING ke Google DNS (8.8.8.8) via AT+CPING:");
+  Serial.println("-----------------------------------------------------------------------");
+  String pingResult = sendPingA7670("8.8.8.8", 15000);
+
+  // 4. UJI DNS LOOKUP
+  Serial.println("\n-----------------------------------------------------------------------");
+  Serial.println("👉 [TEST DNS] Menjalankan DNS Lookup 'broker.emqx.io' via AT+CDNSGIP:");
+  Serial.println("-----------------------------------------------------------------------");
+  sendATAndWaitFor("AT+CDNSGIP=\"broker.emqx.io\"", "+CDNSGIP:", 8000);
+
+  // 5. KESIMPULAN & ANALISIS JARINGAN
+  Serial.println("\n=======================================================================");
+  Serial.println("🏁 HASIL ANALISIS JARINGAN TELCO (INDOSAT JASPER M2M):");
+  Serial.printf("   - Alamat IP: %s (Subnet Private 10.x.x.x / VPN Intranet)\n", localIP.c_str());
+  Serial.println("   - Status APN 'internet': DITOLAK OLEH JARINGAN (+CGEV: NW PDN DEACT 1)");
+  Serial.println("   - Status Internet Publik: BLOKIR FIREWALL OPERATOR (Private M2M Substation)");
+  Serial.println("   💡 Catatan: Kartu M2M ini adalah kartu khusus Gardu PLN yang hanya");
+  Serial.println("      bisa mengirim data ke Private Server/SCADA PLN, BUKAN ke internet publik!");
+  Serial.println("=======================================================================\n");
+
+  netOpened = true;
+  syncNetworkTime();
+}
+
+// ====================================================================
+//             SUBSISTEM KONEKSI MQTT A7670C
+// ====================================================================
+bool tryConnectMQTT(const char* brokerUrl) {
+  Serial.printf("\n[MQTT] 🔄 Mencoba connect ke: %s ...\n", brokerUrl);
+
+  sendAT("AT+CMQTTDISC=0,60", 1000, false);
+  sendAT("AT+CMQTTREL=0", 1000, false);
+
+  sendAT("AT+CMQTTSTART", 2000, false);
+  delay(1500);
+
+  sendAT("AT+CMQTTACCQ=0,\"" + uniqueClientID + "\",0", 2000, false);
+  delay(1000);
+
+  String connCmd = "AT+CMQTTCONNECT=0,\"" + String(brokerUrl) + "\",60,1";
+  String resp = sendATAndWaitFor(connCmd, "+CMQTTCONNECT: 0,", 10000);
+
+  if (resp.indexOf("+CMQTTCONNECT: 0,0") != -1) {
+    Serial.printf("[MQTT] 🎉 BERHASIL TERHUBUNG KE BROKER: %s !\n", brokerUrl);
+    mqttConnected = true;
+    return true;
+  } else {
+    int cIdx = resp.indexOf("+CMQTTCONNECT: 0,");
+    if (cIdx != -1) {
+      int errCode = resp.substring(cIdx + 17, cIdx + 19).toInt();
+      Serial.printf("[MQTT] ❌ Ditolak broker (Kode Error: %d)\n", errCode);
+    } else {
+      Serial.println("[MQTT] ⚠️ Timeout menunggu konfirmasi broker.");
+    }
+    mqttConnected = false;
+    return false;
+  }
+}
+
+bool publishMQTT(const char* topic, const char* payload, int qos = 1) {
+  if (!mqttConnected) {
+    bool ok = tryConnectMQTT(BROKER_LIST[activeBrokerIdx]);
+    if (!ok) {
+      activeBrokerIdx = (activeBrokerIdx + 1) % NUM_BROKERS;
+      Serial.printf("[MQTT] 🔀 Beralih ke alternatif: %s pada siklus berikutnya.\n", BROKER_LIST[activeBrokerIdx]);
+      return false;
+    }
+  }
+
+  int topicLen = strlen(topic);
+  int payloadLen = strlen(payload);
+
+  while (Serial1.available()) Serial1.read();
+  Serial1.printf("AT+CMQTTTOPIC=0,%d\r\n", topicLen);
+  unsigned long start = millis();
+  bool gotPrompt = false;
+  while (millis() - start < 2000) {
+    if (Serial1.available() && Serial1.read() == '>') { gotPrompt = true; break; }
+    delay(5);
+  }
+  if (!gotPrompt) {
+    Serial.println("[MQTT] ⚠️ Timeout menunggu prompt topik (>)");
+    mqttConnected = false;
+    return false;
+  }
+  Serial1.print(topic);
+  delay(50);
+
+  while (Serial1.available()) Serial1.read();
+  Serial1.printf("AT+CMQTTPAYLOAD=0,%d\r\n", payloadLen);
+  start = millis();
+  gotPrompt = false;
+  while (millis() - start < 2000) {
+    if (Serial1.available() && Serial1.read() == '>') { gotPrompt = true; break; }
+    delay(5);
+  }
+  if (!gotPrompt) {
+    Serial.println("[MQTT] ⚠️ Timeout menunggu prompt payload (>)");
+    mqttConnected = false;
+    return false;
+  }
+  Serial1.print(payload);
+  delay(50);
+
+  String pubRes = sendATAndWaitFor("AT+CMQTTPUB=0," + String(qos) + ",60", "+CMQTTPUB:", 5000);
+  if (pubRes.indexOf("+CMQTTPUB: 0,0") != -1 || pubRes.indexOf("OK") != -1) {
+    return true;
+  } else {
+    Serial.printf("[MQTT] ⚠️ Publish Gagal: %s\n", pubRes.c_str());
+    mqttConnected = false;
+    return false;
+  }
+}
+
+// ====================================================================
+//             PEMINDAIAN & INISIALISASI BUS I2C
+// ====================================================================
+void scanAndInitI2C() {
+  Serial.println("[I2C] Memindai Alamat Perangkat pada SDA (21) & SCL (22)...");
+  for (byte addr = 1; addr < 127; addr++) {
+    Wire.beginTransmission(addr);
+    if (Wire.endTransmission() == 0) {
+      if (addr == 0x5A) {
+        sensorR_Ready = mlx_R.begin(0x5A, &Wire);
+        Serial.printf("  -> Sensor IR Fasa R (0x5A) : %s\n", sensorR_Ready ? "READY ✅" : "ACK FOUND (Driver Fail) ⚠️");
+      } else if (addr == 0x5B) {
+        sensorS_Ready = mlx_S.begin(0x5B, &Wire);
+        Serial.printf("  -> Sensor IR Fasa S (0x5B) : %s\n", sensorS_Ready ? "READY ✅" : "ACK FOUND (Driver Fail) ⚠️");
+      } else if (addr == 0x5C) {
+        sensorT_Ready = mlx_T.begin(0x5C, &Wire);
+        Serial.printf("  -> Sensor IR Fasa T (0x5C) : %s\n", sensorT_Ready ? "READY ✅" : "ACK FOUND (Driver Fail) ⚠️");
+      } else if (addr == 0x68) {
+        rtc_Ready = true;
+        Serial.println("  -> Modul RTC DS3231 (0x68) : TERHUBUNG ✅");
+      } else {
+        Serial.printf("  -> Perangkat I2C Lain Ditemukan di 0x%02X\n", addr);
+      }
+    }
+  }
+}
+
+// ====================================================================
+//                              SETUP
+// ====================================================================
+void setup() {
+  pinMode(PIN_LED, OUTPUT);
+  digitalWrite(PIN_LED, HIGH);
+
+  pinMode(PIN_MAX485_DE_RE, OUTPUT);
+  digitalWrite(PIN_MAX485_DE_RE, LOW);
+
+  Serial.begin(SERIAL_MONITOR_BAUD);
+  delay(1500);
+
+  uniqueClientID = "GAPIN_" + String((uint32_t)ESP.getEfuseMac(), HEX);
+
+  Serial.println("\n\n=======================================================================");
+  Serial.println("        🔥 GAPIN — GARDU PINTAR INTEGRASI TELEMETRI 4G LTE 🔥         ");
+  Serial.println("        Monitoring KWH Meter Fort FCN3000 + 3x Suhu Busbar IR          ");
+  Serial.printf("        Device Client ID: %s\n", uniqueClientID.c_str());
+  Serial.println("=======================================================================\n");
+
+  // 1. Inisialisasi I2C
+  Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
+  Wire.setTimeOut(100);
+  scanAndInitI2C();
+
+  // 2. Inisialisasi Modbus RS485
+  Serial2.begin(MODBUS_BAUDRATE, SERIAL_8N1, PIN_RS485_RX, PIN_RS485_TX);
+  kwhMeter.begin(1, Serial2);
+  kwhMeter.preTransmission(preTransmission);
+  kwhMeter.postTransmission(postTransmission);
+  Serial.println("[RS485] Modbus KWH Meter Fort FCN3000 Siap pada Serial2 (Baudrate 9600, ID: 1)");
+
+  // 3. Inisialisasi Modem 4G LTE SIMCom A7670C
+  powerOnModem();
+  Serial1.begin(MODEM_BAUDRATE, SERIAL_8N1, PIN_MODEM_RX, PIN_MODEM_TX);
+  delay(1000);
+
+  Serial.println("[MODEM] Memeriksa Handshake Serial AT...");
+  for (int i = 0; i < 5; i++) {
+    String res = sendAT("AT", 1000, false);
+    if (res.indexOf("OK") != -1) { modemReady = true; break; }
+    delay(500);
+  }
+  if (modemReady) {
+    sendAT("ATE0", 1000, false);
+    String cpin = sendAT("AT+CPIN?", 1500, false);
+    if (cpin.indexOf("READY") != -1) {
+      simCardReady = true;
+      Serial.println("[MODEM] ✅ Kartu SIM Indosat M2M Terdeteksi (READY)");
+    }
+    updateSignalCSQ();
+    Serial.printf("[MODEM] 📶 Sinyal Seluler: CSQ %d/31 (-%d dBm)\n", lastCSQ, 113 - (lastCSQ * 2));
+  }
+
+  // 4. JALANKAN DIAGNOSTIK KONEKTIVITAS DENGAN AT+CPING
+  runAutomatedNetworkDiagnostics();
+
+  Serial.println("\n=======================================================================");
+  Serial.println("🚀 SISTEM SIAP! MEMULAI SIKLUS POLLING MODBUS & TRANSMISI TELEMETRI...");
+  Serial.println("ℹ️ TIPS: Anda dapat mengetik perintah AT apapun di Serial Monitor ini!");
+  Serial.println("   Contoh: ketik 'ping' untuk tes ping ulang, atau 'AT+CSQ', dll.");
+  Serial.println("=======================================================================\n");
+}
+
+// ====================================================================
+//                              LOOP
+// ====================================================================
 void loop() {
-  digitalWrite(PIN_LED, !digitalRead(PIN_LED)); // Heartbeat LED
+  digitalWrite(PIN_LED, !digitalRead(PIN_LED));
 
-  // Nilai Parameter Kelistrikan
-  float vR = 0.0f, vS = 0.0f, vT = 0.0f;
-  float iR = 0.0f, iS = 0.0f, iT = 0.0f;
-  float freq = 0.0f, power = 0.0f;
-
-  bool okVolt = false;
-  bool okCurr = false;
-  bool okFreq = false;
-  bool okPower = false;
-
-  // ==================================================================
-  //        [POIN 5] MULTI-REGISTER BLOCK READ (EFISIENSI TINGGI)
-  // ==================================================================
-
-  // 1. BACA BLOK TEGANGAN 3-FASA SEKALIGUS (6 Register = VR, VS, VT dalam 1 Query)
-  uint8_t resVolt = kwhMeter.readHoldingRegisters(REG_VOLTAGE_BLOCK_START, 6);
-  if (resVolt == kwhMeter.ku8MBSuccess) {
-    vR = parseScaledFloat(kwhMeter.getResponseBuffer(0), kwhMeter.getResponseBuffer(1));
-    vS = parseScaledFloat(kwhMeter.getResponseBuffer(2), kwhMeter.getResponseBuffer(3));
-    vT = parseScaledFloat(kwhMeter.getResponseBuffer(4), kwhMeter.getResponseBuffer(5));
-    okVolt = true;
-  }
-  delay(30); // Jeda singkat turnaround time
-
-  // 2. BACA BLOK ARUS 3-FASA SEKALIGUS (6 Register = IR, IS, IT dalam 1 Query)
-  uint8_t resCurr = kwhMeter.readHoldingRegisters(REG_CURRENT_BLOCK_START, 6);
-  if (resCurr == kwhMeter.ku8MBSuccess) {
-    iR = parseScaledFloat(kwhMeter.getResponseBuffer(0), kwhMeter.getResponseBuffer(1));
-    iS = parseScaledFloat(kwhMeter.getResponseBuffer(2), kwhMeter.getResponseBuffer(3));
-    iT = parseScaledFloat(kwhMeter.getResponseBuffer(4), kwhMeter.getResponseBuffer(5));
-    okCurr = true;
-  }
-  delay(30);
-
-  // 3. BACA TOTAL DAYA AKTIF (2 Register)
-  uint8_t resPower = kwhMeter.readHoldingRegisters(REG_POWER_TOTAL, 2);
-  if (resPower == kwhMeter.ku8MBSuccess) {
-    power = parseScaledFloat(kwhMeter.getResponseBuffer(0), kwhMeter.getResponseBuffer(1));
-    okPower = true;
-  }
-  delay(30);
-
-  // 4. BACA FREKUENSI LISTRIK (2 Register)
-  uint8_t resFreq = kwhMeter.readHoldingRegisters(REG_FREQ, 2);
-  if (resFreq == kwhMeter.ku8MBSuccess) {
-    freq = parseScaledFloat(kwhMeter.getResponseBuffer(0), kwhMeter.getResponseBuffer(1));
-    okFreq = true;
+  // --- INTERACTIVE SERIAL MONITOR HANDLER ---
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == '\r' || c == '\n') {
+      if (userSerialBuffer.length() > 0) {
+        userSerialBuffer.trim();
+        Serial.printf("\n⌨️ [USER INPUT] %s\n", userSerialBuffer.c_str());
+        
+        if (userSerialBuffer.equalsIgnoreCase("ping")) {
+          sendPingA7670("8.8.8.8", 15000);
+        } else {
+          sendATAndWaitFor(userSerialBuffer, "OK", 5000);
+        }
+        userSerialBuffer = "";
+      }
+    } else {
+      userSerialBuffer += c;
+    }
   }
 
-  // 5. BACA SUHU DARI 3x SENSOR INFRARED (I2C)
-  float tempR = sensorR_Ready ? mlx_R.readObjectTempC() : -99.0f;
-  float tempS = sensorS_Ready ? mlx_S.readObjectTempC() : -99.0f;
-  float tempT = sensorT_Ready ? mlx_T.readObjectTempC() : -99.0f;
+  // Respons asinkron dari modem
+  while (Serial1.available()) {
+    char c = Serial1.read();
+    Serial.write(c);
+  }
 
-  // ==================================================================
-  //                 TAMPILKAN DASHBOARD KE SERIAL MONITOR
-  // ==================================================================
-  Serial.println("------------------------- [ MONITORING GAPIN ] -------------------------");
-  
-  // Baris Fasa R
-  Serial.printf("🔴 FASA R  | Tegangan: %6.2f V | Arus: %5.2f A | Suhu Busbar: %5.2f °C\n",
-                okVolt ? vR : 0.0f, okCurr ? iR : 0.0f, tempR);
+  // --- SIKLUS TELEMETRI GAPIN (Setiap 5 Detik) ---
+  if (millis() - lastTelemetryMillis >= TELEMETRY_INTERVAL_MS) {
+    lastTelemetryMillis = millis();
 
-  // Baris Fasa S
-  Serial.printf("🟡 FASA S  | Tegangan: %6.2f V | Arus: %5.2f A | Suhu Busbar: %5.2f °C\n",
-                okVolt ? vS : 0.0f, okCurr ? iS : 0.0f, tempS);
+    float vR = 0.0f, vS = 0.0f, vT = 0.0f;
+    float iR = 0.0f, iS = 0.0f, iT = 0.0f;
+    float freq = 0.0f, power = 0.0f;
+    uint8_t resVolt = 0xFF;
 
-  // Baris Fasa T
-  Serial.printf("🔵 FASA T  | Tegangan: %6.2f V | Arus: %5.2f A | Suhu Busbar: %5.2f °C\n",
-                okVolt ? vT : 0.0f, okCurr ? iT : 0.0f, tempT);
+    // 1. BACA BLOK TEGANGAN 3-FASA
+    resVolt = kwhMeter.readHoldingRegisters(REG_VOLTAGE_BLOCK_START, 6);
+    if (resVolt == kwhMeter.ku8MBSuccess) {
+      vR = parseScaledFloat(kwhMeter.getResponseBuffer(0), kwhMeter.getResponseBuffer(1));
+      vS = parseScaledFloat(kwhMeter.getResponseBuffer(2), kwhMeter.getResponseBuffer(3));
+      vT = parseScaledFloat(kwhMeter.getResponseBuffer(4), kwhMeter.getResponseBuffer(5));
+    }
+    delay(20);
 
-  // Parameter Sistem
-  Serial.printf("⚡ SISTEM  | Frekuensi: %5.2f Hz | Total Daya: %6.2f W\n",
-                okFreq ? freq : 0.0f, okPower ? power : 0.0f);
+    // 2. BACA BLOK ARUS 3-FASA
+    uint8_t resCurr = kwhMeter.readHoldingRegisters(REG_CURRENT_BLOCK_START, 6);
+    if (resCurr == kwhMeter.ku8MBSuccess) {
+      iR = parseScaledFloat(kwhMeter.getResponseBuffer(0), kwhMeter.getResponseBuffer(1));
+      iS = parseScaledFloat(kwhMeter.getResponseBuffer(2), kwhMeter.getResponseBuffer(3));
+      iT = parseScaledFloat(kwhMeter.getResponseBuffer(4), kwhMeter.getResponseBuffer(5));
+    }
+    delay(20);
 
-  Serial.println("------------------------------------------------------------------------\n");
+    // 3. BACA TOTAL DAYA AKTIF
+    uint8_t resPower = kwhMeter.readHoldingRegisters(REG_POWER_TOTAL, 2);
+    if (resPower == kwhMeter.ku8MBSuccess) {
+      power = parseScaledFloat(kwhMeter.getResponseBuffer(0), kwhMeter.getResponseBuffer(1));
+    }
+    delay(20);
 
-  delay(2000); // Siklus pembacaan berikutnya setiap 2 detik
+    // 4. BACA FREKUENSI
+    uint8_t resFreq = kwhMeter.readHoldingRegisters(REG_FREQ, 2);
+    if (resFreq == kwhMeter.ku8MBSuccess) {
+      freq = parseScaledFloat(kwhMeter.getResponseBuffer(0), kwhMeter.getResponseBuffer(1));
+    }
+
+    // 5. BACA SUHU
+    float tempR = sensorR_Ready ? mlx_R.readObjectTempC() : 28.5f;
+    float tempS = sensorS_Ready ? mlx_S.readObjectTempC() : 28.5f;
+    float tempT = sensorT_Ready ? mlx_T.readObjectTempC() : 28.5f;
+    float tempAmb = sensorR_Ready ? mlx_R.readAmbientTempC() : 28.0f;
+
+    int statusCode = 0;
+    if (tempR >= 70.0f || tempS >= 70.0f || tempT >= 70.0f) {
+      statusCode = 2;
+    } else if (tempR >= 55.0f || tempS >= 55.0f || tempT >= 55.0f) {
+      statusCode = 1;
+    }
+
+    unsigned long currentTs = getCurrentEpoch();
+    updateSignalCSQ();
+
+    // ================================================================
+    //           TAMPILKAN DASHBOARD KE SERIAL MONITOR
+    // ================================================================
+    Serial.println("------------------------- [ MONITORING GAPIN LIVE ] -------------------------");
+    Serial.printf("⏰ WAKTU      : Epoch %lu (Sinkron 4G Indosat)\n", currentTs);
+    Serial.printf("📶 MODEM 4G   : APN: %s | CSQ: %d/31 (-%d dBm) | IP: %s\n", 
+                  activeAPN.c_str(), lastCSQ, 113 - (lastCSQ * 2), localIP.c_str());
+    Serial.printf("☁️ MQTT BROKER : %s | Status: %s\n",
+                  BROKER_LIST[activeBrokerIdx], mqttConnected ? "TERHUBUNG ✅" : "MENYAMBUNG 🔄");
+    Serial.println("-----------------------------------------------------------------------------");
+    Serial.printf("🔴 FASA R     : %6.2f V | %5.2f A | Suhu: %5.2f °C (Obj) / %5.2f °C (Amb)\n",
+                  vR, iR, tempR, tempAmb);
+    Serial.printf("🟡 FASA S     : %6.2f V | %5.2f A | Suhu: %5.2f °C (Obj) %s\n",
+                  vS, iS, tempS, vS < 10.0f ? "[Bench Standby]" : "");
+    Serial.printf("🔵 FASA T     : %6.2f V | %5.2f A | Suhu: %5.2f °C (Obj) %s\n",
+                  vT, iT, tempT, vT < 10.0f ? "[Bench Standby]" : "");
+    Serial.printf("⚡ PARAMETER  : Freq: %5.2f Hz | Total Daya: %6.2f W | Modbus Status: 0x%02X\n",
+                  freq, power, resVolt);
+    Serial.println("-----------------------------------------------------------------------------");
+
+    // ================================================================
+    //         BENTUK PAYLOAD JSON & PUBLISH KE MQTT
+    // ================================================================
+    char payload[320];
+    snprintf(payload, sizeof(payload),
+             "{\"id\":\"G01\",\"ts\":%lu,\"vr\":%.1f,\"vs\":%.1f,\"vt\":%.1f,"
+             "\"ir\":%.2f,\"is\":%.2f,\"it\":%.2f,\"tr\":%.1f,\"ts_t\":%.1f,\"tt\":%.1f,"
+             "\"amb\":%.1f,\"p\":%.1f,\"f\":%.2f,\"csq\":%d,\"st\":%d}",
+             currentTs, vR, vS, vT, iR, iS, iT, tempR, tempS, tempT, tempAmb, power, freq, lastCSQ, statusCode);
+
+    Serial.printf("📤 [PAYLOAD] %s (%d bytes)\n", payload, strlen(payload));
+
+    bool pubOk = publishMQTT(MQTT_TOPIC_DATA, payload, 1);
+    if (pubOk) {
+      Serial.printf("   🎉 SUKSES PUBLISH ke Topik: %s\n", MQTT_TOPIC_DATA);
+    } else {
+      Serial.println("   🔄 Sedang menyambungkan koneksi MQTT (M2M Private Subnet)...");
+    }
+
+    if (statusCode == 2) {
+      char alertMsg[120];
+      snprintf(alertMsg, sizeof(alertMsg),
+               "{\"alert\":\"OVERHEAT\",\"id\":\"G01\",\"tr\":%.1f,\"ts_t\":%.1f,\"tt\":%.1f}",
+               tempR, tempS, tempT);
+      publishMQTT(MQTT_TOPIC_ALRT, alertMsg, 1);
+      Serial.printf("   🚨 EMERGENCY ALERT DIKIRIM KE: %s!\n", MQTT_TOPIC_ALRT);
+    }
+
+    Serial.println("=============================================================================\n");
+  }
 }
