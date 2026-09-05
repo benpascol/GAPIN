@@ -1,0 +1,328 @@
+<mxfile host="app.diagrams.net" modified="2026-09-04T14:30:00Z" agent="Antigravity" version="21.0.0" type="device">
+  <diagram name="Realistic Breadboard Wiring GAPIN" id="realistic-breadboard-gapin">
+    <mxGraphModel dx="3200" dy="2400" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3400" pageHeight="2500" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Outer Canvas Frame -->
+        <mxCell id="frame" value="" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#BDC3C7;fillColor=#F8F9F9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="3320" height="2420" as="geometry" />
+        </mxCell>
+
+        <!-- Title Banner -->
+        <mxCell id="title" value="PANDUAN WIRING FISIK DI ATAS PROJECT BOARD (BREADBOARD) — GAPIN" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0066CC;strokeColor=#0052a3;fontColor=#ffffff;fontStyle=1;fontSize=42;fontFamily=Helvetica;align=center;" vertex="1" parent="1">
+          <mxGeometry x="100" y="60" width="3200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Visualisasi Bentuk Asli Komponen, Letak Polaritas Kaki Positif/Negatif Kapasitor, dan Titik Colokan Kabel di Rel Breadboard" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=22;fontStyle=2;fontColor=#555555;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="400" y="135" width="2600" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- ========================================================================= -->
+        <!--              THE REALISTIC SOLDERLESS BREADBOARD (PROJECT BOARD)          -->
+        <!-- ========================================================================= -->
+
+        <!-- Breadboard Body -->
+        <mxCell id="bb_body" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D5D8DC;strokeWidth=6;shadow=1;arcSize=2;" vertex="1" parent="1">
+          <mxGeometry x="100" y="650" width="2400" height="980" as="geometry" />
+        </mxCell>
+        <mxCell id="bb_brand" value="PROJECT BOARD (SOLDERLESS BREADBOARD 830 TIE-POINTS)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#BDC3C7;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="800" y="660" width="1000" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- TOP POWER RAILS (5V & GND) -->
+        <!-- Rail Background -->
+        <mxCell id="bb_top_rail_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F4F6F6;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="120" y="700" width="2360" height="130" as="geometry" />
+        </mxCell>
+        <!-- Red Strip (+ 5V) -->
+        <mxCell id="bb_top_red_line" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E74C3C;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="140" y="715" width="2320" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="bb_top_red_label" value="+   REL MERAH (5V DARI USB ESP32) — SEMUA LUBANG DI BARIS INI TERSAMBUNG SECARA HORIZONTAL   +" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#C0392B;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="300" y="730" width="1900" height="25" as="geometry" />
+        </mxCell>
+        <!-- Blue Strip (- GND) -->
+        <mxCell id="bb_top_blue_line" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#2980B9;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="140" y="805" width="2320" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="bb_top_blue_label" value="-   REL BIRU (COMMON GND / 0V) — SEMUA LUBANG DI BARIS INI TERSAMBUNG SECARA HORIZONTAL   -" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#2471A3;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="300" y="775" width="1900" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- CENTER TIE POINTS (TERMINAL STRIPS) -->
+        <!-- Middle Trough (Divider Gap) -->
+        <mxCell id="bb_divider" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EAEDED;strokeColor=#D5D8DC;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="120" y="1120" width="2360" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="bb_div_text" value="PARIT PEMISAH TENGAH (IC / ESP32 DIPASANG MENYEBERANGI PARIT INI)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontStyle=2;fontColor=#95A5A6;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="800" y="1125" width="1000" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Upper Rows (A - B - C - D - E) -->
+        <mxCell id="bb_rows_top_label" value="BARIS LUBANG ATAS (A - B - C - D - E) : SETIAP KOLOM VERTIKAL 5 LUBANG TERSAMBUNG SATU SAMA LAIN" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;fontColor=#7F8C8D;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="400" y="855" width="1800" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Lower Rows (F - G - H - I - J) -->
+        <mxCell id="bb_rows_bot_label" value="BARIS LUBANG BAWAH (F - G - H - I - J) : SETIAP KOLOM VERTIKAL 5 LUBANG TERSAMBUNG SATU SAMA LAIN" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;fontColor=#7F8C8D;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="400" y="1395" width="1800" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- BOTTOM POWER RAILS (3.3V & GND) -->
+        <mxCell id="bb_bot_rail_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F4F6F6;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="120" y="1450" width="2360" height="130" as="geometry" />
+        </mxCell>
+        <!-- Blue Strip (- GND) -->
+        <mxCell id="bb_bot_blue_line" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#2980B9;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="140" y="1465" width="2320" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="bb_bot_blue_label" value="-   REL BIRU BAWAH (COMMON GND) — WAJIB DIJUMPER DENGAN REL BIRU ATAS   -" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#2471A3;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="300" y="1480" width="1900" height="25" as="geometry" />
+        </mxCell>
+        <!-- Orange Strip (+ 3.3V) -->
+        <mxCell id="bb_bot_orange_line" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E67E22;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="140" y="1555" width="2320" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="bb_bot_orange_label" value="+   REL ORANGE/MERAH BAWAH (+3.3V DARI PIN 3V3 ESP32 KHUSUS SENSOR &amp; LOGIKA)   +" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#D35400;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="300" y="1525" width="1900" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- ========================================================================= -->
+        <!--             KOMPONEN 1: ELCO C1 (100uF 16V) - ILUSTRASI FISIK ASLI        -->
+        <!-- ========================================================================= -->
+        <!-- Elco Outer Frame Box -->
+        <mxCell id="card_c1" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDC3C7;strokeWidth=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="150" y="240" width="360" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="card_c1_title" value="KAPASITOR C1 (100uF 16V ELCO)&#xa;Fungsi: Tandon Lonjakan Arus 2A Modem" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#2C3E50;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="160" y="250" width="340" height="40" as="geometry" />
+        </mxCell>
+        <!-- Black Cylinder Body -->
+        <mxCell id="c1_cylinder" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1C2833;strokeColor=#17202A;strokeWidth=3;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="250" y="310" width="160" height="150" as="geometry" />
+        </mxCell>
+        <!-- Negative Stripe (Garis Putih Minus) -->
+        <mxCell id="c1_stripe" value="-&#xa;-&#xa;-&#xa;-" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EAEDED;strokeColor=#BDC3C7;fontColor=#1C2833;fontStyle=1;fontSize=24;align=center;" vertex="1" parent="1">
+          <mxGeometry x="360" y="310" width="40" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_body_text" value="100uF&#xa;16V" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontColor=#FFFFFF;fontStyle=1;fontSize=22;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="260" y="350" width="90" height="60" as="geometry" />
+        </mxCell>
+        <!-- Positive Leg (Long Leg) -->
+        <mxCell id="c1_leg_pos" value="" style="endArrow=none;html=1;strokeColor=#BDC3C7;strokeWidth=6;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="290" y="460" as="sourcePoint" />
+            <mxPoint x="290" y="718" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Negative Leg (Short Leg) -->
+        <mxCell id="c1_leg_neg" value="" style="endArrow=none;html=1;strokeColor=#BDC3C7;strokeWidth=6;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="460" as="sourcePoint" />
+            <mxPoint x="380" y="808" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Explanatory Labels for C1 Legs -->
+        <mxCell id="c1_lbl_pos" value="KAKI POSITIF (+) PANJANG&#xa;Dicolok ke Rel Merah 5V" style="text;html=1;strokeColor=none;fillColor=#FDEDEC;rounded=1;align=center;verticalAlign=middle;fontColor=#C0392B;fontStyle=1;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="170" y="500" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_lbl_neg" value="KAKI NEGATIF (-) PENDEK&#xa;(Sisi Garis Putih Minus)&#xa;Dicolok ke Rel Biru GND" style="text;html=1;strokeColor=none;fillColor=#EBF5FB;rounded=1;align=center;verticalAlign=middle;fontColor=#2471A3;fontStyle=1;fontSize=14;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="340" y="500" width="160" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ========================================================================= -->
+        <!--             KOMPONEN 2: MYLAR C2 (100nF / 2A104J) - ILUSTRASI FISIK      -->
+        <!-- ========================================================================= -->
+        <!-- Mylar Outer Frame Box -->
+        <mxCell id="card_c2" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDC3C7;strokeWidth=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="540" y="240" width="360" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="card_c2_title" value="KAPASITOR C2 (100nF / 2A104J)&#xa;Fungsi: Menyaring Noise Frekuensi Tinggi" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#2C3E50;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="550" y="250" width="340" height="40" as="geometry" />
+        </mxCell>
+        <!-- Green Mylar Body -->
+        <mxCell id="c2_body" value="2A104J" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#27AE60;strokeColor=#1E8449;strokeWidth=3;fontColor=#FFFFFF;fontStyle=1;fontSize=24;fontFamily=Helvetica;align=center;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="640" y="320" width="160" height="130" as="geometry" />
+        </mxCell>
+        <!-- Mylar Legs (Non-Polar) -->
+        <mxCell id="c2_leg_1" value="" style="endArrow=none;html=1;strokeColor=#BDC3C7;strokeWidth=6;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="680" y="450" as="sourcePoint" />
+            <mxPoint x="680" y="718" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c2_leg_2" value="" style="endArrow=none;html=1;strokeColor=#BDC3C7;strokeWidth=6;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="450" as="sourcePoint" />
+            <mxPoint x="760" y="808" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c2_lbl" value="NON-POLAR (BEBAS BOLAK-BALIK)&#xa;Kaki 1 dicolok ke Rel Merah 5V&#xa;Kaki 2 dicolok ke Rel Biru GND" style="text;html=1;strokeColor=none;fillColor=#EAFAF1;rounded=1;align=center;verticalAlign=middle;fontColor=#1E8449;fontStyle=1;fontSize=15;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="580" y="500" width="280" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ========================================================================= -->
+        <!--                         ESP-32S TERPASANG DI BREADBOARD                   -->
+        <!-- ========================================================================= -->
+        <mxCell id="esp32_board" value="ESP-32S DEVKIT V1 (38-PIN)&#xa;TERTANCAP MENYEBERANGI PARIT BREADBOARD&#xa;&#xa;[Kabel Micro-USB Dicolok ke Laptop]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#2C3E50;strokeColor=#1A252F;strokeWidth=4;fontColor=#FFFFFF;fontStyle=1;fontSize=22;fontFamily=Helvetica;align=center;" vertex="1" parent="1">
+          <mxGeometry x="940" y="980" width="600" height="320" as="geometry" />
+        </mxCell>
+        <!-- ESP32 Power Out Wires to Rails -->
+        <!-- VIN (5V USB Out) to Top Red Rail -->
+        <mxCell id="w_esp_vin_out" value="Kabel 5V dari Pin VIN ESP32 ──► ke Rel Merah 5V Atas" style="endArrow=classic;html=1;strokeColor=#E74C3C;strokeWidth=7;fontSize=15;fontStyle=1;fontColor=#C0392B;verticalAlign=bottom;align=left;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1000" y="980" as="sourcePoint" />
+            <mxPoint x="1000" y="722" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <!-- GND to Top Blue Rail -->
+        <mxCell id="w_esp_gnd_out" value="Kabel GND dari Pin GND ESP32 ──► ke Rel Biru GND Atas" style="endArrow=classic;html=1;strokeColor=#2980B9;strokeWidth=7;fontSize=15;fontStyle=1;fontColor=#2471A3;verticalAlign=bottom;align=left;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1080" y="980" as="sourcePoint" />
+            <mxPoint x="1080" y="812" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <!-- 3.3V Out to Bottom Orange Rail -->
+        <mxCell id="w_esp_3v3_out" value="Kabel 3.3V dari Pin 3V3 ESP32 ──► ke Rel Orange 3.3V Bawah" style="endArrow=classic;html=1;strokeColor=#E67E22;strokeWidth=7;fontSize=15;fontStyle=1;fontColor=#D35400;verticalAlign=top;align=left;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1000" y="1300" as="sourcePoint" />
+            <mxPoint x="1000" y="1555" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Jumper Wire linking Top Blue GND to Bottom Blue GND -->
+        <mxCell id="w_gnd_jumper" value="KABEL JUMPER GROUND BERSAMA&#xa;(Menghubungkan Rel Biru Atas ke Rel Biru Bawah)" style="endArrow=none;html=1;strokeColor=#2980B9;strokeWidth=8;edgeStyle=orthogonalEdgeStyle;jumpStyle=arc;jumpSize=25;fontSize=14;fontStyle=1;fontColor=#2471A3;align=center;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2300" y="812" as="sourcePoint" />
+            <mxPoint x="2300" y="1465" as="targetPoint" />
+            <Array as="points"><mxPoint x="2350" y="812" /><mxPoint x="2350" y="1465" /></Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ========================================================================= -->
+        <!--         KOMPONEN 3 & 4: RESISTOR PULL-UP R1 & R2 (4.7k) ILUSTRASI FISIK  -->
+        <!-- ========================================================================= -->
+        <!-- Resistor Box Frame -->
+        <mxCell id="card_res" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDC3C7;strokeWidth=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="1600" y="1000" width="480" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="card_res_title" value="2x RESISTOR PULL-UP 4.7kΩ (I2C BUS)&#xa;Fungsi: Mengaktifkan Sinyal Data &amp; Clock 3 Sensor IR + RTC" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#2C3E50;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1620" y="1010" width="440" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Resistor R1 (SCL) Body -->
+        <mxCell id="r1_body" value="R1: 4.7kΩ&#xa;(Kuning-Ungu-Merah)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5CBA7;strokeColor=#D35400;strokeWidth=2;fontColor=#935116;fontStyle=1;fontSize=14;fontFamily=Helvetica;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1680" y="1120" width="130" height="60" as="geometry" />
+        </mxCell>
+        <!-- R1 Legs -->
+        <mxCell id="r1_leg_vcc" value="" style="endArrow=none;html=1;strokeColor=#BDC3C7;strokeWidth=5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1745" y="1180" as="sourcePoint" />
+            <mxPoint x="1745" y="1555" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r1_leg_scl" value="" style="endArrow=none;html=1;strokeColor=#BDC3C7;strokeWidth=5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1745" y="1120" as="sourcePoint" />
+            <mxPoint x="1745" y="930" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r1_lbl_scl" value="KOLOM SCL (GPIO 22)&#xa;Tersambung ke Pin 2 R1" style="text;html=1;strokeColor=none;fillColor=#EBF5FB;rounded=1;align=center;verticalAlign=middle;fontColor=#2471A3;fontStyle=1;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1665" y="890" width="160" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- Resistor R2 (SDA) Body -->
+        <mxCell id="r2_body" value="R2: 4.7kΩ&#xa;(Kuning-Ungu-Merah)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5CBA7;strokeColor=#D35400;strokeWidth=2;fontColor=#935116;fontStyle=1;fontSize=14;fontFamily=Helvetica;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1910" y="1120" width="130" height="60" as="geometry" />
+        </mxCell>
+        <!-- R2 Legs -->
+        <mxCell id="r2_leg_vcc" value="" style="endArrow=none;html=1;strokeColor=#BDC3C7;strokeWidth=5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1975" y="1180" as="sourcePoint" />
+            <mxPoint x="1975" y="1555" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r2_leg_sda" value="" style="endArrow=none;html=1;strokeColor=#BDC3C7;strokeWidth=5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1975" y="1120" as="sourcePoint" />
+            <mxPoint x="1975" y="930" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r2_lbl_sda" value="KOLOM SDA (GPIO 21)&#xa;Tersambung ke Pin 2 R2" style="text;html=1;strokeColor=none;fillColor=#E8F8F5;rounded=1;align=center;verticalAlign=middle;fontColor=#1E8449;fontStyle=1;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1895" y="890" width="160" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="res_vcc_lbl" value="Kaki 1 R1 &amp; R2 Dicolok ke Rel Orange 3.3V Bawah" style="text;html=1;strokeColor=none;fillColor=#EDBB99;rounded=1;align=center;verticalAlign=middle;fontColor=#78281F;fontStyle=1;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1680" y="1320" width="320" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- ========================================================================= -->
+        <!--                         MODUL MODEM 4G SIMCOM A7670C                      -->
+        <!-- ========================================================================= -->
+        <mxCell id="modem_module" value="MODEM 4G LTE SIMCOM A7670C&#xa;&#xa;KARTU INDOSAT M2M CISCO JASPER&#xa;• Pin 1 (VIN) ◄─ Dicolok ke Rel Merah 5V Atas&#xa;• Pin 2 (GND) ◄─ Dicolok ke Rel Biru GND Atas&#xa;• Pin 3 (TXD) ──► ke GPIO 14 ESP32&#xa;• Pin 4 (RXD) ◄─ dari GPIO 27 ESP32&#xa;• Pin 5 (PWK) ◄─ dari GPIO 12 ESP32" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#8E44AD;strokeColor=#6C3483;strokeWidth=3;fontColor=#FFFFFF;fontStyle=1;fontSize=20;fontFamily=Helvetica;align=left;spacingLeft=25;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="240" width="460" height="260" as="geometry" />
+        </mxCell>
+        <!-- Wires Modem to Rails -->
+        <mxCell id="w_modem_vin" value="Kabel Merah: VIN Modem ke Rel Merah 5V" style="endArrow=classic;html=1;strokeColor=#E74C3C;strokeWidth=6;fontColor=#C0392B;fontStyle=1;fontSize=14;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1560" y="500" as="sourcePoint" />
+            <mxPoint x="1560" y="718" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w_modem_gnd" value="Kabel Biru: GND Modem ke Rel Biru GND" style="endArrow=classic;html=1;strokeColor=#2980B9;strokeWidth=6;fontColor=#2471A3;fontStyle=1;fontSize=14;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1660" y="500" as="sourcePoint" />
+            <mxPoint x="1660" y="808" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ========================================================================= -->
+        <!--                         PERIFERAL SENSOR IR & RTC & RS485                 -->
+        <!-- ========================================================================= -->
+        <!-- Peripheral Container Box Below Breadboard -->
+        <mxCell id="peri_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2F4F4;strokeColor=#BDC3C7;strokeWidth=3;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="1720" width="2400" height="660" as="geometry" />
+        </mxCell>
+        <mxCell id="peri_title" value="PERIFERAL YANG MENCOLOK KE REL 3.3V BAWAH, REL GND BAWAH, DAN KOLOM SCL / SDA BREADBOARD" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#2C3E50;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="400" y="1735" width="1800" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- SENSOR IR R -->
+        <mxCell id="mod_ir_r" value="MLX90614&#xa;FASA R (0x5A)&#xa;&#xa;• VIN  ──► Rel 3.3V Bawah&#xa;• GND  ──► Rel GND Bawah&#xa;• SCL  ──► Kolom SCL&#xa;• SDA  ──► Kolom SDA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E74C3C;strokeColor=#C0392B;fontColor=#ffffff;fontStyle=1;fontSize=16;fontFamily=Helvetica;align=left;spacingLeft=15;" vertex="1" parent="1">
+          <mxGeometry x="140" y="1800" width="260" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- SENSOR IR S -->
+        <mxCell id="mod_ir_s" value="MLX90614&#xa;FASA S (0x5B)&#xa;&#xa;• VIN  ──► Rel 3.3V Bawah&#xa;• GND  ──► Rel GND Bawah&#xa;• SCL  ──► Kolom SCL&#xa;• SDA  ──► Kolom SDA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F39C12;strokeColor=#B9770E;fontColor=#ffffff;fontStyle=1;fontSize=16;fontFamily=Helvetica;align=left;spacingLeft=15;" vertex="1" parent="1">
+          <mxGeometry x="440" y="1800" width="260" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- SENSOR IR T -->
+        <mxCell id="mod_ir_t" value="MLX90614&#xa;FASA T (0x5C)&#xa;&#xa;• VIN  ──► Rel 3.3V Bawah&#xa;• GND  ──► Rel GND Bawah&#xa;• SCL  ──► Kolom SCL&#xa;• SDA  ──► Kolom SDA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#2980B9;strokeColor=#1B4F72;fontColor=#ffffff;fontStyle=1;fontSize=16;fontFamily=Helvetica;align=left;spacingLeft=15;" vertex="1" parent="1">
+          <mxGeometry x="740" y="1800" width="260" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- RTC DS3231 -->
+        <mxCell id="mod_rtc" value="MODUL RTC DS3231&#xa;(Alamat: 0x68)&#xa;&#xa;• VCC  ──► Rel 3.3V Bawah&#xa;• GND  ──► Rel GND Bawah&#xa;• SCL  ──► Kolom SCL&#xa;• SDA  ──► Kolom SDA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16A085;strokeColor=#0E6251;fontColor=#ffffff;fontStyle=1;fontSize=16;fontFamily=Helvetica;align=left;spacingLeft=15;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="1800" width="260" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- MAX485 XY-017 -->
+        <mxCell id="mod_max485" value="CONVERTER MAX485 (XY-017)&#xa;&#xa;• VCC  ──► Rel 3.3V Bawah&#xa;• GND  ──► Rel GND Bawah&#xa;• RO   ──► GPIO 16 (RX2) ESP32&#xa;• DI   ──► GPIO 17 (TX2) ESP32&#xa;• DE+RE──► GPIO 4 ESP32 (Dijumper)&#xa;• A+ / B- ──► Terminal KWH Meter Fort FCN3000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#34495E;strokeColor=#2C3E50;fontColor=#ffffff;fontStyle=1;fontSize=16;fontFamily=Helvetica;align=left;spacingLeft=15;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="1800" width="380" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- KWH Meter Fort FCN3000 -->
+        <mxCell id="mod_kwh" value="KWH METER FORT FCN3000&#xa;(MODBUS RTU 9600 BPS, ID: 1)&#xa;&#xa;• Terminal A+ ◄── dari Pin A+ MAX485&#xa;• Terminal B- ◄── dari Pin B- MAX485" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#2C3E50;strokeColor=#17202A;fontColor=#ffffff;fontStyle=1;fontSize=16;fontFamily=Helvetica;align=left;spacingLeft=15;" vertex="1" parent="1">
+          <mxGeometry x="1760" y="1800" width="340" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- SUMMARY CALLOUT BOX ON RIGHT -->
+        <mxCell id="callout_guide" value="JAWABAN KUNCI: APAKAH KABEL DICOLOK SEBELUM ATAU SESUDAH KAPASITOR?&#xa;&#xa;1. KAPASITOR C1 &amp; C2 MENANCAP SEBAGAI &quot;JEMBATAN&quot; ANTAR REL:&#xa;   • Kaki (+) Elco dan Kaki 1 Mylar DITANCAPKAN KE REL MERAH 5V.&#xa;   • Kaki (-) Elco dan Kaki 2 Mylar DITANCAPKAN KE REL BIRU GND.&#xa;&#xa;2. KABEL KE MODEM A7670C TINGGAL DICOLOK KE REL MERAH 5V &amp; REL BIRU GND:&#xa;   • Karena seluruh lubang di rel merah 5V tersambung dari ujung kiri sampai kanan,&#xa;     maka di lubang mana pun kabel modem dicolokkan, arus 5V otomatis sudah&#xa;     terfilter dan ter-backup oleh Kapasitor C1 &amp; C2!&#xa;&#xa;3. BEGITU PULA RESISTOR PULL-UP R1 &amp; R2:&#xa;   • Kaki atas dicolok ke Rel 3.3V Bawah.&#xa;   • Kaki bawah dicolok ke kolom lubang vertikal tempat kabel SCL &amp; SDA sensor berada!" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9E7;strokeColor=#F39C12;strokeWidth=3;fontColor=#7D6608;fontStyle=1;fontSize=15;fontFamily=Helvetica;align=left;spacingLeft=20;" vertex="1" parent="1">
+          <mxGeometry x="140" y="2030" width="1960" height="280" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
