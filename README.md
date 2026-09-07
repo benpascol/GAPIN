@@ -1,6 +1,6 @@
 # GAPIN — Sistem Monitoring & Pemantauan Gardu PLN
 
-Repositori ini berisi kode sumber, aplikasi pemantauan, dan desain perangkat keras untuk **GAPIN (Gardu Pintar PLN)** berbasis **ESP32**, **Modbus RS485**, **Sensor Infrared Thermal 3-Fasa**, dan **Telemetri 4G LTE**.
+Repositori ini berisi kode sumber, aplikasi pemantauan, service backend, dan desain perangkat keras untuk **GAPIN (Gardu Pintar PLN)** berbasis **ESP32**, **Modbus RS485**, **Sensor Infrared Thermal 3-Fasa**, dan **Telemetri 4G LTE**.
 
 Sistem ini berfungsi sebagai sentral cerdas di gardu trafo distribusi PLN untuk memantau kualitas kelistrikan (Tegangan, Arus, Frekuensi, Daya) serta mendeteksi potensi *overheating* busbar fasa R-S-T secara non-kontak sebelum terjadi kegagalan trafo.
 
@@ -29,11 +29,11 @@ Sistem ini berfungsi sebagai sentral cerdas di gardu trafo distribusi PLN untuk 
                                   [ MQTT Broker / Cloud Server ]
                                   (Payload JSON Short Keys ~140B)
                                                │
-                      ┌────────────────────────┴────────────────────────┐
-                      ▼                                                 ▼
-          [ Web Dashboard (Next.js) ]                     [ Android App (Jetpack Compose) ]
-          📁 Code/webapp/                                 📁 Code/aplikasi/
-          (Incl. Network & CSQ Card)                      (Incl. Network & CSQ Card)
+                       ┌───────────────────────┼───────────────────────┐
+                       ▼                       ▼                       ▼
+           [ Web Dashboard (Next.js) ] [ Android App (Compose) ] [ Backend & Time-Series DB ]
+           📁 Code/webapp/             📁 Code/aplikasi/          📁 Code/backend/
+           (Incl. Network & CSQ Card)  (Incl. Network & CSQ Card) (Node.js/Express & SQLite)
 ```
 
 ---
@@ -44,7 +44,7 @@ Sistem ini berfungsi sebagai sentral cerdas di gardu trafo distribusi PLN untuk 
 
 | Periferal / Modul | Pin Modul | Pin ESP32 | Protokol / Tegangan | Keterangan Fungsi |
 | :--- | :--- | :--- | :--- | :--- |
-| **Catu Daya Sistem** | `+5V` (VCC)<br>`GND` | `5V (VIN)`<br>`GND` | DC 5V 3A (SMPS) | Terminal Daya Utama `J9` + Elco $100\mu	ext{F}$ (`C1`) |
+| **Catu Daya Sistem** | `+5V` (VCC)<br>`GND` | `5V (VIN)`<br>`GND` | DC 5V 3A (SMPS) | Terminal Daya Utama `J9` + Elco $100\mu\text{F}$ (`C1`) |
 | **KWH Meter (MAX485)** | `RO` (Receiver Out)<br>`DI` (Driver In)<br>`DE` & `RE` (Jumper)<br>`VCC` / `GND` | `GPIO 16 (RX2)`<br>`GPIO 17 (TX2)`<br>`GPIO 4`<br>`5V` / `GND` | UART2 (Serial2)<br>9600 bps, 8-N-1 | Komunikasi Modbus RTU ke KWH Meter Fort FCN3000 |
 | **3x Sensor IR Busbar**<br>*(MLX90614 GY-906)* | `SDA` (Semua)<br>`SCL` (Semua)<br>`VIN` (Semua)<br>`GND` (Semua) | `GPIO 21 (SDA)`<br>`GPIO 22 (SCL)`<br>`3.3V`<br>`GND` | I2C Bus (Paralel)<br>Frekuensi 100 kHz | • Fasa R: Alamat `0x5A`<br>• Fasa S: Alamat `0x5B`<br>• Fasa T: Alamat `0x5C` |
 | **RTC DS3231** | `SDA`<br>`SCL`<br>`VCC`<br>`GND` | `GPIO 21 (SDA)`<br>`GPIO 22 (SCL)`<br>`3.3V` / `5V`<br>`GND` | I2C Bus (Alamat `0x68`) | *Real-Time Clock* untuk *time-stamping* data |
@@ -134,6 +134,11 @@ GAPIN/
 │   ├── Firmware/           # Firmware ESP32 C++ (PlatformIO)
 │   │   ├── src/main.cpp    # Master Controller Loop (Modbus 3-Fasa + 3x IR)
 │   │   └── platformio.ini  # Konfigurasi board & dependencies
+│   ├── backend/            # Service Backend, Time-Series Database & Express REST Server (Node.js)
+│   │   ├── db.js           # SQLite Time-Series Storage Connector (PostgreSQL / TimescaleDB Ready)
+│   │   ├── mqttCollector.js# Worker Daemon 24/7 Pengumpul Telemetri MQTT
+│   │   ├── gdriveSync.js   # Modul Sinkronisasi Google Drive (Standby Folder ID 1lr9HOt5hEE1XbVNYnJ3Yavnl7vgeJhVW)
+│   │   └── server.js       # REST API Endpoints (Health, Telemetry Latest/History, Cisco SIM Quota)
 │   ├── webapp/             # Web Dashboard Operator (Next.js / TypeScript)
 │   │   └── src/components/ # Komponen UI Modular (Header, Phase, Thermal, Charts, NetworkCard)
 │   └── aplikasi/           # Aplikasi Mobile Android Teknisi (Kotlin / Jetpack Compose)
@@ -175,6 +180,6 @@ GAPIN/
 ## 📊 Whiteboard Progress Tracker
 
 ### GAPIN Project Status
-- **The Good**: Desain PCB 2-Layer ($114.5 \times 87\text{ mm}$) 100% lulus audit. 3x Sensor suhu IR berhasil dialamatkan (`0x5A`, `0x5B`, `0x5C`) dan teruji live. PSU 5V 3A & Kartu Indosat Cisco Jasper M2M resmi (aktif s/d 2037) telah terverifikasi. Webapp dan Aplikasi Android siap dengan format JSON data telemetri.
+- **The Good**: Desain PCB 2-Layer ($114.5 \times 87\text{ mm}$) 100% lulus audit. 3x Sensor suhu IR berhasil dialamatkan (`0x5A`, `0x5B`, `0x5C`) dan teruji live. Service Backend & Time-Series DB (`Code/backend`) siap dengan daemon MQTT & Google Drive sync standby module.
 - **The Bad**: Simulasi beban di meja kerja saat ini baru mencakup 1 fasa (Fasa R $\approx 220\text{V}$), fasa S dan T akan aktif penuh saat dipasang di trafo 3-fasa PLN.
 - **The Ugly**: Integrasi transmisi 4G MQTT dari lapangan ke backend cloud perlu dipastikan tahan terhadap *signal loss* dan *network drops*.

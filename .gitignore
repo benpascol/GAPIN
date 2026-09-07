@@ -52,3 +52,12 @@ local.properties
 *.apk
 *.aab
 
+# 8. Node.js & Database (Code/backend & Code/webapp)
+node_modules/
+**/node_modules/
+.next/
+**/data/*.db
+*.db
+.env
+.env.local
+
