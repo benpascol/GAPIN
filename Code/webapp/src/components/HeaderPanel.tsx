@@ -18,6 +18,7 @@ interface HeaderPanelProps {
   setIsLive: (live: boolean) => void;
   lastUpdated: string;
   mqttConnected?: boolean;
+  gdriveConnected?: boolean;
 }
 
 export default function HeaderPanel({
@@ -27,7 +28,8 @@ export default function HeaderPanel({
   isLive,
   setIsLive,
   lastUpdated,
-  mqttConnected = false
+  mqttConnected = false,
+  gdriveConnected = false
 }: HeaderPanelProps) {
   return (
     <>
@@ -95,6 +97,24 @@ export default function HeaderPanel({
               <Database className="h-4 w-4 text-yellow-400" />
               <span>Sisa Kuota: <strong>1.62 GB (81%)</strong></span>
             </div>
+
+            {/* Google Drive OAuth Connection / Active Status Button */}
+            {gdriveConnected ? (
+              <div className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-300 text-emerald-200 text-xs font-bold shadow-sm">
+                <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                <span>GDRIVE BACKUP: ACTIVE ✅</span>
+              </div>
+            ) : (
+              <a
+                href="http://localhost:5000/api/auth/google/login"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-white text-slate-900 border border-yellow-400 hover:bg-yellow-100 text-xs font-bold shadow-md transition-all cursor-pointer"
+              >
+                <Globe className="h-4 w-4 text-sky-600" />
+                <span>Hubungkan GDrive PLN</span>
+              </a>
+            )}
 
             {/* Data Quality Badge */}
             <div className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-sky-800/80 border border-sky-400 text-sky-100 text-xs font-bold shadow-sm">

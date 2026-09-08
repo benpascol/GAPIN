@@ -16,6 +16,7 @@ export default function Home() {
   const [isLive, setIsLive] = useState(true);
   const [chartData, setChartData] = useState<any[]>([]);
   const [lastUpdated, setLastUpdated] = useState<string>("");
+  const [gdriveConnected, setGdriveConnected] = useState<boolean>(false);
 
   const { mqttConnected, latestMqttSnapshot } = useMqttTelemetry();
 
@@ -23,6 +24,16 @@ export default function Home() {
     setChartData(generateTimeSeriesData());
     const now = new Date();
     setLastUpdated(now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+
+    // Fetch Google Drive OAuth status from backend
+    fetch("http://localhost:5000/api/auth/google/status")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && data.isAuthenticated) {
+          setGdriveConnected(true);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   // Update chart data when fresh MQTT Cloud snapshot arrives
@@ -89,6 +100,7 @@ export default function Home() {
           setIsLive={setIsLive}
           lastUpdated={lastUpdated}
           mqttConnected={mqttConnected}
+          gdriveConnected={gdriveConnected}
         />
 
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
