@@ -7,13 +7,16 @@
 compile_commands.json
 .cache/
 
-# 3. VSCode Workspace
+# 3. VSCode Workspace & Local History
 .vscode/.browse.c_cpp.db*
 .vscode/c_cpp_properties.json
 .vscode/launch.json
 .vscode/ipch
 *.code-workspace
 .DS_Store
+.history/
+**/.history/
+.history
 
 # 4. KiCad (Desain PCB)
 *.kicad_pcb-bak
@@ -28,6 +31,17 @@ _autosave-*
 *.log
 *.rpt
 *.csv
+*.lck
+*.lck*
+~*
+*~
+*_backup*
+*backup*
+DesainPCBnew.*
+DesainPCBnew/
+drc_report.json
+erc_*.txt
+DesainPCB/.gitignore
 
 # 5. OS (Windows / Mac)
 Thumbs.db
@@ -60,4 +74,4 @@ node_modules/
 *.db
 .env
 .env.local
-
+DesainPCB/README.txt
