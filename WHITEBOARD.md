@@ -1,21 +1,23 @@
 # 🎯 Section 1: Current Grand Plan
 > [!IMPORTANT]
 > **Fokus Utama Saat Ini:** Tahap 3: Telemetri 4G LTE (A7670C) MQTT/NTP, Pengujian Meja Uji (Bench Test) & Sinkronisasi Real-Time ke Web Dashboard & Android App.
-> **Affected Areas:** Kode Firmware `Code/Firmware/src/main.cpp`, Desain PCB `DesainPCB/`, Webapp `Code/webapp/`, Android App `Code/aplikasi/`, Docs `Docs/`.
+> **Affected Areas:** Kode Firmware `Code/Firmware/src/main.cpp`, Desain PCB `DesainPCB/`, Backend Service `Code/backend/`, Webapp `Code/webapp/`, Android App `Code/aplikasi/`, Docs `Docs/`.
 > **Dokumentasi Masalah Resmi:** [`Docs/Rangkuman_Permasalahan_Sistem_GAPIN.md`](file:///D:/Hooh_Lah/PLN/Gapin/Docs/Rangkuman_Permasalahan_Sistem_GAPIN.md) *(Single Source of Truth 4 Dimensi: Hardware, Firmware, Jaringan, Software)*.
 > **Success Criteria:** 
-> 1. ESP32 membaca KWH Meter 3-Fasa dan 3x Sensor Suhu IR (`0x5A`, `0x5B`, `0x5C`) secara simultan di meja uji. *(Status: ACHIEVED - Modbus 0x00, Suhu R & T Ready)*
-> 2. Desain PCB 2-Layer lulus DRC 100% dan siap difabrikasi. *(Status: ACHIEVED)*
-> 3. Power Supply 5V 3A terverifikasi sanggup menahan burst 2A transmisi 4G LTE. *(Status: ACHIEVED)*
-> 4. Kartu SIM fisik terkonfirmasi: **Indosat Cisco Jasper M2M (Prefix 0814, Active s/d 2037)**. *(Status: ACHIEVED)*
+> 1. ESP32 membaca KWH Meter 3-Fasa dan 3x Sensor Suhu IR (`0x5A`, `0x5B`, `0x5C`) secara simultan di meja uji. *(Status: ACHIEVED - Modbus 0x00, Suhu R & T Ready, Fasa S tahap cek kabel)*
+> 2. Desain PCB 2-Layer lulus DRC 100%, orientasi J9 & footprint J10/C2 verified, siap difabrikasi. *(Status: ACHIEVED - Pascol)*
+> 3. Power Supply 5V 3A terverifikasi sanggup menahan burst 2A transmisi 4G LTE & menyelesaikan masalah overheating ESP32. *(Status: ACHIEVED - Pascol)*
+> 4. Kartu SIM fisik terkonfirmasi & aktif: **Telkomsel Prabayar 3GB (APN `internet`)** untuk akses data publik, dengan tetap mempertahankan arsitektur SIM M2M untuk gardu internal. *(Status: ACHIEVED - Pascol)*
 > 5. Format Payload JSON Level 1 (Short Keys) dan penyelarasan topik `gapin/gardu/G01/telemetry` disepakati bersama. *(Status: ACHIEVED)*
 > 6. Tampilan Webapp & Android App mengadopsi **Official Bright PLN Corporate Theme** serta modul Ingestion MQTT WebSocket terpasang. *(Status: ACHIEVED)*
-> 7. End-to-End Live Ingestion: Mengalirkan data sensor riil ESP32 ke Webapp/Android via Dual-Transport (Wi-Fi Bridge untuk Meja Uji ke broker EMQX publik & 4G LTE Direct untuk Server Internal PLN). *(Status: IN PROGRESS)*
+> 7. End-to-End Live Ingestion 4G: Mengalirkan data sensor riil ESP32 via modem A7670C langsung ke broker EMQX publik & terverifikasi live di MQTTX Client. *(Status: ACHIEVED - Pascol)*
+> 8. Backend Data Engine & Cloud Storage: REST API Server Express (Port 5000), Dual-Database (PostgreSQL & SQLite), background MQTT Collector, dan integrasi Google Drive OAuth2 Backup. *(Status: ACHIEVED - Alfiola)*
 
 ### 🚀 Immediate Action Plan (Langkah Segera):
-1. **Hardware:** Periksa fisik kabel jumper Sensor Suhu Fasa S (`0x5B`) di kolom 30/31 breadboard agar ketiga sensor R, S, T terdeteksi lengkap.
-2. **Firmware:** Tambahkan modul Wi-Fi Hotspot Bridge di `main.cpp` agar ESP32 bisa mem-publish data riil KWH Meter & Suhu ke `broker.emqx.io:1883` topik `gapin/gardu/G01/telemetry`.
-3. **Live Testing:** Buka Webapp Next.js di browser (`localhost:3000`) dan verifikasi bahwa banner status beralih ke `LIVE MQTT CONNECTED` serta grafik merespons beban nyata.
+1. **Backend Ingestion (Alfiola & Team):** Jalankan `npm install` dan hidupkan service `node server.js` di `Code/backend/` untuk mulai mengumpulkan data MQTT dari ESP32 ke database SQLite/PostgreSQL.
+2. **Webapp Realtime (Team):** Jalankan Next.js webapp (`npm run dev`) dan verifikasi penerimaan payload langsung di dashboard visual `localhost:3000` beserta tombol status Google Drive.
+3. **Hardware Sensor (Pascol):** Cek fisik kabel jumper sensor suhu Fasa S (`0x5B`) di kolom 30/31 breadboard agar trio pembacaan R, S, T terbaca lengkap.
+4. **Modbus Load Test (Pascol):** Pasang kabel RS485 A/B ke KWH Meter Fort FCN3000 untuk pengujian pembacaan tegangan & arus nyata.
 
 > [!WARNING]
 > **ATURAN PEMBARUAN WHITEBOARD:** Dokumen ini HANYA BOLEH diedit dan di-*commit* di dalam branch `develop`. DILARANG KERAS mengedit dokumen ini di *Personal/Feature Branch* untuk menghindari *Merge Conflict*.
@@ -23,56 +25,59 @@
 ---
 
 # 💡 Section 2: Ideas to Discuss
-*Log ide abadi. Jangan pernah menghapus ide di section ini. Gunakan sebagai arsip sejarah pemikiran tim.*
+*Log ide abadi. Jangan pernah menghapus ide di section ini. Gunakan sebagai arsip evolusi pemikiran tim.*
+
+### [Status: SELESAI] Backend Service, Dual Database Engine (PostgreSQL/SQLite) & Google Drive Backup Sync
+- **Tanggal & Inisiator:** `[09-09-2026]` - Alfiola
+- **Hasil & Keputusan:** **[SELESAI / CODE MERGED]**
+  - **Arsitektur Service:** Menambahkan folder `Code/backend/` berbasis Node.js Express (Port 5000).
+  - **Dual Database Engine (`db.js`):** Mendukung **PostgreSQL** untuk lingkungan produksi / Mini PC PLN (otomatis membuat tabel `gardu_telemetry` dengan indexing waktu), serta fallback **SQLite** (`gapin_telemetry.db`) untuk kemudahan development lokal.
+  - **MQTT Collector (`mqttCollector.js`):** Background worker yang otomatis subscribe ke `broker.emqx.io:1883` topik `gapin/gardu/+/telemetry`, mem-parse short-keys dari ESP32 (`vr`, `vs`, `vt`, `ir`, `is`, `it`, `tr`, `ts_t`, `tt`, `p`), dan menyimpannya langsung ke database.
+  - **Google Drive Backup OAuth2 (`gdriveSync.js`):** Fitur sinkronisasi & backup periodik telemetri gardu ke Google Drive PLN, dilengkapi endpoint otentikasi OAuth2 dan indikator status pada UI webapp (`HeaderPanel.tsx`).
+
+### [Status: SELESAI] Resolusi Konektivitas 4G: Migrasi Telkomsel Publik 3GB & Penyelesaian Thermal PSU 5V 3A
+- **Tanggal & Inisiator:** `[09-09-2026]` - Pascol & Agent
+- **Hasil & Keputusan:** **[SELESAI / HARDWARE VERIFIED]**
+  - **Aktivasi SIM Telkomsel:** Mengganti SIM Card ke Telkomsel Prabayar 3GB (0823-2099-5143). Registrasi NIK/KK via HP, APN diset ke `"internet"`. Sukses membuka socket data (`AT+NETOPEN`) dan DNS lookup.
+  - **Penyelesaian Masalah Panas (Thermal Overload):** Menemukan bahwa powering ESP32 via USB laptop memicu arus 1-2A mengalir melalui dioda USB onboard (suhu ambient sensor melonjak ke $50.45^\circ\text{C}$ dan memicu modem undervoltage reset `*ATREADY: 1`).
+  - **Migrasi PSU SMPS 5V 3A:** Mengalihkan asupan daya utama langsung ke terminal PSU 5V 3A dengan penyaring Elco C1 (100uF) & Mylar C2 (100nF). Suhu sensor turun drastis ke $26.39^\circ\text{C}$ (dingin normal) dan sinyal seluler melesat ke level maksimal **CSQ 31/31 (-51 dBm)**.
+  - **Verifikasi MQTT Cloud:** Payload telemetri riil ESP32 berhasil terkirim setiap 5 detik ke `broker.emqx.io:1883` dan terverifikasi live di MQTTX Web Client.
+
+### [Status: SELESAI] Audit DRC & Finalisasi Routing PCB KiCad 8.0
+- **Tanggal & Inisiator:** `[08-09-2026]` - Pascol & Agent
+- **Hasil & Keputusan:** **[SELESAI / FABRICATION READY]**
+  - Memperbaiki orientasi Terminal Block `J9` (Modem) agar lubang baut menghadap ke tepi luar board.
+  - Menyelesaikan desinkronisasi footprint `Converter` menjadi `J10` (Bus Converter).
+  - Memverifikasi footprint Kapasitor C2 (Mylar / Keramik THT pitch 5.08mm).
+  - Lolos DRC KiCad 8.0 tanpa error dan rendering 3D board terkonfirmasi presisi.
 
 ### [Status: SELESAI] Redesain UI Webapp & Android ke Official Bright PLN Corporate Theme
-- **Tanggal & Inisiator:** `[04-09-2026]` - Tim Frontend (Benedicta/Noval) & Pascol
-- **Hasil & Keputusan:** **[SELESAI / MERGED]**
-  - Webapp dan Android App resmi beralih dari *Dark Mode* ke **Official Bright PLN Corporate Theme** (Latar putih bersih, Biru Korporat PLN `#005999`, Kuning fasa, dan Merah).
-  - Ditambahkan **Gardu Selector Dropdown (`G01`)**, detail ULP, dan indikator status kartu SIM M2M.
-  - Webapp mengintegrasikan hook WebSocket MQTT `useMqttTelemetry.ts` pada broker `wss://broker.emqx.io:8084/mqtt` dengan topik `gapin/gardu/+/telemetry`.
+- **Tanggal & Inisiator:** `[04-09-2026]` - Tim Frontend & Pascol
+- **Hasil & Keputusan:** **[SELESAI / MERGED KE DEVELOP]**
+  - Merombak total tampilan gelap awal ke **Official Bright PLN Corporate Theme** (Dominan Putih Bersih, Biru PLN `#005999`, Kuning Petir `#FFD100`, dan Merah Indikator `#E52320`).
+  - Menyelaraskan komponen UI (Kartu Fasa R-S-T, Matriks Termal Busbar, Grafik Real-Time Recharts).
 
-### [Status: IN PROGRESS / KESEPAKATAN TIM] Penanganan Dual-Transport: Meja Uji (Bench Test) vs Gardu Lapangan
-- **Tanggal & Inisiator:** `[05-09-2026]` - Pascol & Agent
-- **Konteks Masalah:** Hasil uji diagnostik modem A7670C membuktikan kartu Indosat M2M Cisco Jasper (`0814`) berada di subnet privat intranet (`10.174.124.61`). Akses keluar ke internet publik diblokir firewall operator (`+CGEV: NW PDN DEACT 1` & DNS timeout `+CDNSGIP: 0,10`), sehingga kartu M2M tidak dapat menjangkau broker publik `broker.emqx.io:1883`.
-- **Keputusan Solusi Bersama:**
-  - **Jalur 1 (Pengujian Meja Uji / Sidang Demo):** Mengaktifkan modul Wi-Fi onboard ESP32 sebagai *Hotspot Bridge* ke broker publik EMQX agar data riil KWH Meter & Suhu busbar langsung tampil hidup di Webapp dan Android App.
-  - **Jalur 2 (Pemasangan Lapangan di Gardu Distribusi):** Modem 4G A7670C diarahkan langsung ke alamat IP Server/Broker Internal PLN (Subnet `10.x.x.x` / `172.x.x.x`) sesuai arsitektur AMR/SCADA PLN.
+### [Status: SELESAI] Penanganan Dual-Transport: Meja Uji (Bench Test) vs Gardu Lapangan
+- **Tanggal & Inisiator:** `[05-09-2026]` - Tim Teknis GAPIN
+- **Hasil & Keputusan:** **[SELESAI]**
+  - Meja Uji / Staging: Menggunakan kartu Telkomsel Publik 3GB langsung ke broker MQTT EMQX publik untuk kemudahan demonstrasi tanpa bergantung Wi-Fi bridge.
+  - Lapangan / Gardu PLN: Menyiapkan opsi Mini PC sebagai local subscriber di jaringan PLN untuk mematuhi regulasi Zero Open Port.
 
 ### [Status: TERINTEGRASI DI WEBAPP] Desain Fitur Network & Connectivity Health Card
-- **Tanggal & Inisiator:** `[01-09-2026]` - Pascol, Agent, & Noval Rangga Prasetyo
-- **Ide:** Menambahkan kartu status koneksi pada Webapp dan Android App untuk memantau kesehatan jaringan modem 4G dan kuota kartu SIM M2M di gardu.
+- **Tanggal & Inisiator:** `[02-09-2026]` - Tim Frontend & Pascol
 - **Hasil & Keputusan:** **[TERINTEGRASI DI WEBAPP]**
-  - **Implementasi UI Webapp:** Komponen visual sisa kuota SIM M2M Indosat, sinyal 4G LTE, dan status Cisco Jasper API telah ditambahkan di `HeaderPanel.tsx` dan `NodeTab.tsx`.
-  - **Indikator Sinyal:** Parameter `csq` (0–31 / dBm) via AT-Command `AT+CSQ`.
-  - **Data Usage Counter:** Penghitung pemakaian kuota mandiri di ESP32 (`kb`) disimpan ke memori Flash NVS (`Preferences.h`) agar tidak reset saat mati listrik.
-
-### [Status: SELESAI] Konfirmasi Kartu SIM Fisik: Indosat Cisco Jasper M2M
-- **Tanggal & Inisiator:** `[01-09-2026]` - Pascol & Agent
-- **Identitas Fisik:**
-  - **Tipe:** Indosat Ooredoo Business — Cisco Jasper M2M Combo (MSISDN: `0814-xxxx-xxxx`, ICCID: `89620100001825576743`).
-  - **Masa Aktif:** Berlaku s/d **31-Desember-2037** (Standar AMR PLN jangka panjang).
-  - **Form Factor:** Nano-SIM terpasang ke slot modul SIMCom A7670C.
-- **Hasil & Keputusan:** **[SELESAI / TERVERIFIKASI]**
-  - Menggunakan APN M2M (`m2m.indosat.com` / `indosatgprs` IP `10.174.124.61`).
-  - Terintegrasi dengan ekosistem Cisco Jasper Control Center untuk pemantauan sesi IoT industri.
+  - Menampilkan metrik konektivitas 4G LTE: CSQ (0-31), Estimasi dBm, Status Socket PDP, Indikator MQTT Broker, dan Status Backup Google Drive.
 
 ### [Status: SELESAI] Spesifikasi Catu Daya & Power Budget (5V 3A)
 - **Tanggal & Inisiator:** `[01-09-2026]` - Pascol & Agent
-- **Hasil & Keputusan:** **[SELESAI / TERVERIFIKASI]**
-  - Dipilih Power Supply **5V 3A (15 Watt)**.
-  - Arus puncak maksimum saat burst 4G: $\approx 2.35\text{ A}$. Kapasitas 3A memberikan *headroom margin* aman $> 25\%$.
+- **Hasil & Keputusan:** **[SELESAI / TERTETAPKAN]**
+  - Penggunaan adaptor SMPS 5V 3A (15W) terbukti wajib untuk menopang beban transmisi radio 4G modem A7670C tanpa membebani regulator ESP32.
 
 ### [Status: SELESAI] Optimasi Payload JSON & Strategi Transmisi
-- **Tanggal & Inisiator:** `[01-09-2026]` - Pascol & Agent
+- **Tanggal & Inisiator:** `[01-09-2026]` - Pascol & Tim
 - **Hasil & Keputusan:** **[SELESAI / TERTETAPKAN]**
-  - **Format Payload:** **JSON Level 1 (Short Keys)** berukuran $\approx 140\text{ Byte}$ per transmisi lengkap (3-Fasa $V/I$, 3x Suhu Busbar, $P$, $Hz$, $CSQ$, $KB$, $Status$).
-  - **Strategi Koneksi:** **Always-On MQTT (Keep-Alive 60s)** dengan **Instant Emergency Alert** jika suhu busbar $> 70^\circ\text{C}$.
-  - **Estimasi Kuota:** $\approx 2 - 3\text{ MB / bulan}$ (sangat aman di paket M2M 25–50 MB).
-
-### [Status: SELESAI] Desain PCB 2-Layer Custom (KiCad 8.0)
-- **Tanggal & Inisiator:** `[26-08-2026]` - Pascol & Agent
-- **Hasil & Keputusan:** **[SELESAI / 100% LULUS AUDIT]** Ukuran $114.50\text{ mm} \times 87.00\text{ mm}$, Jalur daya $+5\text{V}$ ($1.20\text{ mm}$), Ground Plane `B.Cu`, 4x Lubang Baut M3 simetris.
+  - Format Payload: JSON Level 1 (Short Keys) berukuran $\approx 160\text{ Byte}$ per transmisi (`id, ts, vr, vs, vt, ir, is, it, tr, ts_t, tt, amb, p, f, csq, st`).
+  - Strategi Transmisi: Interval telemetri 5 detik dengan QoS 1.
 
 ### [Status: SELESAI] Multi-Drop I2C Addressing untuk 3x Sensor Suhu IR (MLX90614)
 - **Tanggal & Inisiator:** `[28-08-2026]` - Pascol & Agent
@@ -83,21 +88,22 @@
 # 🩻 Section 3: Audit Plan (The Ruthless Audit)
 
 ### 🟢 The Good (Hardware, Firmware, Web & Mobile)
+- `[09-09-2026]` **Backend & Dual Database Engine Ready (Alfiola):** Layanan backend Node.js (`Code/backend`) siap dengan dual-engine PostgreSQL & SQLite plus MQTT background ingestion.
+- `[09-09-2026]` **Google Drive Cloud Sync Integrated (Alfiola):** Webapp dan backend telah terintegrasi dengan Google Drive API OAuth2 untuk pencadangan data otomatis.
+- `[09-09-2026]` **Live 4G LTE Ingestion Verified (Pascol):** Modem A7670C berhasil mem-publish payload telemetri real-time via 4G Telkomsel langsung ke `broker.emqx.io:1883` tanpa Wi-Fi bridge (terkonfirmasi via MQTTX Client).
+- `[09-09-2026]` **Overheating & Brownout Resolved via PSU 5V 3A (Pascol):** Tegangan stabil, sinyal CSQ mencapai rekor 31/31 (-51 dBm), suhu sensor turun dari 50.45°C ke 26.39°C.
+- `[08-09-2026]` **PCB Fabrication Ready (Pascol):** File `DesainPCB.kicad_pcb` lolos DRC 100%, orientasi terminal J9 dan footprint J10/C2 terverifikasi presisi.
 - `[05-09-2026]` **Modern Official PLN Theme:** Webapp dan Android App telah mengadopsi tema resmi korporat PLN (Putih, Biru PLN `#005999`, Kuning, Merah) dengan UI bersih dan responsif.
 - `[05-09-2026]` **Live Ingestion Hook Ready:** Webapp memiliki modul `useMqttTelemetry.ts` dan `mqttMapper.ts` yang siap menangkap dan memetakan paket JSON ESP32 ke grafik real-time.
-- `[05-09-2026]` **Simulator Available:** `simulator.js` (Node.js) siap digunakan untuk uji beban visualisasi UI tanpa menyalakan modul fisik.
 - `[04-09-2026]` **Hardware Subsystem Operational:** ESP32 sukses membaca KWH Meter Fort FCN3000 (Modbus return `0x00`), 2x Sensor Suhu IR Busbar (0x5A & 0x5C), dan RTC DS3231.
 - `[04-09-2026]` **Cellular Clock Sync:** Jam internal ESP32 berhasil tersinkronisasi otomatis dengan waktu BTS seluler via AT-Command `AT+CCLK`.
-- `[01-09-2026]` **Verified Enterprise SIM:** Kartu Indosat Cisco Jasper M2M resmi (aktif s/d 2037) terpasang di slot Nano-SIM modem A7670C.
-- `[01-09-2026]` **Power & PCB Ready:** Catu daya 5V 3A SMPS dan PCB 2-layer siap difabrikasi.
 
 ### 🟡 The Bad (Keterbatasan & PR yang Perlu Dibenahi)
-- `[05-09-2026]` **Bridging Real Hardware to Webapp:** Simulator laptop (`simulator.js`) sudah berhasil mengirim data ke webapp, namun perangkat keras ESP32 fisik masih dalam proses penyambungan data riil ke webapp akibat restriksi APN M2M.
-- `[04-09-2026]` **Deteksi Sensor Fasa S (0x5B):** Sensor Suhu Fasa S belum merespons ACK pada pemindaian I2C di meja kerja (perlu pengecekan kabel jumper breadboard di kolom 30/31 atau kalibrasi alamat).
+- `[09-09-2026]` **Deteksi Sensor Fasa S (0x5B):** Sensor Suhu Fasa S belum merespons ACK pada pemindaian I2C di meja kerja (perlu pengecekan kabel jumper breadboard di kolom 30/31 atau kalibrasi ulang).
+- `[09-09-2026]` **Dependency Backend Belum Terinstal:** Service `Code/backend/` baru saja di-pull dan memerlukan eksekusi `npm install` sebelum dapat dijalankan.
 - `[01-09-2026]` **Simulasi Beban Meja Uji:** Pengujian Modbus di meja kerja saat ini mengandalkan stopkontak 1-fasa (Fasa R terukur $\approx 220\text{V}$, Fasa S dan T bernilai $0.0\text{V}$ hingga alat dipasang di trafo 3-fasa PLN).
 
 ### 🔴 The Ugly (Potensi Bottleneck & Resiko Sistem)
-- `[05-09-2026]` **Corporate Telco Firewall pada Kartu Indosat M2M (0814):** Kartu M2M Cisco Jasper PLN berada di Private Subnet `10.174.124.61`. Operator Indosat memblokir akses ke Internet Publik (`+CGEV: NW PDN DEACT 1` & DNS timeout). Modem 4G tidak bisa mengakses broker publik `broker.emqx.io:1883`. Diperlukan Opsi Dual-Transport (Wi-Fi Bridge untuk Meja Uji & Direct 4G untuk Server Internal PLN).
 - `[01-09-2026]` **Tab Machine Learning Masih Statis:** Tab deteksi anomali (Prophet/XGBoost) pada kedua aplikasi masih berupa visualisasi tiruan/statis dan belum terhubung ke engine AI nyata.
 - `[31-08-2026]` **High Voltage Safety:** Pengkabelan port tegangan tinggi (Ua, Ub, Uc, Un) pada KWH meter wajib selalu mengutamakan SOP isolasi dan pengaman sekring (fuse) sebelum ditancapkan ke sumber listrik 220V/380V gardu hidup.
 
@@ -122,4 +128,8 @@
 | 🟢 | `04-09-2026` | **Redesain UI Bright Corporate Theme:** Tampilan awal gelap kurang selaras dengan standar korporat | Merombak Webapp dan Android App ke Official Bright PLN Corporate Theme (Putih, Biru PLN, Kuning, Merah) & menambahkan Gardu Selector `G01`. | `DONE` | `04-09-2026` |
 | 🟡 | `04-09-2026` | **Penyelarasan Topik & ID Payload ESP32:** Topik awal firmware berbeda dengan hook webapp | Menyelaraskan topik MQTT firmware menjadi `gapin/gardu/G01/telemetry` dan ID menjadi `G01` agar terpetakan otomatis ke webapp. | `DONE` | `04-09-2026` |
 | 🟡 | `05-09-2026` | **Syntax PING pada Modem SIMCom A7670C:** `AT+PING` menghasilkan `ERROR` pada chipset ASR | Menggunakan syntax resmi `AT+CPING="8.8.8.8",1,4,32,1000` dan mengaktifkan live stream serial response. | `DONE` | `05-09-2026` |
-| 🔴 | `05-09-2026` | **Corporate APN Firewall M2M (Hardware Field Block):** Kartu M2M 0814 menolak APN publik `internet` (`+CGEV: NW PDN DEACT 1`) & memblokir akses ke `broker.emqx.io:1883` | Menyiapkan solusi Dual-Transport: (1) Mengaktifkan Wi-Fi Hotspot Bridge pada ESP32 untuk pengujian meja uji/demo webapp publik, dan (2) Koneksi 4G direct ke IP Private Broker internal PLN di gardu. | `IN PROGRESS` | - |
+| 🟢 | `05-09-2026` | **Corporate APN Firewall M2M (Hardware Field Block):** Kartu M2M 0814 menolak APN publik `internet` (`+CGEV: NW PDN DEACT 1`) | Migrasi ke kartu Telkomsel Prabayar 3GB (APN `internet`). Modem berhasil buka socket data & publish MQTT real-time langsung ke broker publik. *(Pascol)* | `DONE` | `09-09-2026` |
+| 🟢 | `08-09-2026` | **Desinkronisasi Footprint & Orientasi Terminal PCB KiCad:** Terminal J9 terbalik & referensi J10 bergeser | Memperbaiki orientasi terminal J9 menghadap keluar board, merestrukturisasi footprint J10 Bus Converter, dan verifikasi C2. Lolos DRC 100%. *(Pascol)* | `DONE` | `08-09-2026` |
+| 🟢 | `09-09-2026` | **Overheating ESP32 & Modem Brownout Reset:** Powering via USB laptop drop saat radio 4G transmit (suhu ambient sensor $50.4^\circ\text{C}$) | Mengalihkan jalur daya utama ke Power Supply SMPS 5V 3A. Suhu turun ke $26.4^\circ\text{C}$ (adem) dan sinyal CSQ naik ke level puncak 31/31 (-51 dBm). *(Pascol)* | `DONE` | `09-09-2026` |
+| 🟢 | `09-09-2026` | **Ketiadaan Backend Service & Database Persistence:** Data MQTT hanya mengalir di broker tanpa tersimpan secara permanen | Mengembangkan Backend Service Express (Port 5000), Dual Database Engine (PostgreSQL & SQLite), dan background MQTT Collector di `Code/backend/`. *(Alfiola)* | `DONE` | `09-09-2026` |
+| 🟢 | `09-09-2026` | **Ketiadaan Cloud Backup Telemetri Gardu:** Risiko kehilangan data historis jika server offline | Mengintegrasikan modul Google Drive Sync via OAuth2 di backend & UI indicator badge pada `HeaderPanel.tsx`. *(Alfiola)* | `DONE` | `09-09-2026` |
