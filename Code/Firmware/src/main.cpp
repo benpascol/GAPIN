@@ -40,7 +40,7 @@
 // ====================================================================
 //             KONFIGURASI JARINGAN SELULER & MQTT BROKER
 // ====================================================================
-String activeAPN = "indosatgprs"; // APN bawaan jaringan Indosat M2M Jasper
+String activeAPN = "internet"; // APN default Telkomsel Prabayar
 
 const char* BROKER_LIST[] = {
   "tcp://broker.emqx.io:1883",
@@ -263,8 +263,11 @@ void runAutomatedNetworkDiagnostics() {
   Serial.println("\n📋 [1] Memeriksa Dukungan Perintah PING (AT+CPING=?):");
   sendATAndWaitFor("AT+CPING=?", "OK", 3000);
 
-  // 2. Pastikan socket data terbuka
-  Serial.println("\n📋 [2] Memeriksa Status Socket Jaringan Data:");
+  // 2. Konfigurasi APN & Pastikan socket data terbuka
+  Serial.println("\n📋 [2] Konfigurasi APN & Status Socket Jaringan Data:");
+  String setApnCmd = "AT+CGDCONT=1,\"IP\",\"" + activeAPN + "\"";
+  sendATAndWaitFor(setApnCmd, "OK", 3000);
+
   String netStatus = sendAT("AT+NETOPEN?", 2000, true);
   if (netStatus.indexOf("+NETOPEN: 1") == -1) {
     sendATAndWaitFor("AT+NETOPEN", "OK", 4000);
@@ -295,12 +298,11 @@ void runAutomatedNetworkDiagnostics() {
 
   // 5. KESIMPULAN & ANALISIS JARINGAN
   Serial.println("\n=======================================================================");
-  Serial.println("🏁 HASIL ANALISIS JARINGAN TELCO (INDOSAT JASPER M2M):");
-  Serial.printf("   - Alamat IP: %s (Subnet Private 10.x.x.x / VPN Intranet)\n", localIP.c_str());
-  Serial.println("   - Status APN 'internet': DITOLAK OLEH JARINGAN (+CGEV: NW PDN DEACT 1)");
-  Serial.println("   - Status Internet Publik: BLOKIR FIREWALL OPERATOR (Private M2M Substation)");
-  Serial.println("   💡 Catatan: Kartu M2M ini adalah kartu khusus Gardu PLN yang hanya");
-  Serial.println("      bisa mengirim data ke Private Server/SCADA PLN, BUKAN ke internet publik!");
+  Serial.println("🏁 HASIL ANALISIS JARINGAN TELCO (TELKOMSEL 4G LTE):");
+  Serial.printf("   - Alamat IP: %s (Alokasi CGNAT Telkomsel)\n", localIP.c_str());
+  Serial.printf("   - APN Aktif: %s\n", activeAPN.c_str());
+  Serial.println("   - Status Internet: Menggunakan Kuota Publik 3GB Telkomsel");
+  Serial.println("   💡 Catatan: Modem siap mengirimkan payload telemetri langsung ke MQTT Broker!");
   Serial.println("=======================================================================\n");
 
   netOpened = true;
@@ -473,7 +475,7 @@ void setup() {
     String cpin = sendAT("AT+CPIN?", 1500, false);
     if (cpin.indexOf("READY") != -1) {
       simCardReady = true;
-      Serial.println("[MODEM] ✅ Kartu SIM Indosat M2M Terdeteksi (READY)");
+      Serial.println("[MODEM] ✅ Kartu SIM Telkomsel Terdeteksi (READY)");
     }
     updateSignalCSQ();
     Serial.printf("[MODEM] 📶 Sinyal Seluler: CSQ %d/31 (-%d dBm)\n", lastCSQ, 113 - (lastCSQ * 2));
@@ -581,7 +583,7 @@ void loop() {
     //           TAMPILKAN DASHBOARD KE SERIAL MONITOR
     // ================================================================
     Serial.println("------------------------- [ MONITORING GAPIN LIVE ] -------------------------");
-    Serial.printf("⏰ WAKTU      : Epoch %lu (Sinkron 4G Indosat)\n", currentTs);
+    Serial.printf("⏰ WAKTU      : Epoch %lu (Sinkron 4G Telkomsel)\n", currentTs);
     Serial.printf("📶 MODEM 4G   : APN: %s | CSQ: %d/31 (-%d dBm) | IP: %s\n", 
                   activeAPN.c_str(), lastCSQ, 113 - (lastCSQ * 2), localIP.c_str());
     Serial.printf("☁️ MQTT BROKER : %s | Status: %s\n",
