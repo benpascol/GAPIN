@@ -1,754 +1,460 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net" modified="2026-08-19T09:42:00.000Z" agent="Antigravity" version="21.0.0" type="device">
-  <diagram name="GAPIN_VerticalRTC_PCB" id="gapin-vertical-rtc-pcb">
-    <mxGraphModel dx="1600" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2000" pageHeight="1400" background="#0d1117" math="0" shadow="0">
-      <root>
-        <mxCell id="0" />
-        <mxCell id="1" parent="0" />
-
-        <!-- PCB SUBSTRATE BASE (FR4 1.6mm Double Layer) -->
-        <mxCell id="pcb_base" value="&lt;b style='color:#00e676;font-size:16px;'&gt;GAPIN PCB BLUEPRINT — TATA LETAK, GUIDEBOX &amp; 2-LAYER ROUTING (FINAL)&lt;/b&gt;&lt;br&gt;&lt;span style='color:#b0bec5;font-size:11px;'&gt;Standar 2-Layer: &lt;b style='color:#ff5252;'&gt;🔴 MERAH = Top Layer (F.Cu)&lt;/b&gt; | &lt;b style='color:#448aff;'&gt;🔵 BIRU = Bottom Layer (B.Cu)&lt;/b&gt; | &lt;b style='color:#ffd600;'&gt;🟨 KUNING = F.Silkscreen Guidebox&lt;/b&gt;&lt;/span&gt;" style="swimlane;startSize=40;rounded=1;whiteSpace=wrap;html=1;fillColor=#101820;strokeColor=#00e676;strokeWidth=3;fontColor=#00e676;fontSize=12;align=left;spacingLeft=15;" vertex="1" parent="1">
-          <mxGeometry x="40" y="30" width="1450" height="1200" as="geometry" />
-        </mxCell>
-    
-
-        <!-- J9 Terminal 5V -->
-        <mxCell id="gb_j9" value="&lt;b style='color:#ffd600;'&gt;[J9] TERMINAL 5V IN&lt;/b&gt;&lt;br&gt;&lt;span style='color:#ffffff;font-size:9px;'&gt;Guidebox: &lt;b style='color:#00e5ff;'&gt;x: 10.0 mm | y: 8.0 mm&lt;/b&gt;&lt;br&gt;Pitch Baut: 5.08 mm&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;fontColor=#ffd600;fontSize=10;align=center;verticalAlign=top;spacingTop=6;" vertex="1" parent="pcb_base">
-          <mxGeometry x="40" y="1000" width="160" height="130" as="geometry" />
-        </mxCell>
-    
-
-        <mxCell id="j9_p1" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;+5V&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ff5252;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="60" y="1070" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j9_p2" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;GND&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="130" y="1070" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <!-- Modem A7670C Guidebox -->
-        <mxCell id="gb_j2" value="&lt;b style='color:#ffd600;font-size:12px;'&gt;SILKSCREEN GUIDEBOX: MODUL MODEM 4G LTE A7670C (YourCee)&lt;/b&gt;&lt;br&gt;&lt;span style='color:#00e5ff;font-size:11px;'&gt;Dimensi Guidebox: &lt;b&gt;x: 35.000 mm | y: 32.000 mm&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style='color:#ffffff;font-size:9px;'&gt;*Sisi Hijau (Slot SIM &amp; Soket Antena IPEX) Menghadap ke ATAS*&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;dashed=1;dashPattern=6 6;fontColor=#ffd600;fontSize=11;align=center;verticalAlign=top;spacingTop=8;" vertex="1" parent="pcb_base">
-          <mxGeometry x="270" y="900" width="460" height="230" as="geometry" />
-        </mxCell>
-        <!-- Socket Strip 1x07 -->
-        <mxCell id="sock_j2" value="&lt;b style='color:#ffffff;'&gt;J2 (Female Socket 1x07 Pitch 2.54 mm)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#4a148c;strokeColor=#ba68c8;fontColor=#ffffff;fontSize=9;" vertex="1" parent="pcb_base">
-          <mxGeometry x="290" y="950" width="410" height="20" as="geometry" />
-        </mxCell>
-    
-
-        <mxCell id="j2_p1" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;VCC (5V)&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ff5252;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="300" y="980" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j2_p2" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;GND&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="355" y="980" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j2_p3" value="&lt;b&gt;3&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;TXD (RX)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="410" y="980" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j2_p4" value="&lt;b&gt;4&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;RXD (TX)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="465" y="980" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j2_p5" value="&lt;b&gt;5&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;NC&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="520" y="980" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j2_p6" value="&lt;b&gt;6&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;NC&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="575" y="980" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j2_p7" value="&lt;b&gt;7&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;PWRKEY&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff80ab;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="630" y="980" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <!-- C1 & C2 Guidebox -->
-        <mxCell id="gb_c1" value="&lt;b style='color:#ffd600;'&gt;[C1] 100uF&lt;/b&gt;&lt;br&gt;&lt;span style='color:#fff;font-size:8px;'&gt;D6.3mm&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;fontColor=#ffd600;fontSize=9;align=center;verticalAlign=top;spacingTop=4;" vertex="1" parent="pcb_base">
-          <mxGeometry x="290" y="1040" width="80" height="65" as="geometry" />
-        </mxCell>
-        <mxCell id="c1_p1" value="+" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff5252;strokeColor=#ffffff;fontColor=#ffffff;fontSize=9;fontStyle=1;" vertex="1" parent="pcb_base">
-          <mxGeometry x="305" y="1070" width="20" height="20" as="geometry" />
-        </mxCell>
-        <mxCell id="c1_p2" value="-" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffffff;fontColor=#000000;fontSize=9;fontStyle=1;" vertex="1" parent="pcb_base">
-          <mxGeometry x="340" y="1070" width="20" height="20" as="geometry" />
-        </mxCell>
-
-        <mxCell id="gb_c2" value="&lt;b style='color:#ffd600;'&gt;[C2] 100nF&lt;/b&gt;&lt;br&gt;&lt;span style='color:#fff;font-size:8px;'&gt;P2.5mm&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;fontColor=#ffd600;fontSize=9;align=center;verticalAlign=top;spacingTop=4;" vertex="1" parent="pcb_base">
-          <mxGeometry x="385" y="1040" width="80" height="65" as="geometry" />
-        </mxCell>
-        <mxCell id="c2_p1" value="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff5252;strokeColor=#ffffff;fontColor=#ffffff;fontSize=9;fontStyle=1;" vertex="1" parent="pcb_base">
-          <mxGeometry x="395" y="1070" width="20" height="20" as="geometry" />
-        </mxCell>
-        <mxCell id="c2_p2" value="2" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffffff;fontColor=#000000;fontSize=9;fontStyle=1;" vertex="1" parent="pcb_base">
-          <mxGeometry x="435" y="1070" width="20" height="20" as="geometry" />
-        </mxCell>
-    
-
-        <!-- ESP32 Guidebox -->
-        <mxCell id="gb_esp" value="&lt;b style='color:#ffd600;font-size:13px;'&gt;SILKSCREEN GUIDEBOX: ESP32 DEVKIT V1 (38 PIN WROOM-32)&lt;/b&gt;&lt;br&gt;&lt;span style='color:#00e5ff;font-size:11px;'&gt;Dimensi Guidebox: &lt;b&gt;x: 59.500 mm | y: 33.500 mm&lt;/b&gt;&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;dashed=1;dashPattern=6 6;fontColor=#ffd600;fontSize=11;align=center;verticalAlign=top;spacingTop=8;" vertex="1" parent="pcb_base">
-          <mxGeometry x="220" y="440" width="790" height="390" as="geometry" />
-        </mxCell>
-
-        <!-- Socket J6 (ESP_RIGHT - Atas) -->
-        <mxCell id="sock_j6" value="&lt;b style='color:#ffffff;'&gt;J6: ESP_RIGHT (Socket 1x19 Pitch 2.54 mm) — Posisi Y = 70.10 mm (X = 130.14 mm)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b5e20;strokeColor=#81c784;fontColor=#ffffff;fontSize=10;" vertex="1" parent="pcb_base">
-          <mxGeometry x="240" y="490" width="750" height="20" as="geometry" />
-        </mxCell>
-    
-
-        <mxCell id="j6_p1" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;GND&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="250" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j6_p2" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO23&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="288" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j6_p3" value="&lt;b&gt;3&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO22
-(SCL)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="326" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j6_p4" value="&lt;b&gt;4&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;TX0&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="364" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j6_p5" value="&lt;b&gt;5&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;RX0&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="402" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j6_p6" value="&lt;b&gt;6&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO21
-(SDA)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="440" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j6_p7" value="&lt;b&gt;7&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO19&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="478" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j6_p8" value="&lt;b&gt;8&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO18&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="516" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j6_p9" value="&lt;b&gt;9&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO5&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="554" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j6_p10" value="&lt;b&gt;10&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO17
-(TX2)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="592" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j6_p11" value="&lt;b&gt;11&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO16
-(RX2)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="630" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j6_p12" value="&lt;b&gt;12&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO4
-(PWR)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff80ab;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="668" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j6_p13" value="&lt;b&gt;13&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO0&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="706" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j6_p14" value="&lt;b&gt;14&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO2&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="744" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j6_p15" value="&lt;b&gt;15&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO15&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="782" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j6_p16" value="&lt;b&gt;16&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SD1&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="820" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j6_p17" value="&lt;b&gt;17&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SD0&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="858" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j6_p18" value="&lt;b&gt;18&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;CLK
-(X)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#b71c1c;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="896" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j6_p19" value="&lt;b&gt;19&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;NC&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="934" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <!-- Socket J5 -->
-        <mxCell id="sock_j5" value="&lt;b style='color:#ffffff;'&gt;J5: ESP_LEFT (Socket 1x19 Pitch 2.54 mm) — Posisi Y = 92.96 mm (X = 130.14 mm)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b5e20;strokeColor=#81c784;fontColor=#ffffff;fontSize=10;" vertex="1" parent="pcb_base">
-          <mxGeometry x="240" y="730" width="750" height="20" as="geometry" />
-        </mxCell>
-    
-
-        <mxCell id="j5_p1" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;3V3
-(OUT)&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="250" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j5_p2" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;EN&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="288" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j5_p3" value="&lt;b&gt;3&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;VP&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="326" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j5_p4" value="&lt;b&gt;4&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;VN&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="364" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j5_p5" value="&lt;b&gt;5&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO34&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="402" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j5_p6" value="&lt;b&gt;6&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO35&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="440" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j5_p7" value="&lt;b&gt;7&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO32&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="478" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j5_p8" value="&lt;b&gt;8&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO33&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="516" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j5_p9" value="&lt;b&gt;9&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO25&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="554" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j5_p10" value="&lt;b&gt;10&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO26&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="592" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j5_p11" value="&lt;b&gt;11&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO27
-(TX)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="630" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j5_p12" value="&lt;b&gt;12&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO14
-(RX)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="668" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j5_p13" value="&lt;b&gt;13&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO12&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="706" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j5_p14" value="&lt;b&gt;14&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;GND&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="744" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j5_p15" value="&lt;b&gt;15&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO13&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="782" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j5_p16" value="&lt;b&gt;16&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SD2&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="820" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j5_p17" value="&lt;b&gt;17&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SD3&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="858" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j5_p18" value="&lt;b&gt;18&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;CMD&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="896" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j5_p19" value="&lt;b&gt;19&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;5V
-(VIN)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff5252;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="934" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="dim_esp_arrow" value="&lt;b style='color:#00e5ff;font-size:11px;'&gt;JARAK ANTAR KAKI J6 KE J5&lt;br&gt;&lt;span style='color:#ff5252;font-size:13px;'&gt;ΔY = 22.86 mm (0.9&quot; / 9 Grid)&lt;/span&gt;&lt;br&gt;&lt;span style='color:#fff;font-size:9px;'&gt;(Posisi Y J5 = 70.10 + 22.86 = 92.96 mm)&lt;/span&gt;&lt;/b&gt;" style="shape=flexArrow;endArrow=classic;startArrow=classic;html=1;fillColor=#00bcd4;strokeColor=#00838f;width=14;endSize=7;fontColor=#ffffff;align=center;verticalAlign=middle;" edge="1" parent="pcb_base">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1000" y="554" as="sourcePoint" />
-            <mxPoint x="1000" y="760" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-    
-
-        <!-- RS485 Guidebox -->
-        <mxCell id="gb_rs485" value="&lt;b style='color:#ffd600;'&gt;SILKSCREEN GUIDEBOX: MODUL MAX485 BIRU&lt;/b&gt;&lt;br&gt;&lt;span style='color:#00e5ff;font-size:10px;'&gt;Dimensi Guidebox: &lt;b&gt;x: 14.000 mm | y: 44.000 mm&lt;/b&gt;&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;dashed=1;dashPattern=6 6;fontColor=#ffd600;fontSize=11;align=center;verticalAlign=top;spacingTop=6;" vertex="1" parent="pcb_base">
-          <mxGeometry x="1110" y="440" width="240" height="390" as="geometry" />
-        </mxCell>
-        <!-- Header TTL J3_A -->
-        <mxCell id="sock_j3_top" value="&lt;b style='color:#ffffff;'&gt;J3_A: Header TTL (DI DE RE RO)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#2e7d32;strokeColor=#a5d6a7;fontColor=#ffffff;fontSize=9;" vertex="1" parent="pcb_base">
-          <mxGeometry x="1125" y="490" width="210" height="20" as="geometry" />
-        </mxCell>
-    
-
-        <mxCell id="rs_p1" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;DI
-(TX)&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="1135" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="rs_p2" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;DE
-(Jmp)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffd54f;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="1185" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="rs_p3" value="&lt;b&gt;3&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;RE
-(Jmp)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffd54f;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="1235" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="rs_p4" value="&lt;b&gt;4&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;RO
-(RX)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="1285" y="520" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="rs_green_term" value="&lt;b style='color:#1b5e20;font-size:11px;'&gt;TERMINAL HIJAU BAUT ONBOARD&lt;/b&gt;&lt;br&gt;&lt;b style='color:#004d40;font-size:13px;'&gt;[ B- ]&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;[ A+ ]&lt;/b&gt;&lt;br&gt;&lt;i&gt;Kabel Twisted Pair Ke KWH Meter Fort FCN3000&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#66bb6a;strokeColor=#1b5e20;strokeWidth=2;fontColor=#1b5e20;fontSize=10;" vertex="1" parent="pcb_base">
-          <mxGeometry x="1125" y="580" width="210" height="70" as="geometry" />
-        </mxCell>
-        <!-- Header Power J3_B -->
-        <mxCell id="sock_j3_bot" value="&lt;b style='color:#ffffff;'&gt;J3_B: Header Power (VCC B A GND)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#2e7d32;strokeColor=#a5d6a7;fontColor=#ffffff;fontSize=9;" vertex="1" parent="pcb_base">
-          <mxGeometry x="1125" y="730" width="210" height="20" as="geometry" />
-        </mxCell>
-    
-
-        <mxCell id="rs_p5" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;VCC
-(5V)&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ff5252;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="1135" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="rs_p6" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;B
-(NC)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="1185" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="rs_p7" value="&lt;b&gt;3&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;A
-(NC)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="1235" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="rs_p8" value="&lt;b&gt;4&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;GND&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="1285" y="760" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="dim_rs_arrow" value="&lt;b style='color:#00e5ff;font-size:11px;'&gt;JARAK PIN DI KE PIN VCC&lt;br&gt;&lt;span style='color:#ff5252;font-size:13px;'&gt;ΔY = 38.10 mm (1.5&quot; / 15 Grid)&lt;/span&gt;&lt;br&gt;&lt;span style='color:#fff;font-size:9px;'&gt;(Posisi Y J3_B = Y J3_A + 38.10 mm)&lt;/span&gt;&lt;/b&gt;" style="shape=flexArrow;endArrow=classic;startArrow=classic;html=1;fillColor=#ff5722;strokeColor=#d84315;width=14;endSize=7;fontColor=#ffffff;align=center;verticalAlign=middle;" edge="1" parent="pcb_base">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1370" y="554" as="sourcePoint" />
-            <mxPoint x="1370" y="760" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-    
-
-        <!-- RTC DS3231 ZS-042 Vertical Guidebox -->
-        <mxCell id="gb_j4" value="&lt;b style='color:#ffd600;font-size:11px;'&gt;[J4] RTC DS3231 (ZS-042)&lt;/b&gt;&lt;br&gt;&lt;b style='color:#00e5ff;font-size:11px;'&gt;POSISI BERDIRI VERTIKAL&lt;/b&gt;&lt;br&gt;&lt;span style='color:#ffffff;font-size:9px;'&gt;Guidebox Lantai PCB: &lt;b style='color:#ffd600;'&gt;x: 18.0 mm | y: 12.0 mm&lt;/b&gt;&lt;br&gt;(Menjulang ke atas setinggi 38 mm — Hemat Ruang PCB)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;dashed=1;dashPattern=4 4;fontColor=#ffd600;fontSize=10;align=center;verticalAlign=top;spacingTop=6;" vertex="1" parent="pcb_base">
-          <mxGeometry x="40" y="240" width="310" height="150" as="geometry" />
-        </mxCell>
-
-        <!-- Socket Strip 1x06 -->
-        <mxCell id="sock_j4" value="&lt;b style='color:#ffffff;'&gt;J4: Female Socket 1x06 (Pitch 2.54 mm)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#0277bd;strokeColor=#81d4fa;fontColor=#ffffff;fontSize=9;" vertex="1" parent="pcb_base">
-          <mxGeometry x="50" y="300" width="290" height="20" as="geometry" />
-        </mxCell>
-    
-
-        <mxCell id="j4_p1" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;32K
-(X)&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="60" y="330" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j4_p2" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SQW
-(X)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="105" y="330" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j4_p3" value="&lt;b&gt;3&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SCL&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="150" y="330" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j4_p4" value="&lt;b&gt;4&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SDA&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="195" y="330" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j4_p5" value="&lt;b&gt;5&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;VCC
-(3.3V)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="240" y="330" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j4_p6" value="&lt;b&gt;6&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;GND&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="285" y="330" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="gb_j1" value="&lt;b style='color:#ffd600;'&gt;[J1] IR FASA R (0x5A)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:9px;color:#00e5ff;'&gt;Guidebox: &lt;b&gt;17.0 x 11.5 mm&lt;/b&gt;&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;dashed=1;dashPattern=4 4;fontColor=#ffd600;fontSize=9;align=center;verticalAlign=top;spacingTop=4;" vertex="1" parent="pcb_base">
-          <mxGeometry x="380" y="80" width="180" height="120" as="geometry" />
-        </mxCell>
-        <mxCell id="sock_j1" value="Socket 1x04" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#00838f;fontColor=#ffffff;fontSize=8;" vertex="1" parent="pcb_base">
-          <mxGeometry x="390" y="120" width="160" height="15" as="geometry" />
-        </mxCell>
-    
-
-        <mxCell id="j1_p1" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;3.3V&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="395" y="145" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j1_p2" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;GND&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="435" y="145" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j1_p3" value="&lt;b&gt;3&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SCL&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="475" y="145" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j1_p4" value="&lt;b&gt;4&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SDA&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="515" y="145" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="gb_j7" value="&lt;b style='color:#ffd600;'&gt;[J7] IR FASA S (0x5B)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:9px;color:#00e5ff;'&gt;Guidebox: &lt;b&gt;17.0 x 11.5 mm&lt;/b&gt;&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;dashed=1;dashPattern=4 4;fontColor=#ffd600;fontSize=9;align=center;verticalAlign=top;spacingTop=4;" vertex="1" parent="pcb_base">
-          <mxGeometry x="580" y="80" width="180" height="120" as="geometry" />
-        </mxCell>
-        <mxCell id="sock_j7" value="Socket 1x04" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#00838f;fontColor=#ffffff;fontSize=8;" vertex="1" parent="pcb_base">
-          <mxGeometry x="590" y="120" width="160" height="15" as="geometry" />
-        </mxCell>
-    
-
-        <mxCell id="j7_p1" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;3.3V&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="595" y="145" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j7_p2" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;GND&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="635" y="145" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j7_p3" value="&lt;b&gt;3&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SCL&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="675" y="145" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j7_p4" value="&lt;b&gt;4&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SDA&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="715" y="145" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="gb_j8" value="&lt;b style='color:#ffd600;'&gt;[J8] IR FASA T (0x5C)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:9px;color:#00e5ff;'&gt;Guidebox: &lt;b&gt;17.0 x 11.5 mm&lt;/b&gt;&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;dashed=1;dashPattern=4 4;fontColor=#ffd600;fontSize=9;align=center;verticalAlign=top;spacingTop=4;" vertex="1" parent="pcb_base">
-          <mxGeometry x="780" y="80" width="180" height="120" as="geometry" />
-        </mxCell>
-        <mxCell id="sock_j8" value="Socket 1x04" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#00838f;fontColor=#ffffff;fontSize=8;" vertex="1" parent="pcb_base">
-          <mxGeometry x="790" y="120" width="160" height="15" as="geometry" />
-        </mxCell>
-    
-
-        <mxCell id="j8_p1" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;3.3V&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="795" y="145" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j8_p2" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;GND&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="835" y="145" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j8_p3" value="&lt;b&gt;3&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SCL&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="875" y="145" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="j8_p4" value="&lt;b&gt;4&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SDA&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" vertex="1" parent="pcb_base">
-          <mxGeometry x="915" y="145" width="34" height="34" as="geometry" />
-        </mxCell>
-        
-
-        <!-- Pull-Up Resistors R1 & R2 Guidebox -->
-        <mxCell id="gb_r1" value="&lt;b style='color:#ffd600;'&gt;[R1] 4.7k (SCL)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:8px;color:#fff;'&gt;P7.62mm&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;fontColor=#ffd600;fontSize=9;align=center;verticalAlign=top;spacingTop=4;" vertex="1" parent="pcb_base">
-          <mxGeometry x="980" y="80" width="120" height="55" as="geometry" />
-        </mxCell>
-        <mxCell id="r1_p1" value="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffffff;fontColor=#000;fontSize=8;" vertex="1" parent="pcb_base">
-          <mxGeometry x="990" y="105" width="22" height="22" as="geometry" />
-        </mxCell>
-        <mxCell id="r1_p2" value="2" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffffff;fontColor=#000;fontSize=8;" vertex="1" parent="pcb_base">
-          <mxGeometry x="1065" y="105" width="22" height="22" as="geometry" />
-        </mxCell>
-
-        <mxCell id="gb_r2" value="&lt;b style='color:#ffd600;'&gt;[R2] 4.7k (SDA)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:8px;color:#fff;'&gt;P7.62mm&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;fontColor=#ffd600;fontSize=9;align=center;verticalAlign=top;spacingTop=4;" vertex="1" parent="pcb_base">
-          <mxGeometry x="980" y="145" width="120" height="55" as="geometry" />
-        </mxCell>
-        <mxCell id="r2_p1" value="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffffff;fontColor=#000;fontSize=8;" vertex="1" parent="pcb_base">
-          <mxGeometry x="990" y="170" width="22" height="22" as="geometry" />
-        </mxCell>
-        <mxCell id="r2_p2" value="2" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffffff;fontColor=#000;fontSize=8;" vertex="1" parent="pcb_base">
-          <mxGeometry x="1065" y="170" width="22" height="22" as="geometry" />
-        </mxCell>
-    
-
-        <mxCell id="tr_5v_1" value="&lt;b style='color:#ff1744;'&gt;[F.Cu] +5V (1.5mm)&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=4;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j9_p1" target="j2_p1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_5v_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=3;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j2_p1" target="c1_p1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_5v_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=3;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="c1_p1" target="c2_p1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_5v_4" value="&lt;b style='color:#ff1744;'&gt;[F.Cu] +5V VIN ESP&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=4;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j2_p1" target="j5_p19">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_5v_5" value="&lt;b style='color:#ff1744;'&gt;[F.Cu] +5V MAX485&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=3;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j5_p19" target="rs_p5">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_3v3_1" value="&lt;b style='color:#ff1744;'&gt;[F.Cu] +3.3V&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=3;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j5_p1" target="j4_p5">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_3v3_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=3;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j4_p5" target="j1_p1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_3v3_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=3;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j1_p1" target="j7_p1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_3v3_4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=3;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j7_p1" target="j8_p1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_3v3_5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j8_p1" target="r1_p1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_3v3_6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="r1_p1" target="r2_p1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_scl_1" value="&lt;b style='color:#ff1744;'&gt;[F.Cu] I2C_SCL&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j6_p3" target="j4_p3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_scl_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j4_p3" target="j1_p3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_scl_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j1_p3" target="j7_p3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_scl_4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j7_p3" target="j8_p3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_scl_5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j8_p3" target="r1_p2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_sda_1" value="&lt;b style='color:#ff1744;'&gt;[F.Cu] I2C_SDA&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j6_p6" target="j4_p4">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_sda_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j4_p4" target="j1_p4">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_sda_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j1_p4" target="j7_p4">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_sda_4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j7_p4" target="j8_p4">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_sda_5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j8_p4" target="r2_p2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_rs_tx" value="&lt;b style='color:#ff1744;'&gt;[F.Cu] RS485_TX&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j6_p10" target="rs_p1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_rs_rx" value="&lt;b style='color:#ff1744;'&gt;[F.Cu] RS485_RX&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="j6_p11" target="rs_p4">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_rs_jmp" value="&lt;b style='color:#ff1744;'&gt;[F.Cu] JMP DE+RE&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=3;fontSize=9;fontColor=#ff1744;endArrow=none;" edge="1" parent="pcb_base" source="rs_p2" target="rs_p3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_gnd_1" value="&lt;b style='color:#2979ff;'&gt;[B.Cu] GND Plane&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=4;fontSize=9;fontColor=#2979ff;endArrow=none;" edge="1" parent="pcb_base" source="j9_p2" target="j2_p2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_gnd_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=3;fontSize=9;fontColor=#2979ff;endArrow=none;" edge="1" parent="pcb_base" source="j2_p2" target="c1_p2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_gnd_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=3;fontSize=9;fontColor=#2979ff;endArrow=none;" edge="1" parent="pcb_base" source="c1_p2" target="c2_p2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_gnd_4" value="&lt;b style='color:#2979ff;'&gt;[B.Cu] GND&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=4;fontSize=9;fontColor=#2979ff;endArrow=none;" edge="1" parent="pcb_base" source="j2_p2" target="j5_p14">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_gnd_5" value="&lt;b style='color:#2979ff;'&gt;[B.Cu] GND&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=3;fontSize=9;fontColor=#2979ff;endArrow=none;" edge="1" parent="pcb_base" source="j5_p14" target="rs_p8">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_gnd_6" value="&lt;b style='color:#2979ff;'&gt;[B.Cu] GND&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=3;fontSize=9;fontColor=#2979ff;endArrow=none;" edge="1" parent="pcb_base" source="j5_p14" target="j4_p6">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_gnd_7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=2;fontSize=9;fontColor=#2979ff;endArrow=none;" edge="1" parent="pcb_base" source="j4_p6" target="j1_p2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_gnd_8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=2;fontSize=9;fontColor=#2979ff;endArrow=none;" edge="1" parent="pcb_base" source="j1_p2" target="j7_p2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_gnd_9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=2;fontSize=9;fontColor=#2979ff;endArrow=none;" edge="1" parent="pcb_base" source="j7_p2" target="j8_p2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_mdm_tx" value="&lt;b style='color:#2979ff;'&gt;[B.Cu] MODEM_TX&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=2;fontSize=9;fontColor=#2979ff;endArrow=none;" edge="1" parent="pcb_base" source="j5_p11" target="j2_p4">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_mdm_rx" value="&lt;b style='color:#2979ff;'&gt;[B.Cu] MODEM_RX&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=2;fontSize=9;fontColor=#2979ff;endArrow=none;" edge="1" parent="pcb_base" source="j5_p12" target="j2_p3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="tr_mdm_pwr" value="&lt;b style='color:#2979ff;'&gt;[B.Cu] MODEM_PWR&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=2;fontSize=9;fontColor=#2979ff;endArrow=none;" edge="1" parent="pcb_base" source="j6_p12" target="j2_p7">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        
-
-        <mxCell id="sidebar" value="&lt;b style='font-size:14px;color:#00e5ff;'&gt;REKAP GUIDEBOX &amp; MEKANIS MODUL&lt;/b&gt;" style="swimlane;startSize=30;rounded=1;whiteSpace=wrap;html=1;fillColor=#1a2332;strokeColor=#00e5ff;strokeWidth=2;fontColor=#ffffff;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="1">
-          <mxGeometry x="1530" y="30" width="410" height="1200" as="geometry" />
-        </mxCell>
-
-        <mxCell id="card_rtc_real" value="&lt;b style='color:#00e676;font-size:12px;'&gt;1. MODUL RTC DS3231 ZS-042 (VERTIKAL)&lt;/b&gt;&lt;br&gt;&lt;br&gt;* &lt;b&gt;Sistem Pasang:&lt;/b&gt; Tancap Berdiri di Socket 1x06.&lt;br&gt;* &lt;b&gt;Guidebox Lantai PCB:&lt;/b&gt; &lt;b style='color:#00e5ff;'&gt;x: 18.0 mm | y: 12.0 mm&lt;/b&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;i&gt;(Sangat hemat lahan PCB, tinggi modul 38 mm)&lt;/i&gt;&lt;br&gt;* &lt;b&gt;Urutan Pin Header 1x06:&lt;/b&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;[1:32K] [2:SQW] [3:SCL] [4:SDA] [5:VCC] [6:GND]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0d1b2a;strokeColor=#415a77;fontColor=#e0e1dd;fontSize=10;align=left;spacingLeft=10;verticalAlign=top;spacingTop=8;" vertex="1" parent="sidebar">
-          <mxGeometry x="15" y="45" width="380" height="170" as="geometry" />
-        </mxCell>
-
-        <mxCell id="card_mdm_real" value="&lt;b style='color:#00e676;font-size:12px;'&gt;2. MODUL MODEM 4G A7670C (YourCee)&lt;/b&gt;&lt;br&gt;&lt;br&gt;* &lt;b&gt;Ukuran Guidebox:&lt;/b&gt; &lt;b style='color:#00e5ff;'&gt;x: 35.0 mm | y: 32.0 mm&lt;/b&gt;&lt;br&gt;* &lt;b&gt;Sistem Pasang:&lt;/b&gt; Tancapkan ke Socket 1x07.&lt;br&gt;* &lt;b&gt;Orientasi Menghadap:&lt;/b&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;Sisi Hijau (Slot SIM &amp; Soket Antena IPEX)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;menghadap ke &lt;b style='color:#ffd600;'&gt;ATAS&lt;/b&gt;.&lt;br&gt;* &lt;b&gt;Urutan Pin Header 1x07:&lt;/b&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;[1:Vin 5V] [2:GND] [3:TX] [4:RX] [5:NC] [6:NC] [7:PEN]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0d1b2a;strokeColor=#415a77;fontColor=#e0e1dd;fontSize=10;align=left;spacingLeft=10;verticalAlign=top;spacingTop=8;" vertex="1" parent="sidebar">
-          <mxGeometry x="15" y="230" width="380" height="180" as="geometry" />
-        </mxCell>
-
-        <mxCell id="card_max485_real" value="&lt;b style='color:#00e676;font-size:12px;'&gt;3. MODUL MAX485 BIRU&lt;/b&gt;&lt;br&gt;&lt;br&gt;* &lt;b&gt;Ukuran Guidebox:&lt;/b&gt; &lt;b style='color:#00e5ff;'&gt;x: 14.0 mm | y: 44.0 mm&lt;/b&gt;&lt;br&gt;* &lt;b&gt;Jarak Pin DI ke Pin VCC:&lt;/b&gt; &lt;b style='color:#ff5252;'&gt;ΔY = 38.10 mm (1.5&quot;)&lt;/b&gt;&lt;br&gt;* &lt;b&gt;Sistem Pasang:&lt;/b&gt; 2 baris socket 1x04 (atas &amp; bawah).&lt;br&gt;* Terminal baut hijau menghadap ke kanan luar." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0d1b2a;strokeColor=#415a77;fontColor=#e0e1dd;fontSize=10;align=left;spacingLeft=10;verticalAlign=top;spacingTop=8;" vertex="1" parent="sidebar">
-          <mxGeometry x="15" y="425" width="380" height="150" as="geometry" />
-        </mxCell>
-
-        <mxCell id="card_esp_real" value="&lt;b style='color:#00e676;font-size:12px;'&gt;4. ESP32 DEVKIT 38P&lt;/b&gt;&lt;br&gt;&lt;br&gt;* &lt;b&gt;Ukuran Guidebox:&lt;/b&gt; &lt;b style='color:#00e5ff;'&gt;x: 59.500 mm | y: 33.500 mm&lt;/b&gt;&lt;br&gt;* &lt;b&gt;Jarak Kaki J6 ke J5:&lt;/b&gt; &lt;b style='color:#ff5252;'&gt;ΔY = 22.86 mm (0.9&quot;)&lt;/b&gt;&lt;br&gt;* J6 (Atas): Y = 70.10 mm | J5 (Bawah): Y = 92.96 mm&lt;br&gt;* Position X = 130.14 mm (Wajib Sama &amp; Sejajar)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0d1b2a;strokeColor=#415a77;fontColor=#e0e1dd;fontSize=10;align=left;spacingLeft=10;verticalAlign=top;spacingTop=8;" vertex="1" parent="sidebar">
-          <mxGeometry x="15" y="590" width="380" height="150" as="geometry" />
-        </mxCell>
-
-        <mxCell id="card_ir_real" value="&lt;b style='color:#00e676;font-size:12px;'&gt;5. 3x SENSOR SUHU IR GY-906&lt;/b&gt;&lt;br&gt;&lt;br&gt;* &lt;b&gt;Ukuran Tiap Modul:&lt;/b&gt; &lt;b style='color:#00e5ff;'&gt;x: 17.0 mm | y: 11.5 mm&lt;/b&gt;&lt;br&gt;* &lt;b&gt;Jarak Antar Socket IR:&lt;/b&gt; 15.0 mm&lt;br&gt;* Pinout: [1:3.3V] [2:GND] [3:SCL] [4:SDA]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0d1b2a;strokeColor=#415a77;fontColor=#e0e1dd;fontSize=10;align=left;spacingLeft=10;verticalAlign=top;spacingTop=8;" vertex="1" parent="sidebar">
-          <mxGeometry x="15" y="755" width="380" height="130" as="geometry" />
-        </mxCell>
-    
-      </root>
-    </mxGraphModel>
-  </diagram>
+<mxfile host="65bd71144e">
+    <diagram name="GAPIN_VerticalRTC_PCB" id="gapin-vertical-rtc-pcb">
+        <mxGraphModel dx="112" dy="290" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2000" pageHeight="1400" background="#0d1117" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="pcb_base" value="&lt;b style='color:#00e676;font-size:16px;'&gt;GAPIN PCB BLUEPRINT — TATA LETAK, GUIDEBOX &amp; 2-LAYER ROUTING (FINAL)&lt;/b&gt;&lt;br&gt;&lt;span style='color:#b0bec5;font-size:11px;'&gt;Standar 2-Layer: &lt;b style='color:#ff5252;'&gt;🔴 MERAH = Top Layer (F.Cu)&lt;/b&gt; | &lt;b style='color:#448aff;'&gt;🔵 BIRU = Bottom Layer (B.Cu)&lt;/b&gt; | &lt;b style='color:#ffd600;'&gt;🟨 KUNING = F.Silkscreen Guidebox&lt;/b&gt;&lt;/span&gt;" style="swimlane;startSize=40;rounded=1;whiteSpace=wrap;html=1;fillColor=#101820;strokeColor=#00e676;strokeWidth=3;fontColor=#00e676;fontSize=12;align=left;spacingLeft=15;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="30" width="1450" height="1200" as="geometry"/>
+                </mxCell>
+                <mxCell id="gb_j9" value="&lt;b style='color:#ffd600;'&gt;[J9] TERMINAL 5V IN&lt;/b&gt;&lt;br&gt;&lt;span style='color:#ffffff;font-size:9px;'&gt;Guidebox: &lt;b style='color:#00e5ff;'&gt;x: 10.0 mm | y: 8.0 mm&lt;/b&gt;&lt;br&gt;Pitch Baut: 5.08 mm&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;fontColor=#ffd600;fontSize=10;align=center;verticalAlign=top;spacingTop=6;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="40" y="1000" width="160" height="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="j9_p1" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;+5V&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ff5252;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="60" y="1070" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j9_p2" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;GND&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="130" y="1070" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="gb_j2" value="&lt;b style='color:#ffd600;font-size:12px;'&gt;SILKSCREEN GUIDEBOX: MODUL MODEM 4G LTE A7670C (YourCee)&lt;/b&gt;&lt;br&gt;&lt;span style='color:#00e5ff;font-size:11px;'&gt;Dimensi Guidebox: &lt;b&gt;x: 35.000 mm | y: 32.000 mm&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style='color:#ffffff;font-size:9px;'&gt;*Sisi Hijau (Slot SIM &amp; Soket Antena IPEX) Menghadap ke ATAS*&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;dashed=1;dashPattern=6 6;fontColor=#ffd600;fontSize=11;align=center;verticalAlign=top;spacingTop=8;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="270" y="900" width="460" height="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="sock_j2" value="&lt;b style='color:#ffffff;'&gt;J2 (Female Socket 1x07 Pitch 2.54 mm)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#4a148c;strokeColor=#ba68c8;fontColor=#ffffff;fontSize=9;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="290" y="950" width="410" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="j2_p1" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;VCC (5V)&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ff5252;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="300" y="980" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j2_p2" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;GND&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="355" y="980" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j2_p3" value="&lt;b&gt;3&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;TXD (RX)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="410" y="980" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j2_p4" value="&lt;b&gt;4&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;RXD (TX)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="465" y="980" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j2_p5" value="&lt;b&gt;5&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;NC&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="520" y="980" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j2_p6" value="&lt;b&gt;6&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;NC&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="575" y="980" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j2_p7" value="&lt;b&gt;7&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;PWRKEY&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff80ab;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="630" y="980" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="gb_c1" value="&lt;b style='color:#ffd600;'&gt;[C1] 100uF&lt;/b&gt;&lt;br&gt;&lt;span style='color:#fff;font-size:8px;'&gt;D6.3mm&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;fontColor=#ffd600;fontSize=9;align=center;verticalAlign=top;spacingTop=4;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="290" y="1040" width="80" height="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="c1_p1" value="+" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff5252;strokeColor=#ffffff;fontColor=#ffffff;fontSize=9;fontStyle=1;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="305" y="1070" width="20" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="c1_p2" value="-" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffffff;fontColor=#000000;fontSize=9;fontStyle=1;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="340" y="1070" width="20" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="gb_c2" value="&lt;b style='color:#ffd600;'&gt;[C2] 100nF&lt;/b&gt;&lt;br&gt;&lt;span style='color:#fff;font-size:8px;'&gt;P2.5mm&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;fontColor=#ffd600;fontSize=9;align=center;verticalAlign=top;spacingTop=4;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="385" y="1040" width="80" height="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="c2_p1" value="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff5252;strokeColor=#ffffff;fontColor=#ffffff;fontSize=9;fontStyle=1;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="395" y="1070" width="20" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="c2_p2" value="2" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffffff;fontColor=#000000;fontSize=9;fontStyle=1;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="435" y="1070" width="20" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="gb_esp" value="&lt;b style='color:#ffd600;font-size:13px;'&gt;SILKSCREEN GUIDEBOX: ESP32 DEVKIT V1 (38 PIN WROOM-32)&lt;/b&gt;&lt;br&gt;&lt;span style='color:#00e5ff;font-size:11px;'&gt;Dimensi Guidebox: &lt;b&gt;x: 59.500 mm | y: 33.500 mm&lt;/b&gt;&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;dashed=1;dashPattern=6 6;fontColor=#ffd600;fontSize=11;align=center;verticalAlign=top;spacingTop=8;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="220" y="440" width="790" height="390" as="geometry"/>
+                </mxCell>
+                <mxCell id="sock_j6" value="&lt;b style='color:#ffffff;'&gt;J6: ESP_RIGHT (Socket 1x19 Pitch 2.54 mm) — Posisi Y = 70.10 mm (X = 130.14 mm)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b5e20;strokeColor=#81c784;fontColor=#ffffff;fontSize=10;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="240" y="490" width="750" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p1" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;GND&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="250" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p2" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO23&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="288" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p3" value="&lt;b&gt;3&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO22 (SCL)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="326" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p4" value="&lt;b&gt;4&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;TX0&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="364" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p5" value="&lt;b&gt;5&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;RX0&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="402" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p6" value="&lt;b&gt;6&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO21 (SDA)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="440" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p7" value="&lt;b&gt;7&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO19&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="478" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p8" value="&lt;b&gt;8&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO18&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="516" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p9" value="&lt;b&gt;9&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO5&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="554" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p10" value="&lt;b&gt;10&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO17 (TX2)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="592" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p11" value="&lt;b&gt;11&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO16 (RX2)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="630" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p12" value="&lt;b&gt;12&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO4 (PWR)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff80ab;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="668" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p13" value="&lt;b&gt;13&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO0&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="706" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p14" value="&lt;b&gt;14&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO2&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="744" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p15" value="&lt;b&gt;15&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO15&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="782" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p16" value="&lt;b&gt;16&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SD1&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="820" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p17" value="&lt;b&gt;17&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SD0&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="858" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p18" value="&lt;b&gt;18&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;CLK (X)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#b71c1c;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="896" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j6_p19" value="&lt;b&gt;19&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;NC&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="934" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="sock_j5" value="&lt;b style='color:#ffffff;'&gt;J5: ESP_LEFT (Socket 1x19 Pitch 2.54 mm) — Posisi Y = 92.96 mm (X = 130.14 mm)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b5e20;strokeColor=#81c784;fontColor=#ffffff;fontSize=10;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="240" y="730" width="750" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p1" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;3V3 (OUT)&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="250" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p2" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;EN&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="288" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p3" value="&lt;b&gt;3&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;VP&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="326" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p4" value="&lt;b&gt;4&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;VN&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="364" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p5" value="&lt;b&gt;5&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO34&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="402" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p6" value="&lt;b&gt;6&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO35&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="440" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p7" value="&lt;b&gt;7&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO32&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="478" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p8" value="&lt;b&gt;8&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO33&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="516" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p9" value="&lt;b&gt;9&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO25&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="554" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p10" value="&lt;b&gt;10&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO26&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="592" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p11" value="&lt;b&gt;11&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO27 (TX)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="630" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p12" value="&lt;b&gt;12&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO14 (RX)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="668" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p13" value="&lt;b&gt;13&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO12&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="706" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p14" value="&lt;b&gt;14&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;GND&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="744" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p15" value="&lt;b&gt;15&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;IO13&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="782" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p16" value="&lt;b&gt;16&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SD2&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="820" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p17" value="&lt;b&gt;17&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SD3&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="858" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p18" value="&lt;b&gt;18&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;CMD&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="896" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j5_p19" value="&lt;b&gt;19&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;5V (VIN)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff5252;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="934" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="dim_esp_arrow" value="&lt;b style='color:#00e5ff;font-size:11px;'&gt;JARAK ANTAR KAKI J6 KE J5&lt;br&gt;&lt;span style='color:#ff5252;font-size:13px;'&gt;ΔY = 22.86 mm (0.9&quot; / 9 Grid)&lt;/span&gt;&lt;br&gt;&lt;span style='color:#fff;font-size:9px;'&gt;(Posisi Y J5 = 70.10 + 22.86 = 92.96 mm)&lt;/span&gt;&lt;/b&gt;" style="shape=flexArrow;endArrow=classic;startArrow=classic;html=1;fillColor=#00bcd4;strokeColor=#00838f;width=14;endSize=7;fontColor=#ffffff;align=center;verticalAlign=middle;" parent="pcb_base" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1000" y="554" as="sourcePoint"/>
+                        <mxPoint x="1000" y="760" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="gb_rs485" value="&lt;span style=&quot;color:#ffd600;&quot;&gt;SILKSCREEN GUIDEBOX: MODUL MAX485 BIRU&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;color:#00e5ff;font-size:10px;&quot;&gt;Dimensi Guidebox: &lt;span&gt;x: 14.000 mm | y: 44.000 mm&lt;/span&gt;&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;dashed=1;dashPattern=6 6;fontColor=#ffd600;fontSize=11;align=center;verticalAlign=top;spacingTop=6;fontStyle=1" parent="pcb_base" vertex="1">
+                    <mxGeometry x="1110" y="440" width="240" height="390" as="geometry"/>
+                </mxCell>
+                <mxCell id="sock_j3_top" value="&lt;b style='color:#ffffff;'&gt;J3_A: Header TTL (DI DE RE RO)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#2e7d32;strokeColor=#a5d6a7;fontColor=#ffffff;fontSize=9;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="1125" y="490" width="210" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="rs_p1" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;DI (TX)&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="1135" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="rs_p2" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;DE (Jmp)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffd54f;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="1185" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="rs_p3" value="&lt;b&gt;3&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;RE (Jmp)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffd54f;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="1235" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="rs_p4" value="&lt;b&gt;4&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;RO (RX)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="1285" y="520" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="rs_green_term" value="&lt;b style='color:#1b5e20;font-size:11px;'&gt;TERMINAL HIJAU BAUT ONBOARD&lt;/b&gt;&lt;br&gt;&lt;b style='color:#004d40;font-size:13px;'&gt;[ B- ]&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;[ A+ ]&lt;/b&gt;&lt;br&gt;&lt;i&gt;Kabel Twisted Pair Ke KWH Meter Fort FCN3000&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#66bb6a;strokeColor=#1b5e20;strokeWidth=2;fontColor=#1b5e20;fontSize=10;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="1125" y="580" width="210" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="sock_j3_bot" value="&lt;b style='color:#ffffff;'&gt;J3_B: Header Power (VCC B A GND)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#2e7d32;strokeColor=#a5d6a7;fontColor=#ffffff;fontSize=9;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="1125" y="730" width="210" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="rs_p5" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;VCC (5V)&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ff5252;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="1135" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="rs_p6" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;B (NC)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="1185" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="rs_p7" value="&lt;b&gt;3&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;A (NC)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="1235" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="rs_p8" value="&lt;b&gt;4&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;GND&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="1285" y="760" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="dim_rs_arrow" value="&lt;b style='color:#00e5ff;font-size:11px;'&gt;JARAK PIN DI KE PIN VCC&lt;br&gt;&lt;span style='color:#ff5252;font-size:13px;'&gt;ΔY = 38.10 mm (1.5&quot; / 15 Grid)&lt;/span&gt;&lt;br&gt;&lt;span style='color:#fff;font-size:9px;'&gt;(Posisi Y J3_B = Y J3_A + 38.10 mm)&lt;/span&gt;&lt;/b&gt;" style="shape=flexArrow;endArrow=classic;startArrow=classic;html=1;fillColor=#ff5722;strokeColor=#d84315;width=14;endSize=7;fontColor=#ffffff;align=center;verticalAlign=middle;" parent="pcb_base" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1370" y="554" as="sourcePoint"/>
+                        <mxPoint x="1370" y="760" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="gb_j4" value="&lt;b style='color:#ffd600;font-size:11px;'&gt;[J4] RTC DS3231 (ZS-042)&lt;/b&gt;&lt;br&gt;&lt;b style='color:#00e5ff;font-size:11px;'&gt;POSISI BERDIRI VERTIKAL&lt;/b&gt;&lt;br&gt;&lt;span style='color:#ffffff;font-size:9px;'&gt;Guidebox Lantai PCB: &lt;b style='color:#ffd600;'&gt;x: 18.0 mm | y: 12.0 mm&lt;/b&gt;&lt;br&gt;(Menjulang ke atas setinggi 38 mm — Hemat Ruang PCB)&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;dashed=1;dashPattern=4 4;fontColor=#ffd600;fontSize=10;align=center;verticalAlign=top;spacingTop=6;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="40" y="240" width="310" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="sock_j4" value="&lt;b style='color:#ffffff;'&gt;J4: Female Socket 1x06 (Pitch 2.54 mm)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#0277bd;strokeColor=#81d4fa;fontColor=#ffffff;fontSize=9;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="50" y="300" width="290" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="j4_p1" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;32K (X)&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="60" y="330" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j4_p2" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SQW (X)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#616161;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="105" y="330" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j4_p3" value="&lt;b&gt;3&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SCL&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="150" y="330" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j4_p4" value="&lt;b&gt;4&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SDA&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="195" y="330" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j4_p5" value="&lt;b&gt;5&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;VCC (3.3V)&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="240" y="330" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j4_p6" value="&lt;b&gt;6&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;GND&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="285" y="330" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="gb_j1" value="&lt;b style='color:#ffd600;'&gt;[J1] IR FASA R (0x5A)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:9px;color:#00e5ff;'&gt;Guidebox: &lt;b&gt;17.0 x 11.5 mm&lt;/b&gt;&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;dashed=1;dashPattern=4 4;fontColor=#ffd600;fontSize=9;align=center;verticalAlign=top;spacingTop=4;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="380" y="80" width="180" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="sock_j1" value="Socket 1x04" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#00838f;fontColor=#ffffff;fontSize=8;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="390" y="120" width="160" height="15" as="geometry"/>
+                </mxCell>
+                <mxCell id="j1_p1" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;3.3V&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="395" y="145" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j1_p2" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;GND&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="435" y="145" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j1_p3" value="&lt;b&gt;3&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SCL&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="475" y="145" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j1_p4" value="&lt;b&gt;4&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SDA&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="515" y="145" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="gb_j7" value="&lt;b style='color:#ffd600;'&gt;[J7] IR FASA S (0x5B)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:9px;color:#00e5ff;'&gt;Guidebox: &lt;b&gt;17.0 x 11.5 mm&lt;/b&gt;&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;dashed=1;dashPattern=4 4;fontColor=#ffd600;fontSize=9;align=center;verticalAlign=top;spacingTop=4;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="580" y="80" width="180" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="sock_j7" value="Socket 1x04" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#00838f;fontColor=#ffffff;fontSize=8;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="590" y="120" width="160" height="15" as="geometry"/>
+                </mxCell>
+                <mxCell id="j7_p1" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;3.3V&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="595" y="145" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j7_p2" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;GND&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="635" y="145" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j7_p3" value="&lt;b&gt;3&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SCL&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="675" y="145" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j7_p4" value="&lt;b&gt;4&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SDA&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="715" y="145" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="gb_j8" value="&lt;b style='color:#ffd600;'&gt;[J8] IR FASA T (0x5C)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:9px;color:#00e5ff;'&gt;Guidebox: &lt;b&gt;17.0 x 11.5 mm&lt;/b&gt;&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;dashed=1;dashPattern=4 4;fontColor=#ffd600;fontSize=9;align=center;verticalAlign=top;spacingTop=4;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="780" y="80" width="180" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="sock_j8" value="Socket 1x04" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#00838f;fontColor=#ffffff;fontSize=8;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="790" y="120" width="160" height="15" as="geometry"/>
+                </mxCell>
+                <mxCell id="j8_p1" value="&lt;b&gt;1&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;3.3V&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffffff;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="795" y="145" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j8_p2" value="&lt;b&gt;2&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;GND&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#90caf9;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="835" y="145" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j8_p3" value="&lt;b&gt;3&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SCL&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="875" y="145" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="j8_p4" value="&lt;b&gt;4&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:7px;'&gt;SDA&lt;/span&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffe082;strokeWidth=2;fontColor=#000000;fontSize=9;align=center;verticalAlign=middle;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="915" y="145" width="34" height="34" as="geometry"/>
+                </mxCell>
+                <mxCell id="gb_r1" value="&lt;b style='color:#ffd600;'&gt;[R1] 4.7k (SCL)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:8px;color:#fff;'&gt;P7.62mm&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;fontColor=#ffd600;fontSize=9;align=center;verticalAlign=top;spacingTop=4;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="980" y="80" width="120" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1_p1" value="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffffff;fontColor=#000;fontSize=8;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="990" y="105" width="22" height="22" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1_p2" value="2" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffffff;fontColor=#000;fontSize=8;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="1065" y="105" width="22" height="22" as="geometry"/>
+                </mxCell>
+                <mxCell id="gb_r2" value="&lt;b style='color:#ffd600;'&gt;[R2] 4.7k (SDA)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:8px;color:#fff;'&gt;P7.62mm&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#ffd600;strokeWidth=2;fontColor=#ffd600;fontSize=9;align=center;verticalAlign=top;spacingTop=4;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="980" y="145" width="120" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="r2_p1" value="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffffff;fontColor=#000;fontSize=8;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="990" y="170" width="22" height="22" as="geometry"/>
+                </mxCell>
+                <mxCell id="r2_p2" value="2" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ff8a80;strokeColor=#ffffff;fontColor=#000;fontSize=8;" parent="pcb_base" vertex="1">
+                    <mxGeometry x="1065" y="170" width="22" height="22" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_5v_1" value="&lt;b style='color:#ff1744;'&gt;[F.Cu] +5V (1.5mm)&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=4;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j9_p1" target="j2_p1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_5v_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=3;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j2_p1" target="c1_p1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_5v_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=3;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="c1_p1" target="c2_p1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_5v_4" value="&lt;b style='color:#ff1744;'&gt;[F.Cu] +5V VIN ESP&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=4;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j2_p1" target="j5_p19" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_5v_5" value="&lt;b style='color:#ff1744;'&gt;[F.Cu] +5V MAX485&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=3;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j5_p19" target="rs_p5" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_3v3_1" value="&lt;b style='color:#ff1744;'&gt;[F.Cu] +3.3V&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=3;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j5_p1" target="j4_p5" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_3v3_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=3;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j4_p5" target="j1_p1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_3v3_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=3;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j1_p1" target="j7_p1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_3v3_4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=3;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j7_p1" target="j8_p1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_3v3_5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j8_p1" target="r1_p1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_3v3_6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="r1_p1" target="r2_p1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_scl_1" value="&lt;b style='color:#ff1744;'&gt;[F.Cu] I2C_SCL&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j6_p3" target="j4_p3" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_scl_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j4_p3" target="j1_p3" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_scl_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j1_p3" target="j7_p3" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_scl_4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j7_p3" target="j8_p3" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_scl_5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j8_p3" target="r1_p2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_sda_1" value="&lt;b style='color:#ff1744;'&gt;[F.Cu] I2C_SDA&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j6_p6" target="j4_p4" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_sda_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j4_p4" target="j1_p4" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_sda_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j1_p4" target="j7_p4" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_sda_4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j7_p4" target="j8_p4" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_sda_5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j8_p4" target="r2_p2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_rs_tx" value="&lt;b style='color:#ff1744;'&gt;[F.Cu] RS485_TX&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j6_p10" target="rs_p1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_rs_rx" value="&lt;b style='color:#ff1744;'&gt;[F.Cu] RS485_RX&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=2;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="j6_p11" target="rs_p4" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_rs_jmp" value="&lt;b style='color:#ff1744;'&gt;[F.Cu] JMP DE+RE&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ff1744;strokeWidth=3;fontSize=9;fontColor=#ff1744;endArrow=none;" parent="pcb_base" source="rs_p2" target="rs_p3" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_gnd_1" value="&lt;b style='color:#2979ff;'&gt;[B.Cu] GND Plane&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=4;fontSize=9;fontColor=#2979ff;endArrow=none;" parent="pcb_base" source="j9_p2" target="j2_p2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_gnd_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=3;fontSize=9;fontColor=#2979ff;endArrow=none;" parent="pcb_base" source="j2_p2" target="c1_p2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_gnd_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=3;fontSize=9;fontColor=#2979ff;endArrow=none;" parent="pcb_base" source="c1_p2" target="c2_p2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_gnd_4" value="&lt;b style='color:#2979ff;'&gt;[B.Cu] GND&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=4;fontSize=9;fontColor=#2979ff;endArrow=none;" parent="pcb_base" source="j2_p2" target="j5_p14" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_gnd_5" value="&lt;b style='color:#2979ff;'&gt;[B.Cu] GND&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=3;fontSize=9;fontColor=#2979ff;endArrow=none;" parent="pcb_base" source="j5_p14" target="rs_p8" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_gnd_6" value="&lt;b style='color:#2979ff;'&gt;[B.Cu] GND&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=3;fontSize=9;fontColor=#2979ff;endArrow=none;" parent="pcb_base" source="j5_p14" target="j4_p6" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_gnd_7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=2;fontSize=9;fontColor=#2979ff;endArrow=none;" parent="pcb_base" source="j4_p6" target="j1_p2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_gnd_8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=2;fontSize=9;fontColor=#2979ff;endArrow=none;" parent="pcb_base" source="j1_p2" target="j7_p2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_gnd_9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=2;fontSize=9;fontColor=#2979ff;endArrow=none;" parent="pcb_base" source="j7_p2" target="j8_p2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_mdm_tx" value="&lt;b style='color:#2979ff;'&gt;[B.Cu] MODEM_TX&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=2;fontSize=9;fontColor=#2979ff;endArrow=none;" parent="pcb_base" source="j5_p11" target="j2_p4" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_mdm_rx" value="&lt;b style='color:#2979ff;'&gt;[B.Cu] MODEM_RX&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=2;fontSize=9;fontColor=#2979ff;endArrow=none;" parent="pcb_base" source="j5_p12" target="j2_p3" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="tr_mdm_pwr" value="&lt;b style='color:#2979ff;'&gt;[B.Cu] MODEM_PWR&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2979ff;strokeWidth=2;fontSize=9;fontColor=#2979ff;endArrow=none;" parent="pcb_base" source="j6_p12" target="j2_p7" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="sidebar" value="&lt;b style='font-size:14px;color:#00e5ff;'&gt;REKAP GUIDEBOX &amp; MEKANIS MODUL&lt;/b&gt;" style="swimlane;startSize=30;rounded=1;whiteSpace=wrap;html=1;fillColor=#1a2332;strokeColor=#00e5ff;strokeWidth=2;fontColor=#ffffff;fontSize=11;align=left;spacingLeft=10;" parent="1" vertex="1">
+                    <mxGeometry x="1530" y="30" width="410" height="1200" as="geometry"/>
+                </mxCell>
+                <mxCell id="card_rtc_real" value="&lt;b style='color:#00e676;font-size:12px;'&gt;1. MODUL RTC DS3231 ZS-042 (VERTIKAL)&lt;/b&gt;&lt;br&gt;&lt;br&gt;* &lt;b&gt;Sistem Pasang:&lt;/b&gt; Tancap Berdiri di Socket 1x06.&lt;br&gt;* &lt;b&gt;Guidebox Lantai PCB:&lt;/b&gt; &lt;b style='color:#00e5ff;'&gt;x: 18.0 mm | y: 12.0 mm&lt;/b&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;i&gt;(Sangat hemat lahan PCB, tinggi modul 38 mm)&lt;/i&gt;&lt;br&gt;* &lt;b&gt;Urutan Pin Header 1x06:&lt;/b&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;[1:32K] [2:SQW] [3:SCL] [4:SDA] [5:VCC] [6:GND]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0d1b2a;strokeColor=#415a77;fontColor=#e0e1dd;fontSize=10;align=left;spacingLeft=10;verticalAlign=top;spacingTop=8;" parent="sidebar" vertex="1">
+                    <mxGeometry x="15" y="45" width="380" height="170" as="geometry"/>
+                </mxCell>
+                <mxCell id="card_mdm_real" value="&lt;b style='color:#00e676;font-size:12px;'&gt;2. MODUL MODEM 4G A7670C (YourCee)&lt;/b&gt;&lt;br&gt;&lt;br&gt;* &lt;b&gt;Ukuran Guidebox:&lt;/b&gt; &lt;b style='color:#00e5ff;'&gt;x: 35.0 mm | y: 32.0 mm&lt;/b&gt;&lt;br&gt;* &lt;b&gt;Sistem Pasang:&lt;/b&gt; Tancapkan ke Socket 1x07.&lt;br&gt;* &lt;b&gt;Orientasi Menghadap:&lt;/b&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;Sisi Hijau (Slot SIM &amp; Soket Antena IPEX)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;menghadap ke &lt;b style='color:#ffd600;'&gt;ATAS&lt;/b&gt;.&lt;br&gt;* &lt;b&gt;Urutan Pin Header 1x07:&lt;/b&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;[1:Vin 5V] [2:GND] [3:TX] [4:RX] [5:NC] [6:NC] [7:PEN]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0d1b2a;strokeColor=#415a77;fontColor=#e0e1dd;fontSize=10;align=left;spacingLeft=10;verticalAlign=top;spacingTop=8;" parent="sidebar" vertex="1">
+                    <mxGeometry x="15" y="230" width="380" height="180" as="geometry"/>
+                </mxCell>
+                <mxCell id="card_max485_real" value="&lt;b style='color:#00e676;font-size:12px;'&gt;3. MODUL MAX485 BIRU&lt;/b&gt;&lt;br&gt;&lt;br&gt;* &lt;b&gt;Ukuran Guidebox:&lt;/b&gt; &lt;b style='color:#00e5ff;'&gt;x: 14.0 mm | y: 44.0 mm&lt;/b&gt;&lt;br&gt;* &lt;b&gt;Jarak Pin DI ke Pin VCC:&lt;/b&gt; &lt;b style='color:#ff5252;'&gt;ΔY = 38.10 mm (1.5&quot;)&lt;/b&gt;&lt;br&gt;* &lt;b&gt;Sistem Pasang:&lt;/b&gt; 2 baris socket 1x04 (atas &amp; bawah).&lt;br&gt;* Terminal baut hijau menghadap ke kanan luar." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0d1b2a;strokeColor=#415a77;fontColor=#e0e1dd;fontSize=10;align=left;spacingLeft=10;verticalAlign=top;spacingTop=8;" parent="sidebar" vertex="1">
+                    <mxGeometry x="15" y="425" width="380" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="card_esp_real" value="&lt;b style='color:#00e676;font-size:12px;'&gt;4. ESP32 DEVKIT 38P&lt;/b&gt;&lt;br&gt;&lt;br&gt;* &lt;b&gt;Ukuran Guidebox:&lt;/b&gt; &lt;b style='color:#00e5ff;'&gt;x: 59.500 mm | y: 33.500 mm&lt;/b&gt;&lt;br&gt;* &lt;b&gt;Jarak Kaki J6 ke J5:&lt;/b&gt; &lt;b style='color:#ff5252;'&gt;ΔY = 22.86 mm (0.9&quot;)&lt;/b&gt;&lt;br&gt;* J6 (Atas): Y = 70.10 mm | J5 (Bawah): Y = 92.96 mm&lt;br&gt;* Position X = 130.14 mm (Wajib Sama &amp; Sejajar)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0d1b2a;strokeColor=#415a77;fontColor=#e0e1dd;fontSize=10;align=left;spacingLeft=10;verticalAlign=top;spacingTop=8;" parent="sidebar" vertex="1">
+                    <mxGeometry x="15" y="590" width="380" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="card_ir_real" value="&lt;b style='color:#00e676;font-size:12px;'&gt;5. 3x SENSOR SUHU IR GY-906&lt;/b&gt;&lt;br&gt;&lt;br&gt;* &lt;b&gt;Ukuran Tiap Modul:&lt;/b&gt; &lt;b style='color:#00e5ff;'&gt;x: 17.0 mm | y: 11.5 mm&lt;/b&gt;&lt;br&gt;* &lt;b&gt;Jarak Antar Socket IR:&lt;/b&gt; 15.0 mm&lt;br&gt;* Pinout: [1:3.3V] [2:GND] [3:SCL] [4:SDA]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0d1b2a;strokeColor=#415a77;fontColor=#e0e1dd;fontSize=10;align=left;spacingLeft=10;verticalAlign=top;spacingTop=8;" parent="sidebar" vertex="1">
+                    <mxGeometry x="15" y="755" width="380" height="130" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
 </mxfile>

@@ -526,6 +526,7 @@
       "netlist": "",
       "plot": "",
       "specctra_dsn": "",
+      "step": "",
       "vrml": ""
     },
     "page_layout_descr_file": ""
@@ -660,7 +661,7 @@
         "uuid": "734e524d-14b9-4082-ba74-a75bf4e2859e"
       }
     ],
-    "used_designators": "",
+    "used_designators": "#PWR7,#PWR20,#PWR26,J10-11",
     "variants": []
   },
   "sheets": [
