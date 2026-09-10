@@ -5,19 +5,27 @@
 > **Dokumentasi Masalah Resmi:** [`Docs/Rangkuman_Permasalahan_Sistem_GAPIN.md`](file:///D:/Hooh_Lah/PLN/Gapin/Docs/Rangkuman_Permasalahan_Sistem_GAPIN.md) *(Single Source of Truth 4 Dimensi: Hardware, Firmware, Jaringan, Software)*.
 > **Success Criteria:** 
 > 1. ESP32 membaca KWH Meter 3-Fasa dan 3x Sensor Suhu IR (`0x5A`, `0x5B`, `0x5C`) secara simultan di meja uji. *(Status: ACHIEVED - Modbus 0x00, Suhu R & T Ready, Fasa S tahap cek kabel)*
-> 2. Desain PCB 2-Layer lulus DRC 100%, orientasi J9 & footprint J10/C2 verified, siap difabrikasi. *(Status: ACHIEVED - Pascol)*
+> 2. Desain PCB 2-Layer lulus DRC 100%, orientasi J9, footprint J10/C2, serta reroute trace `/I2C_SCL` dan guidebox horizontal RTC DS3231 (38x22mm) terverifikasi 0-unrouted & 0-clearance violation. *(Status: ACHIEVED - Pascol [10-09-2026])*
 > 3. Power Supply 5V 3A terverifikasi sanggup menahan burst 2A transmisi 4G LTE & menyelesaikan masalah overheating ESP32. *(Status: ACHIEVED - Pascol)*
 > 4. Kartu SIM fisik terkonfirmasi & aktif: **Telkomsel Prabayar 3GB (APN `internet`)** untuk akses data publik, dengan tetap mempertahankan arsitektur SIM M2M untuk gardu internal. *(Status: ACHIEVED - Pascol)*
 > 5. Format Payload JSON Level 1 (Short Keys) dan penyelarasan topik `gapin/gardu/G01/telemetry` disepakati bersama. *(Status: ACHIEVED)*
 > 6. Tampilan Webapp & Android App mengadopsi **Official Bright PLN Corporate Theme** serta modul Ingestion MQTT WebSocket terpasang. *(Status: ACHIEVED)*
 > 7. End-to-End Live Ingestion 4G: Mengalirkan data sensor riil ESP32 via modem A7670C langsung ke broker EMQX publik & terverifikasi live di MQTTX Client. *(Status: ACHIEVED - Pascol)*
-> 8. Backend Data Engine & Cloud Storage: REST API Server Express (Port 5000), Dual-Database (PostgreSQL & SQLite), background MQTT Collector, dan integrasi Google Drive OAuth2 Backup. *(Status: ACHIEVED - Alfiola)*
+> 8. Backend Data Engine & Ingestion Ready: REST API Server Express (Port 5000), Dual-Database (PostgreSQL & SQLite), background MQTT Collector, dan dependensi terinstal (npm install 325 packages). *(Status: ACHIEVED - Alfiola & Pascol)*
 
-### 🚀 Immediate Action Plan (Langkah Segera):
-1. **Backend Ingestion (Alfiola & Team):** Jalankan `npm install` dan hidupkan service `node server.js` di `Code/backend/` untuk mulai mengumpulkan data MQTT dari ESP32 ke database SQLite/PostgreSQL.
-2. **Webapp Realtime (Team):** Jalankan Next.js webapp (`npm run dev`) dan verifikasi penerimaan payload langsung di dashboard visual `localhost:3000` beserta tombol status Google Drive.
-3. **Hardware Sensor (Pascol):** Cek fisik kabel jumper sensor suhu Fasa S (`0x5B`) di kolom 30/31 breadboard agar trio pembacaan R, S, T terbaca lengkap.
-4. **Modbus Load Test (Pascol):** Pasang kabel RS485 A/B ke KWH Meter Fort FCN3000 untuk pengujian pembacaan tegangan & arus nyata.
+### 🚀 Immediate Action Plan (3 Prioritas Kerja Terstruktur):
+
+#### 🔹 Prioritas 1 (Hari Ini - Software & Live Ingestion):
+1. **Jalankan Backend Ingestion Service:** Masuk ke `Code/backend/` dan jalankan `node server.js` untuk mulai mengonsumsi payload MQTT dari ESP32 ke SQLite (`gapin_telemetry.db`) atau PostgreSQL.
+2. **Buka WebApp Dashboard:** Masuk ke `Code/webapp/` dan jalankan `npm run dev`, lalu buka `http://localhost:3000` untuk melihat grafik telemetri live dari meja kerja.
+
+#### 🔹 Prioritas 2 (Besok - Hardware & Meja Uji):
+1. **Inspeksi Sensor Fasa S (`0x5B`):** Cek fisik kabel jumper sensor suhu Fasa S di breadboard (kolom 30/31) agar trio pembacaan R, S, T terbaca lengkap.
+2. **Uji Beban Nyata KWH Meter Fort FCN3000:** Sambungkan kabel Modbus RS485 (A & B) ke KWH meter berbeban nyata (220V/380V) agar tegangan dan arus tidak lagi bernilai 0.00.
+
+#### 🔹 Prioritas 3 (Minggu Ini - Produksi & Deployment):
+1. **Fabrikasi Fisik PCB:** Export file Gerber `.zip` dari KiCad 8.0/10.0 dan submit ke vendor cetak PCB (JLCPCB / pabrik lokal).
+2. **Setup Edge Server Mini PC Geekom di Kantor PLN:** Konfigurasi BIOS Auto Power-On (`State After G3`), pasang Tailscale VPN untuk Remote Desktop (`mstsc`), dan jalankan service PostgreSQL/Backend di Mini PC sesuai SOP Master.
 
 > [!WARNING]
 > **ATURAN PEMBARUAN WHITEBOARD:** Dokumen ini HANYA BOLEH diedit dan di-*commit* di dalam branch `develop`. DILARANG KERAS mengedit dokumen ini di *Personal/Feature Branch* untuk menghindari *Merge Conflict*.
@@ -26,6 +34,13 @@
 
 # 💡 Section 2: Ideas to Discuss
 *Log ide abadi. Jangan pernah menghapus ide di section ini. Gunakan sebagai arsip evolusi pemikiran tim.*
+
+### [Status: SELESAI] Rerouting PCB KiCad: Perbaikan Unrouted Net I2C SCL & Format Horizontal RTC DS3231
+- **Tanggal & Inisiator:** `[10-09-2026]` - Pascol & Agent
+- **Hasil & Keputusan:** **[SELESAI / 100% DRC PASS]**
+  - **Penyelesaian Unrouted Net `/I2C_SCL`:** Menyambungkan kembali trace I2C SCL yang terputus antara Sensor IR (J1, J7, J8) dan header RTC DS3231 (J4) melalui layer `F.Cu` dan `B.Cu` dengan via stitching tanpa merusak integritas Ground Plane.
+  - **Format Horizontal RTC DS3231:** Menyesuaikan ukuran guidebox silkscreen `F.SilkS` menjadi horizontal ($38.0\text{ mm} \times 22.0\text{ mm}$) pada koordinat ($X: 165 \to 203\text{ mm}$, $Y: 108.5 \to 130.5\text{ mm}$) sesuai bentuk fisik modul DS3231.
+  - **Hasil DRC KiCad:** 0 Unconnected Items, 0 Clearance Violations, 0 Short Circuits, 0 Parity Errors. Commit `d930e57` & `3a1a0d1` telah di-push ke branch `develop`.
 
 ### [Status: SELESAI] Backend Service, Dual Database Engine (PostgreSQL/SQLite) & Google Drive Backup Sync
 - **Tanggal & Inisiator:** `[09-09-2026]` - Alfiola
@@ -81,18 +96,20 @@
 
 ### [Status: SELESAI] Multi-Drop I2C Addressing untuk 3x Sensor Suhu IR (MLX90614)
 - **Tanggal & Inisiator:** `[28-08-2026]` - Pascol & Agent
-- **Hasil & Keputusan:** **[SELESAI / HARDWARE TESTED]** Alamat permanen EEPROM: Fasa R (`0x5A`), Fasa S (`0x5B`), Fasa T (`0x5C`).
+- **Hasil & Keputusan:** **[SELESAI / HARDWARE VERIFIED]**
+  - Mengubah alamat internal sensor IR via register SMBus: Fasa R (`0x5A`), Fasa S (`0x5B`), Fasa T (`0x5C`).
 
 ---
 
 # 🩻 Section 3: Audit Plan (The Ruthless Audit)
 
 ### 🟢 The Good (Hardware, Firmware, Web & Mobile)
+- `[10-09-2026]` **PCB 100% Routed & DRC Clean (Pascol):** File `DesainPCB.kicad_pcb` lolos DRC 100% (0 unrouted items, 0 clearance errors) dengan format horizontal modul RTC DS3231 ($38.0 \times 22.0\text{ mm}$) dan GND plane terjaga utuh.
+- `[10-09-2026]` **Backend Dependencies Installed:** `npm install` di `Code/backend` selesai sukses (325 packages terinstal, siap `node server.js`).
 - `[09-09-2026]` **Backend & Dual Database Engine Ready (Alfiola):** Layanan backend Node.js (`Code/backend`) siap dengan dual-engine PostgreSQL & SQLite plus MQTT background ingestion.
 - `[09-09-2026]` **Google Drive Cloud Sync Integrated (Alfiola):** Webapp dan backend telah terintegrasi dengan Google Drive API OAuth2 untuk pencadangan data otomatis.
 - `[09-09-2026]` **Live 4G LTE Ingestion Verified (Pascol):** Modem A7670C berhasil mem-publish payload telemetri real-time via 4G Telkomsel langsung ke `broker.emqx.io:1883` tanpa Wi-Fi bridge (terkonfirmasi via MQTTX Client).
 - `[09-09-2026]` **Overheating & Brownout Resolved via PSU 5V 3A (Pascol):** Tegangan stabil, sinyal CSQ mencapai rekor 31/31 (-51 dBm), suhu sensor turun dari 50.45°C ke 26.39°C.
-- `[08-09-2026]` **PCB Fabrication Ready (Pascol):** File `DesainPCB.kicad_pcb` lolos DRC 100%, orientasi terminal J9 dan footprint J10/C2 terverifikasi presisi.
 - `[05-09-2026]` **Modern Official PLN Theme:** Webapp dan Android App telah mengadopsi tema resmi korporat PLN (Putih, Biru PLN `#005999`, Kuning, Merah) dengan UI bersih dan responsif.
 - `[05-09-2026]` **Live Ingestion Hook Ready:** Webapp memiliki modul `useMqttTelemetry.ts` dan `mqttMapper.ts` yang siap menangkap dan memetakan paket JSON ESP32 ke grafik real-time.
 - `[04-09-2026]` **Hardware Subsystem Operational:** ESP32 sukses membaca KWH Meter Fort FCN3000 (Modbus return `0x00`), 2x Sensor Suhu IR Busbar (0x5A & 0x5C), dan RTC DS3231.
@@ -100,8 +117,8 @@
 
 ### 🟡 The Bad (Keterbatasan & PR yang Perlu Dibenahi)
 - `[09-09-2026]` **Deteksi Sensor Fasa S (0x5B):** Sensor Suhu Fasa S belum merespons ACK pada pemindaian I2C di meja kerja (perlu pengecekan kabel jumper breadboard di kolom 30/31 atau kalibrasi ulang).
-- `[09-09-2026]` **Dependency Backend Belum Terinstal:** Service `Code/backend/` baru saja di-pull dan memerlukan eksekusi `npm install` sebelum dapat dijalankan.
-- `[01-09-2026]` **Simulasi Beban Meja Uji:** Pengujian Modbus di meja kerja saat ini mengandalkan stopkontak 1-fasa (Fasa R terukur $\approx 220\text{V}$, Fasa S dan T bernilai $0.0\text{V}$ hingga alat dipasang di trafo 3-fasa PLN).
+- `[09-09-2026]` **Simulasi Beban Meja Uji:** Pengujian Modbus di meja kerja saat ini belum berbeban nyata (tegangan & arus masih $0.00\text{V}$ & $0.00\text{A}$ hingga dihubungkan ke stopkontak/beban nyata).
+- `[10-09-2026]` **Cetak Fisik PCB Belum Berjalan:** File KiCad sudah siap dan lolos DRC, namun belum di-export ke Gerber `.zip` dan belum dikirim ke vendor cetak / pabrik.
 
 ### 🔴 The Ugly (Potensi Bottleneck & Resiko Sistem)
 - `[01-09-2026]` **Tab Machine Learning Masih Statis:** Tab deteksi anomali (Prophet/XGBoost) pada kedua aplikasi masih berupa visualisasi tiruan/statis dan belum terhubung ke engine AI nyata.
@@ -133,3 +150,6 @@
 | 🟢 | `09-09-2026` | **Overheating ESP32 & Modem Brownout Reset:** Powering via USB laptop drop saat radio 4G transmit (suhu ambient sensor $50.4^\circ\text{C}$) | Mengalihkan jalur daya utama ke Power Supply SMPS 5V 3A. Suhu turun ke $26.4^\circ\text{C}$ (adem) dan sinyal CSQ naik ke level puncak 31/31 (-51 dBm). *(Pascol)* | `DONE` | `09-09-2026` |
 | 🟢 | `09-09-2026` | **Ketiadaan Backend Service & Database Persistence:** Data MQTT hanya mengalir di broker tanpa tersimpan secara permanen | Mengembangkan Backend Service Express (Port 5000), Dual Database Engine (PostgreSQL & SQLite), dan background MQTT Collector di `Code/backend/`. *(Alfiola)* | `DONE` | `09-09-2026` |
 | 🟢 | `09-09-2026` | **Ketiadaan Cloud Backup Telemetri Gardu:** Risiko kehilangan data historis jika server offline | Mengintegrasikan modul Google Drive Sync via OAuth2 di backend & UI indicator badge pada `HeaderPanel.tsx`. *(Alfiola)* | `DONE` | `09-09-2026` |
+| 🟢 | `10-09-2026` | **1 Unrouted Net I2C SCL pada PCB KiCad:** Jalur `/I2C_SCL` terputus antara J1, J7, J8, dan J4 pasca revisi pergeseran posisi | Menghubungkan ulang trace via F.Cu & B.Cu dengan via stitching; DRC KiCad mencatat 0 unrouted item & 0 error. *(Pascol)* | `DONE` | `10-09-2026` |
+| 🟢 | `10-09-2026` | **Orientasi & Dimensi Silkscreen RTC DS3231:** Guidebox awal vertikal tidak sesuai kebutuhan modul fisik yang dipasang rebah/horizontal | Mengubah kotak guidebox `F.SilkS` menjadi ukuran presisi $38.0 \times 22.0\text{ mm}$ ($X: 165 \to 203$, $Y: 108.5 \to 130.5$). *(Pascol)* | `DONE` | `10-09-2026` |
+| 🟢 | `10-09-2026` | **Instalasi Dependensi Backend Service:** Folder `Code/backend/` belum memiliki `node_modules` | Menjalankan `npm install` di folder `Code/backend/` (325 packages berhasil terpasang). *(Pascol)* | `DONE` | `10-09-2026` |
