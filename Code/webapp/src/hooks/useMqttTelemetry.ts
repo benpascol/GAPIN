@@ -16,8 +16,8 @@ export function useMqttTelemetry() {
     const client = mqtt.connect(MQTT_BROKER_URL, {
       clientId: `gapin_web_${Math.random().toString(16).substring(2, 8)}`,
       clean: true,
-      connectTimeout: 5000,
-      reconnectPeriod: 3000,
+      connectTimeout: 15000,
+      reconnectPeriod: 5000,
     });
 
     client.on("connect", () => {
@@ -51,7 +51,7 @@ export function useMqttTelemetry() {
     });
 
     return () => {
-      client.end();
+      client.end(true);
     };
   }, []);
 
