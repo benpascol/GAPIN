@@ -64,7 +64,9 @@ data class NodeInfo(
     val lastUpdate: String = "Just Now",
     val simQuota: String = "1.62 GB (81%)",
     val signalDbm: String = "-73 dBm (Sangat Baik)",
-    val simProvider: String = "Indosat Ooredoo M2M (IM3)"
+    val simProvider: String = "Indosat Ooredoo M2M (IM3)",
+    val gdriveStatus: String = "ACTIVE ✅",
+    val dbEngine: String = "PostgreSQL Ready"
 )
 
 data class GapinTelemetryState(

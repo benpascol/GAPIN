@@ -68,6 +68,8 @@ fun NodeTabSection(state: GapinTelemetryState) {
                 InfoRow("Ambient Channel", "IR Sensor Fasa R (Ambient Temp)")
                 InfoRow("Baudrate & Format", "9600 8N1 (Delay 300ms)")
                 InfoRow("Substation Location", state.nodeInfo.location)
+                InfoRow("Google Drive Backup", state.nodeInfo.gdriveStatus)
+                InfoRow("Database Engine", state.nodeInfo.dbEngine)
                 InfoRow("Uptime", "${state.nodeInfo.uptimeSeconds}s")
             }
         }
