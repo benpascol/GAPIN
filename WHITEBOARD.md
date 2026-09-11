@@ -4,7 +4,7 @@
 > **Affected Areas:** Kode Firmware `Code/Firmware/src/main.cpp`, Desain PCB `DesainPCB/`, Backend Service `Code/backend/`, Webapp `Code/webapp/`, Android App `Code/aplikasi/`, Docs `Docs/`.
 > **Dokumentasi Masalah Resmi:** [`Docs/Rangkuman_Permasalahan_Sistem_GAPIN.md`](file:///D:/Hooh_Lah/PLN/Gapin/Docs/Rangkuman_Permasalahan_Sistem_GAPIN.md) *(Single Source of Truth 4 Dimensi: Hardware, Firmware, Jaringan, Software)*.
 > **Success Criteria:** 
-> 1. ESP32 membaca KWH Meter 3-Fasa dan 3x Sensor Suhu IR (`0x5A`, `0x5B`, `0x5C`) secara simultan di meja uji. *(Status: ACHIEVED - Modbus 0x00, Suhu R & T Ready, Fasa S tahap cek kabel)*
+> 1. ESP32 membaca KWH Meter 3-Fasa dan 3x Sensor Suhu IR (`0x5A`, `0x5B`, `0x5C`) secara simultan di meja uji. *(Status: ACHIEVED - Modbus 0x00, Suhu R & T Ready, Fasa S tahap cek kabel/swap test)*
 > 2. Desain PCB 2-Layer lulus DRC 100%, orientasi J9, footprint J10/C2, serta reroute trace `/I2C_SCL` dan guidebox horizontal RTC DS3231 (38x22mm) terverifikasi 0-unrouted & 0-clearance violation. *(Status: ACHIEVED - Pascol [10-09-2026])*
 > 3. Power Supply 5V 3A terverifikasi sanggup menahan burst 2A transmisi 4G LTE & menyelesaikan masalah overheating ESP32. *(Status: ACHIEVED - Pascol)*
 > 4. Kartu SIM fisik terkonfirmasi & aktif: **Telkomsel Prabayar 3GB (APN `internet`)** untuk akses data publik, dengan tetap mempertahankan arsitektur SIM M2M untuk gardu internal. *(Status: ACHIEVED - Pascol)*
@@ -12,20 +12,22 @@
 > 6. Tampilan Webapp & Android App mengadopsi **Official Bright PLN Corporate Theme** serta modul Ingestion MQTT WebSocket terpasang. *(Status: ACHIEVED)*
 > 7. End-to-End Live Ingestion 4G: Mengalirkan data sensor riil ESP32 via modem A7670C langsung ke broker EMQX publik & terverifikasi live di MQTTX Client. *(Status: ACHIEVED - Pascol)*
 > 8. Backend Data Engine & Ingestion Ready: REST API Server Express (Port 5000), Dual-Database (PostgreSQL & SQLite), background MQTT Collector, dan dependensi terinstal (npm install 325 packages). *(Status: ACHIEVED - Alfiola & Pascol)*
+> 9. Full-Stack Local Execution Verified: Backend Express (Port 5000) dan Webapp Next.js (Port 3000) berhasil berjalan simultan, live dashboard terhubung ke EMQX WSS Cloud (`MQTT CLOUD: ONLINE`). *(Status: ACHIEVED - Pascol [11-09-2026])*
 
 ### 🚀 Immediate Action Plan (3 Prioritas Kerja Terstruktur):
 
-#### 🔹 Prioritas 1 (Hari Ini - Software & Live Ingestion):
-1. **Jalankan Backend Ingestion Service:** Masuk ke `Code/backend/` dan jalankan `node server.js` untuk mulai mengonsumsi payload MQTT dari ESP32 ke SQLite (`gapin_telemetry.db`) atau PostgreSQL.
-2. **Buka WebApp Dashboard:** Masuk ke `Code/webapp/` dan jalankan `npm run dev`, lalu buka `http://localhost:3000` untuk melihat grafik telemetri live dari meja kerja.
+#### 🔹 Prioritas 1 (Software & Live Ingestion) - [SELESAI 100%]:
+1. ✅ **Jalankan Backend Ingestion Service:** Service Express aktif di port 5000, database SQLite `gapin_telemetry.db` terhubung, worker `mqttCollector.js` online subscribe topik `gapin/gardu/+/telemetry`.
+2. ✅ **Buka WebApp Dashboard:** Next.js dev server aktif di port 3000, UI dashboard resmi PLN menyala indah di `http://localhost:3000`, live WebSocket MQTT terverifikasi online.
+3. ✅ **Root Landing API Directory:** Endpoint `http://localhost:5000` menampilkan direktori API GAPIN yang informatif.
 
-#### 🔹 Prioritas 2 (Besok - Hardware & Meja Uji):
-1. **Inspeksi Sensor Fasa S (`0x5B`):** Cek fisik kabel jumper sensor suhu Fasa S di breadboard (kolom 30/31) agar trio pembacaan R, S, T terbaca lengkap.
-2. **Uji Beban Nyata KWH Meter Fort FCN3000:** Sambungkan kabel Modbus RS485 (A & B) ke KWH meter berbeban nyata (220V/380V) agar tegangan dan arus tidak lagi bernilai 0.00.
+#### 🔹 Prioritas 2 (Hardware & Meja Uji) - [IN PROGRESS]:
+1. **Inspeksi Sensor Fasa S (`0x5B`):** Lakukan *Swap Test* (tukar posisi colokan dengan Sensor T `0x5C`) untuk memastikan apakah kendala ada di kabel jumper breadboard kolom 30/31 atau alamat EEPROM sensor yang masih `0x5A`.
+2. **Uji Beban Nyata KWH Meter Fort FCN3000:** Sambungkan terminal baut $U_a$ (Fasa R) dan $U_n$ (Netral) ke stopkontak AC 220V PLN (dengan pengaman sekring), serta pastikan kabel Modbus A dan B terhubung ke modul converter MAX485 agar pembacaan tegangan tidak lagi $0.00\text{V}$.
 
-#### 🔹 Prioritas 3 (Minggu Ini - Produksi & Deployment):
-1. **Fabrikasi Fisik PCB:** Export file Gerber `.zip` dari KiCad 8.0/10.0 dan submit ke vendor cetak PCB (JLCPCB / pabrik lokal).
-2. **Setup Edge Server Mini PC Geekom di Kantor PLN:** Konfigurasi BIOS Auto Power-On (`State After G3`), pasang Tailscale VPN untuk Remote Desktop (`mstsc`), dan jalankan service PostgreSQL/Backend di Mini PC sesuai SOP Master.
+#### 🔹 Prioritas 3 (Produksi Fisik & Deployment) - [MENANTI]:
+1. **Fabrikasi Fisik PCB:** Export file Gerber `.zip` dari KiCad 8.0/10.0 dan submit ke vendor cetak PCB (JLCPCB / pabrik lokal), siapkan komponen THT untuk penyolderan.
+2. **Setup Edge Server Mini PC Geekom di Kantor PLN:** Konfigurasi BIOS Auto Power-On (`State After G3` $\to$ `Power On`), pasang Tailscale VPN untuk Remote Desktop (`mstsc`) via prinsip Zero Open Port, dan jalankan service PostgreSQL/Backend di Mini PC.
 
 > [!WARNING]
 > **ATURAN PEMBARUAN WHITEBOARD:** Dokumen ini HANYA BOLEH diedit dan di-*commit* di dalam branch `develop`. DILARANG KERAS mengedit dokumen ini di *Personal/Feature Branch* untuk menghindari *Merge Conflict*.
@@ -34,6 +36,14 @@
 
 # 💡 Section 2: Ideas to Discuss
 *Log ide abadi. Jangan pernah menghapus ide di section ini. Gunakan sebagai arsip evolusi pemikiran tim.*
+
+### [Status: SELESAI] Full-Stack Local Execution & Web Dashboard Live Launch
+- **Tanggal & Inisiator:** `[11-09-2026]` - Pascol & Agent
+- **Hasil & Keputusan:** **[SELESAI / FULL-STACK VERIFIED]**
+  - **Peluncuran Backend (Port 5000):** Menjalankan `server.js`, menghubungkan SQLite database `gapin_telemetry.db`, mengaktifkan background worker `mqttCollector.js`, dan menambahkan halaman landing page informatif pada rute `/`.
+  - **Resolusi Dependensi WebApp:** Memperbaiki build error `Can't resolve 'mqtt'` dengan mengeksekusi `npm install` di `Code/webapp/` (40 packages ditambahkan) dan memvalidasi kompilasi via `npm run build` (Next.js 16 + Turbopack lulus 100% tanpa error TypeScript).
+  - **Peluncuran WebApp Dashboard (Port 3000):** Dashboard resmi PLN berhasil berjalan di `http://localhost:3000` dengan badge `MQTT CLOUD: ONLINE 🌐` aktif terhubung ke `wss://broker.emqx.io:8084/mqtt`.
+  - **Optimasi Hook MQTT:** Mengoptimalkan `useMqttTelemetry.ts` (`connectTimeout: 15000`, `reconnectPeriod: 5000`, `client.end(true)`) untuk meniadakan peringatan `connack timeout` akibat React 19 StrictMode remounting.
 
 ### [Status: SELESAI] Rerouting PCB KiCad: Perbaikan Unrouted Net I2C SCL & Format Horizontal RTC DS3231
 - **Tanggal & Inisiator:** `[10-09-2026]` - Pascol & Agent
@@ -104,6 +114,8 @@
 # 🩻 Section 3: Audit Plan (The Ruthless Audit)
 
 ### 🟢 The Good (Hardware, Firmware, Web & Mobile)
+- `[11-09-2026]` **Full-Stack Software Pipeline Live & Verified (Pascol):** Backend server (Port 5000) dan WebApp Dashboard (Port 3000) berjalan mulus secara simultan. Database SQLite mencatat telemetri dan UI webapp aktif menampilkan status `MQTT CLOUD: ONLINE 🌐`.
+- `[11-09-2026]` **Webapp Dependencies & Build Clean:** `npm install` di `Code/webapp` tuntas (40 paket), kompilasi `npm run build` lulus 100% (Next.js 16 + Turbopack, 0 TypeScript error).
 - `[10-09-2026]` **PCB 100% Routed & DRC Clean (Pascol):** File `DesainPCB.kicad_pcb` lolos DRC 100% (0 unrouted items, 0 clearance errors) dengan format horizontal modul RTC DS3231 ($38.0 \times 22.0\text{ mm}$) dan GND plane terjaga utuh.
 - `[10-09-2026]` **Backend Dependencies Installed:** `npm install` di `Code/backend` selesai sukses (325 packages terinstal, siap `node server.js`).
 - `[09-09-2026]` **Backend & Dual Database Engine Ready (Alfiola):** Layanan backend Node.js (`Code/backend`) siap dengan dual-engine PostgreSQL & SQLite plus MQTT background ingestion.
@@ -116,13 +128,14 @@
 - `[04-09-2026]` **Cellular Clock Sync:** Jam internal ESP32 berhasil tersinkronisasi otomatis dengan waktu BTS seluler via AT-Command `AT+CCLK`.
 
 ### 🟡 The Bad (Keterbatasan & PR yang Perlu Dibenahi)
-- `[09-09-2026]` **Deteksi Sensor Fasa S (0x5B):** Sensor Suhu Fasa S belum merespons ACK pada pemindaian I2C di meja kerja (perlu pengecekan kabel jumper breadboard di kolom 30/31 atau kalibrasi ulang).
-- `[09-09-2026]` **Simulasi Beban Meja Uji:** Pengujian Modbus di meja kerja saat ini belum berbeban nyata (tegangan & arus masih $0.00\text{V}$ & $0.00\text{A}$ hingga dihubungkan ke stopkontak/beban nyata).
+- `[11-09-2026]` **Deteksi Sensor Fasa S (0x5B):** Sensor Suhu Fasa S belum merespons ACK pada pemindaian I2C di meja kerja (perlu eksekusi *Swap Test* dengan lubang Sensor T atau pengecekan ulang alamat EEPROM sensor apakah masih default `0x5A`).
+- `[11-09-2026]` **Simulasi Beban Meja Uji KWH Meter:** Pengujian Modbus di meja kerja saat ini membaca `0.00V` dan `0.00A` karena terminal baut $U_a/U_n$ KWH meter belum diberi tegangan AC 220V dari stopkontak PLN.
 - `[10-09-2026]` **Cetak Fisik PCB Belum Berjalan:** File KiCad sudah siap dan lolos DRC, namun belum di-export ke Gerber `.zip` dan belum dikirim ke vendor cetak / pabrik.
+- `[10-09-2026]` **Kredensial Google Drive OAuth2 Belum Dikonfigurasi:** File `.env` di backend belum memiliki `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`, sehingga tombol "Hubungkan GDrive PLN" pada UI masih berstatus belum terotentikasi.
 
 ### 🔴 The Ugly (Potensi Bottleneck & Resiko Sistem)
 - `[01-09-2026]` **Tab Machine Learning Masih Statis:** Tab deteksi anomali (Prophet/XGBoost) pada kedua aplikasi masih berupa visualisasi tiruan/statis dan belum terhubung ke engine AI nyata.
-- `[31-08-2026]` **High Voltage Safety:** Pengkabelan port tegangan tinggi (Ua, Ub, Uc, Un) pada KWH meter wajib selalu mengutamakan SOP isolasi dan pengaman sekring (fuse) sebelum ditancapkan ke sumber listrik 220V/380V gardu hidup.
+- `[31-08-2026]` **High Voltage Safety:** Pengkabelan port tegangan tinggi ($U_a, U_b, U_c, U_n$) pada KWH meter wajib selalu mengutamakan SOP isolasi dan pengaman sekring (*fuse*) sebelum ditancapkan ke sumber listrik 220V/380V gardu hidup.
 
 ---
 
@@ -153,3 +166,6 @@
 | 🟢 | `10-09-2026` | **1 Unrouted Net I2C SCL pada PCB KiCad:** Jalur `/I2C_SCL` terputus antara J1, J7, J8, dan J4 pasca revisi pergeseran posisi | Menghubungkan ulang trace via F.Cu & B.Cu dengan via stitching; DRC KiCad mencatat 0 unrouted item & 0 error. *(Pascol)* | `DONE` | `10-09-2026` |
 | 🟢 | `10-09-2026` | **Orientasi & Dimensi Silkscreen RTC DS3231:** Guidebox awal vertikal tidak sesuai kebutuhan modul fisik yang dipasang rebah/horizontal | Mengubah kotak guidebox `F.SilkS` menjadi ukuran presisi $38.0 \times 22.0\text{ mm}$ ($X: 165 \to 203$, $Y: 108.5 \to 130.5$). *(Pascol)* | `DONE` | `10-09-2026` |
 | 🟢 | `10-09-2026` | **Instalasi Dependensi Backend Service:** Folder `Code/backend/` belum memiliki `node_modules` | Menjalankan `npm install` di folder `Code/backend/` (325 packages berhasil terpasang). *(Pascol)* | `DONE` | `10-09-2026` |
+| 🟢 | `10-09-2026` | **Module not found 'mqtt' pada WebApp:** Dependensi `mqtt` belum terpasang di `Code/webapp/node_modules` | Menjalankan `npm install` di `Code/webapp/` (40 paket) dan verifikasi sukses via `npm run build`. *(Pascol)* | `DONE` | `10-09-2026` |
+| 🟢 | `10-09-2026` | **Ketiadaan Landing Page Root pada Backend Port 5000:** Browser menampilkan `Cannot GET /` saat membuka `localhost:5000` | Menambahkan endpoint `app.get('/')` dengan UI kartu status server dan direktori endpoint REST API. *(Pascol)* | `DONE` | `10-09-2026` |
+| 🟢 | `10-09-2026` | **Warning connack timeout pada useMqttTelemetry.ts:** StrictMode React 19 me-mount dua kali saat boot | Menaikkan timeout koneksi ke 15 detik dan force-close `client.end(true)` saat unmount. *(Pascol)* | `DONE` | `10-09-2026` |
