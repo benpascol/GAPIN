@@ -13,6 +13,8 @@
 > 7. End-to-End Live Ingestion 4G: Mengalirkan data sensor riil ESP32 via modem A7670C langsung ke broker EMQX publik & terverifikasi live di MQTTX Client. *(Status: ACHIEVED - Pascol)*
 > 8. Backend Data Engine & Ingestion Ready: REST API Server Express (Port 5000), Dual-Database (PostgreSQL & SQLite), background MQTT Collector, dan dependensi terinstal (npm install 325 packages). *(Status: ACHIEVED - Alfiola & Pascol)*
 > 9. Full-Stack Local Execution Verified: Backend Express (Port 5000) dan Webapp Next.js (Port 3000) berhasil berjalan simultan, live dashboard terhubung ke EMQX WSS Cloud (`MQTT CLOUD: ONLINE`). *(Status: ACHIEVED - Pascol [11-09-2026])*
+> 10. Paket Manufaktur PCB Siap Cetak: Berkas Gerber & Drill Excellon terkompresi ZIP (`DesainPCB/Gerber_GAPIN_Production_Ready.zip` - 59 KB), dimensi $114.5 \times 92.5\text{ mm}$, lulus DRC KiCad 10 100% (0 unrouted, 0 short circuit), siap order pabrik JLCPCB/PCBWay. *(Status: ACHIEVED - Pascol [12-09-2026])*
+> 11. Enterprise WebApp GAPIN Suite & Mobile Optimization: Penambahan K3 Alert Center Drawer, Peta GIS Sebaran Gardu (OpenStreetMap & Leaflet), Ekspor Laporan Resmi PLN (PDF & CSV), Tab Kalkulasi Ilmiah NEMA & IEEE C57.91, serta perataan responsivitas mobile tanpa viewport bloat. *(Status: ACHIEVED - Pascol [12-09-2026])*
 
 ### 🚀 Immediate Action Plan (3 Prioritas Kerja Terstruktur):
 
@@ -20,13 +22,14 @@
 1. ✅ **Jalankan Backend Ingestion Service:** Service Express aktif di port 5000, database SQLite `gapin_telemetry.db` terhubung, worker `mqttCollector.js` online subscribe topik `gapin/gardu/+/telemetry`.
 2. ✅ **Buka WebApp Dashboard:** Next.js dev server aktif di port 3000, UI dashboard resmi PLN menyala indah di `http://localhost:3000`, live WebSocket MQTT terverifikasi online.
 3. ✅ **Root Landing API Directory:** Endpoint `http://localhost:5000` menampilkan direktori API GAPIN yang informatif.
+4. ✅ **Enterprise Feature Suite & Mobile Responsiveness:** Alert Center K3, Peta GIS Leaflet, Ekspor PDF/CSV Resmi PLN, dan Tab Kalkulasi Teknik Elektro NEMA/IEEE berhasil diintegrasikan dengan kompilasi Next.js 100% clean.
 
 #### 🔹 Prioritas 2 (Hardware & Meja Uji) - [IN PROGRESS]:
 1. **Inspeksi Sensor Fasa S (`0x5B`):** Lakukan *Swap Test* (tukar posisi colokan dengan Sensor T `0x5C`) untuk memastikan apakah kendala ada di kabel jumper breadboard kolom 30/31 atau alamat EEPROM sensor yang masih `0x5A`.
 2. **Uji Beban Nyata KWH Meter Fort FCN3000:** Sambungkan terminal baut $U_a$ (Fasa R) dan $U_n$ (Netral) ke stopkontak AC 220V PLN (dengan pengaman sekring), serta pastikan kabel Modbus A dan B terhubung ke modul converter MAX485 agar pembacaan tegangan tidak lagi $0.00\text{V}$.
 
-#### 🔹 Prioritas 3 (Produksi Fisik & Deployment) - [MENANTI]:
-1. **Fabrikasi Fisik PCB:** Export file Gerber `.zip` dari KiCad 8.0/10.0 dan submit ke vendor cetak PCB (JLCPCB / pabrik lokal), siapkan komponen THT untuk penyolderan.
+#### 🔹 Prioritas 3 (Produksi Fisik & Deployment) - [IN PROGRESS]:
+1. ✅ **Paket Produksi PCB Selesai:** File `DesainPCB/Gerber_GAPIN_Production_Ready.zip` sudah diekspor dan siap kirim ke pabrik cetak PCB (JLCPCB / vendor lokal).
 2. **Setup Edge Server Mini PC Geekom di Kantor PLN:** Konfigurasi BIOS Auto Power-On (`State After G3` $\to$ `Power On`), pasang Tailscale VPN untuk Remote Desktop (`mstsc`) via prinsip Zero Open Port, dan jalankan service PostgreSQL/Backend di Mini PC.
 
 > [!WARNING]
@@ -36,6 +39,16 @@
 
 # 💡 Section 2: Ideas to Discuss
 *Log ide abadi. Jangan pernah menghapus ide di section ini. Gunakan sebagai arsip evolusi pemikiran tim.*
+
+### [Status: SELESAI] Paket Manufaktur PCB Siap Cetak (.zip) & Upgrade Enterprise WebApp GAPIN (Atomic Commits)
+- **Tanggal & Inisiator:** `[12-09-2026]` - Pascol & Agent
+- **Hasil & Keputusan:** **[SELESAI / 6 ATOMIC COMMITS PUSHED KE DEVELOP]**
+  - **Commit `bbcfb61` (PCB Production Package):** Menghasilkan paket Gerber & Drill Excellon lengkap (`Gerber_GAPIN_Production_Ready.zip` - 59 KB) dari KiCad 10. Dimensi $114.5 \times 92.5\text{ mm}$, DRC 100% lulus (0 Unconnected, 0 Short Circuit).
+  - **Commit `bf38f58` (Alert Center Drawer):** Membuat slide-over drawer K3 PLN (`AlertCenterDrawer.tsx`) dengan klasifikasi bahaya bertingkat (`CRITICAL`, `WARNING`, `INFO`), pemantauan overheat ($>60^\circ\text{C}$), toleransi tegangan SPLN ($198 - 242\text{V}$), dan respon Acknowledge.
+  - **Commit `f6e1a86` (Peta GIS Sebaran Gardu):** Modal interaktif OpenStreetMap & Leaflet (`GarduMapModal.tsx`) dengan pinpoint gardu utama Mojokerto Kota (`-7.4722, 112.4385`), icon petir PLN pulse animation, live popup metrics, dan proteksi client-side dynamic import bebas error SSR.
+  - **Commit `700fe6c` (Ekspor Laporan Resmi PLN):** Modul `reportGenerator.ts` untuk cetak PDF resmi ber-kop PT PLN (Persero) UP3 Mojokerto (tabel metadata, ringkasan snapshot KPI, tabel log 24 shift, tanda tangan dispatcher) dan ekspor data tabular CSV riwayat.
+  - **Commit `150013d` (Kalkulasi & Rumus Teknik Elektro):** Transformasi tab AI/ML menjadi modul ilmiah deterministik (`electricalFormulas.ts` & `MLTab.tsx`) berbasis NEMA MG-1 (VUR & CUR), IEEE C57.91-2011 (Arrhenius thermal aging trafo & estimasi sisa usia), dan susut teknis arus netral ($I_N$) dalam Rupiah/bulan (TDL PLN Rp 1.444,70/kWh).
+  - **Commit `d460e3a` (Mobile Responsiveness & Integration):** Merestrukturisasi `HeaderPanel.tsx` menjadi 2 baris ringkas dengan horizontal scrollable pill bar, navigasi tab swipeable, grid 5 kartu proporsional (`xl:grid-cols-5`), dan margin grafik Recharts tanpa clipping.
 
 ### [Status: SELESAI] Full-Stack Local Execution & Web Dashboard Live Launch
 - **Tanggal & Inisiator:** `[11-09-2026]` - Pascol & Agent
@@ -114,6 +127,12 @@
 # 🩻 Section 3: Audit Plan (The Ruthless Audit)
 
 ### 🟢 The Good (Hardware, Firmware, Web & Mobile)
+- `[12-09-2026]` **Paket Manufaktur PCB Siap Kirim Pabrik (`bbcfb61`):** File `DesainPCB/Gerber_GAPIN_Production_Ready.zip` (59 KB) ter-generate via KiCad 10 CLI, lulus DRC 100% (0 Unconnected, 0 Short Circuit), dimensi $114.5 \times 92.5\text{ mm}$, lengkap 2-layer Gerber + Drill Excellon.
+- `[12-09-2026]` **Pusat Peringatan & K3 PLN Berjalan (`bf38f58`):** Slide-over drawer K3 (`AlertCenterDrawer.tsx`) aktif memantau kondisi kritis: overheat terminal kabel ($>60^\circ\text{C}$), batas tegangan SPLN ($198 - 242\text{V}$), dan unbalance ($>3\%$) dengan tombol interaktif Acknowledge.
+- `[12-09-2026]` **Peta GIS Sebaran Gardu Aktif (`f6e1a86`):** Modal peta Leaflet & OpenStreetMap (`GarduMapModal.tsx`) terpasang dengan pinpoint Mojokerto Kota (`-7.4722, 112.4385`), icon petir PLN berdenyut, live popup metrics, dan aman dari error SSR Next.js.
+- `[12-09-2026]` **Ekspor Laporan Resmi PLN UP3 Mojokerto (`700fe6c`):** Modul `reportGenerator.ts` siap mengunduh PDF ber-kop resmi PLN UP3 Mojokerto (tabel KPI, tabel 24 log shift, kolom tanda tangan dispatcher & NIP) dan ekspor tabular CSV.
+- `[12-09-2026]` **Kalkulasi Teknik Deterministik NEMA & IEEE C57.91 (`150013d`):** Menggantikan model dummy AI dengan perhitungan ilmiah nyata: NEMA Unbalance (VUR & CUR), IEEE C57.91 Transformer Thermal Aging ($F_{AA}$ Arrhenius) & estimasi sisa usia trafo, serta rugi teknis arus netral ($I_N$) dalam Rupiah/bulan (TDL PLN Rp 1.444,70/kWh).
+- `[12-09-2026]` **Optimasi Responsivitas Mobile Bebas Bloat (`d460e3a`):** Mengompresi header 10+ baris menjadi 2 baris ringkas dengan *horizontal scrollable pills*, navigasi tab swipeable di layar sentuh, dan perataan grid 5 kartu metrik proporsional.
 - `[11-09-2026]` **Full-Stack Software Pipeline Live & Verified (Pascol):** Backend server (Port 5000) dan WebApp Dashboard (Port 3000) berjalan mulus secara simultan. Database SQLite mencatat telemetri dan UI webapp aktif menampilkan status `MQTT CLOUD: ONLINE 🌐`.
 - `[11-09-2026]` **Webapp Dependencies & Build Clean:** `npm install` di `Code/webapp` tuntas (40 paket), kompilasi `npm run build` lulus 100% (Next.js 16 + Turbopack, 0 TypeScript error).
 - `[10-09-2026]` **PCB 100% Routed & DRC Clean (Pascol):** File `DesainPCB.kicad_pcb` lolos DRC 100% (0 unrouted items, 0 clearance errors) dengan format horizontal modul RTC DS3231 ($38.0 \times 22.0\text{ mm}$) dan GND plane terjaga utuh.
@@ -130,11 +149,9 @@
 ### 🟡 The Bad (Keterbatasan & PR yang Perlu Dibenahi)
 - `[11-09-2026]` **Deteksi Sensor Fasa S (0x5B):** Sensor Suhu Fasa S belum merespons ACK pada pemindaian I2C di meja kerja (perlu eksekusi *Swap Test* dengan lubang Sensor T atau pengecekan ulang alamat EEPROM sensor apakah masih default `0x5A`).
 - `[11-09-2026]` **Simulasi Beban Meja Uji KWH Meter:** Pengujian Modbus di meja kerja saat ini membaca `0.00V` dan `0.00A` karena terminal baut $U_a/U_n$ KWH meter belum diberi tegangan AC 220V dari stopkontak PLN.
-- `[10-09-2026]` **Cetak Fisik PCB Belum Berjalan:** File KiCad sudah siap dan lolos DRC, namun belum di-export ke Gerber `.zip` dan belum dikirim ke vendor cetak / pabrik.
 - `[10-09-2026]` **Kredensial Google Drive OAuth2 Belum Dikonfigurasi:** File `.env` di backend belum memiliki `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`, sehingga tombol "Hubungkan GDrive PLN" pada UI masih berstatus belum terotentikasi.
 
 ### 🔴 The Ugly (Potensi Bottleneck & Resiko Sistem)
-- `[01-09-2026]` **Tab Machine Learning Masih Statis:** Tab deteksi anomali (Prophet/XGBoost) pada kedua aplikasi masih berupa visualisasi tiruan/statis dan belum terhubung ke engine AI nyata.
 - `[31-08-2026]` **High Voltage Safety:** Pengkabelan port tegangan tinggi ($U_a, U_b, U_c, U_n$) pada KWH meter wajib selalu mengutamakan SOP isolasi dan pengaman sekring (*fuse*) sebelum ditancapkan ke sumber listrik 220V/380V gardu hidup.
 
 ---
@@ -169,3 +186,9 @@
 | 🟢 | `10-09-2026` | **Module not found 'mqtt' pada WebApp:** Dependensi `mqtt` belum terpasang di `Code/webapp/node_modules` | Menjalankan `npm install` di `Code/webapp/` (40 paket) dan verifikasi sukses via `npm run build`. *(Pascol)* | `DONE` | `10-09-2026` |
 | 🟢 | `10-09-2026` | **Ketiadaan Landing Page Root pada Backend Port 5000:** Browser menampilkan `Cannot GET /` saat membuka `localhost:5000` | Menambahkan endpoint `app.get('/')` dengan UI kartu status server dan direktori endpoint REST API. *(Pascol)* | `DONE` | `10-09-2026` |
 | 🟢 | `10-09-2026` | **Warning connack timeout pada useMqttTelemetry.ts:** StrictMode React 19 me-mount dua kali saat boot | Menaikkan timeout koneksi ke 15 detik dan force-close `client.end(true)` saat unmount. *(Pascol)* | `DONE` | `10-09-2026` |
+| 🟢 | `12-09-2026` | **Ketiadaan Arsip Produksi Fisik PCB:** File KiCad siap namun belum ada berkas ZIP Gerber/Drill untuk order pabrik | Mengekspor berkas Gerber & Drill Excellon ke `DesainPCB/Gerber_GAPIN_Production_Ready.zip` (59 KB, DRC 100% Pass). *(Pascol)* | `DONE` | `12-09-2026` |
+| 🟢 | `12-09-2026` | **Ketiadaan Modul Peringatan K3 Terpusat di WebApp:** Anomali hanya terlihat lokal di kartu masing-masing | Membuat slide-over drawer `AlertCenterDrawer.tsx` dengan klasifikasi CRITICAL/WARNING/INFO dan fitur Acknowledge. *(Pascol)* | `DONE` | `12-09-2026` |
+| 🟢 | `12-09-2026` | **Ketiadaan Pemetaan Spasial Gardu Distribusi:** Lokasi gardu hanya teks biasa tanpa konteks geografis | Mengintegrasikan modal peta Leaflet & OpenStreetMap (`GarduMapModal.tsx`) dengan pinpoint PLN berdenyut di Mojokerto Kota. *(Pascol)* | `DONE` | `12-09-2026` |
+| 🟢 | `12-09-2026` | **Ketiadaan Fitur Ekspor Laporan Resmi Shift:** Petugas piket belum bisa mencetak laporan rekapitulasi shift | Membuat modul `reportGenerator.ts` untuk ekspor PDF ber-kop resmi PT PLN UP3 Mojokerto dan ekspor data tabular CSV. *(Pascol)* | `DONE` | `12-09-2026` |
+| 🟢 | `12-09-2026` | **Tab AI/ML Masih Visualisasi Dummy:** Menampilkan angka statis Isolation Forest yang tidak berguna bagi teknisi | Mengganti dengan kalkulasi ilmiah deterministik (`electricalFormulas.ts`): NEMA Unbalance, IEEE C57.91 Aging, & Susut Arus Netral (Rp/bulan). *(Pascol)* | `DONE` | `12-09-2026` |
+| 🟢 | `12-09-2026` | **Viewport Bloat & Layout Clipping pada Mode Mobile:** Header menumpuk >10 baris dan angka grafik terpotong | Merestrukturisasi HeaderPanel dengan horizontal pill tray, tab swipeable, grid 5 kartu seimbang, dan penyesuaian margin Recharts. *(Pascol)* | `DONE` | `12-09-2026` |
