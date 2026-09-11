@@ -25,7 +25,8 @@ Buku ini adalah hukum tertinggi dan aturan main dalam pengembangan proyek **GAPI
 
 3. **Atomic Commits & Conventional Commits:**
    - Setiap commit **WAJIB** bersifat Atomic (satu commit = satu unit perubahan logis).
-   - Dilarang menggabungkan 2 fitur berbeda, perbaikan UI, dan perbaikan Firmware dalam satu kali push/commit. Hal ini sangat krusial agar agen AI dapat melakukan *rollback* secara aman.
+   - **DILARANG KERAS MENGGABUNGKAN MULTIPLE UPDATES:** Jika dalam satu sesi terdapat banyak pembaruan (misalnya ada 5 fitur atau perbaikan berbeda), **DILARANG** menjadikannya 1 commit atau 1 `feat` sekaligus! Wajib membedah dan memecah commit-nya satu per satu secara terisolasi (contoh: GIS sendiri, optimasi mobile sendiri, official PLN report sendiri, alert center sendiri, calculations sendiri).
+   - Dilarang menggabungkan 2 fitur berbeda, perbaikan UI, dan perbaikan Firmware dalam satu kali push/commit. Hal ini sangat krusial agar agen AI dan pengembang dapat melakukan *bisect* atau *rollback* secara presisi dan aman tanpa merusak fitur lain.
    - Gunakan format standar untuk pesan commit: `feat:` (Fitur baru), `fix:` (Bug), `docs:` (Dokumentasi), `refactor:` (Perombakan kode), `chore:` (Konfigurasi).
 
 ---
