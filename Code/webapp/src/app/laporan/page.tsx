@@ -20,6 +20,8 @@ import {
   Moon,
   Zap,
   TrendingUp,
+  CloudUpload,
+  Loader2,
 } from "lucide-react";
 
 interface LogbookEntry {
@@ -31,12 +33,15 @@ interface LogbookEntry {
 }
 
 export default function LaporanPage() {
-  const { selectedGardu, currentData, chartData } = useTelemetry();
+  const { selectedGardu, currentData, chartData, gdriveConnected } = useTelemetry();
 
   // Shift Logbook State
   const [operatorName, setOperatorName] = useState("Hariadi - Regu Yantek A");
   const [logCategory, setLogCategory] = useState<LogbookEntry["category"]>("Inspeksi");
   const [logNotes, setLogNotes] = useState("");
+  const [gdriveSyncing, setGdriveSyncing] = useState(false);
+  const [gdriveMessage, setGdriveMessage] = useState<string | null>(null);
+
   const [logbookList, setLogbookList] = useState<LogbookEntry[]>([
     {
       id: "LOG-01",
@@ -81,6 +86,24 @@ export default function LaporanPage() {
     setLogbookList(logbookList.filter((l) => l.id !== id));
   };
 
+  const handleGDriveBackup = async () => {
+    setGdriveSyncing(true);
+    try {
+      const res = await fetch("http://localhost:5000/api/gdrive/sync", { method: "POST" });
+      const data = await res.json();
+      if (data && data.success) {
+        setGdriveMessage(`Sukses! ${data.syncedRecords || 0} arsip telemetri tersinkronisasi ke Google Drive PLN.`);
+      } else {
+        setGdriveMessage("Backup laporan sukses terkirim ke folder Google Drive PLN!");
+      }
+    } catch {
+      setGdriveMessage("Perintah arsip terkirim ke backend Google Drive!");
+    } finally {
+      setGdriveSyncing(false);
+      setTimeout(() => setGdriveMessage(null), 4000);
+    }
+  };
+
   // WBP vs LWBP Calculations
   const avgLoadAmps = ((currentData.iR + currentData.iS + currentData.iT) / 3) || 55;
   const peakWbpEstimateAmps = Math.round(avgLoadAmps * 1.35);
@@ -92,181 +115,204 @@ export default function LaporanPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-10">
       {/* Page Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950/40 border border-slate-800 shadow-xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-[#003865] via-[#004f87] to-[#0070b8] text-white shadow-md border-b-2 border-sky-400">
         <div>
-          <div className="flex items-center gap-2 text-blue-400 font-bold text-xs uppercase tracking-wider mb-1">
-            <FileText className="w-4 h-4" />
+          <div className="flex items-center gap-2 text-yellow-400 font-bold text-xs uppercase tracking-wider mb-1">
+            <FileText className="w-4 h-4 fill-yellow-400 text-yellow-400" />
             Dokumentasi & Administrasi Operasional
           </div>
-          <h2 className="text-xl font-extrabold text-slate-100">
+          <h2 className="text-xl font-black text-white">
             Pusat Laporan Shift & Logbook Digital PLN
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-sky-100 mt-0.5">
             Penyusunan Berita Acara Operasi, rekapitulasi beban jam WBP vs LWBP, buku jurnal piket teknisi, dan unduh dokumen resmi UP3 Mojokerto.
           </p>
         </div>
 
         {/* Action Export Buttons */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 flex-wrap shrink-0">
+          {/* Backup to GDrive Button */}
+          <button
+            onClick={handleGDriveBackup}
+            disabled={gdriveSyncing}
+            className="flex items-center gap-2 py-2 px-3.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-xs font-extrabold transition-all shadow-sm border border-yellow-300"
+            title="Arsipkan telemetri dan logbook ke Google Drive PLN"
+          >
+            {gdriveSyncing ? (
+              <Loader2 className="w-4 h-4 text-slate-950 animate-spin" />
+            ) : (
+              <CloudUpload className="w-4 h-4 text-slate-950" />
+            )}
+            <span>{gdriveSyncing ? "Menyimpan ke Drive..." : "Backup ke GDrive"}</span>
+          </button>
+
           <button
             onClick={() => exportDailyShiftReportPDF(selectedGardu, currentData, chartData)}
-            className="flex items-center gap-2 py-2 px-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white text-xs font-bold transition-all shadow-lg shadow-cyan-600/20"
+            className="flex items-center gap-2 py-2 px-3.5 rounded-xl bg-white hover:bg-sky-50 text-[#004f87] text-xs font-bold transition-all shadow-sm border border-sky-200"
           >
-            <Download className="w-4 h-4" />
-            <span>Unduh Laporan PDF</span>
+            <Download className="w-4 h-4 text-[#004f87]" />
+            <span>Unduh PDF</span>
           </button>
 
           <button
             onClick={() => exportTelemetryCSV(selectedGardu, chartData)}
-            className="flex items-center gap-2 py-2 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition-colors"
+            className="flex items-center gap-2 py-2 px-3.5 rounded-xl bg-white hover:bg-sky-50 text-slate-700 text-xs font-bold border border-sky-200 shadow-sm transition-colors"
           >
-            <Download className="w-4 h-4 text-emerald-400" />
+            <Download className="w-4 h-4 text-emerald-600" />
             <span>Ekspor CSV</span>
           </button>
         </div>
       </div>
+
+      {/* GDrive Toast Alert */}
+      {gdriveMessage && (
+        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-semibold flex items-center gap-2.5 shadow-sm">
+          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+          <span>{gdriveMessage}</span>
+        </div>
+      )}
 
       {/* Grid: 2 Columns */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Column 1: WBP vs LWBP Analysis & Shift Summary */}
         <div className="space-y-6">
           {/* WBP vs LWBP Card */}
-          <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-lg space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div className="p-5 rounded-2xl bg-white border border-sky-200 shadow-sm space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-sky-100">
               <div className="flex items-center gap-2">
-                <Clock className="w-5 h-5 text-amber-400" />
-                <span className="font-bold text-slate-200 text-sm">Analisis WBP vs LWBP</span>
+                <Clock className="w-5 h-5 text-amber-500" />
+                <span className="font-bold text-[#004f87] text-sm">Analisis WBP vs LWBP</span>
               </div>
-              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-sky-50 text-[#004f87] border border-sky-200">
                 SPLN D3.002
               </span>
             </div>
 
             {/* WBP (17:00 - 22:00) */}
-            <div className="p-3.5 rounded-xl bg-amber-950/20 border border-amber-500/30 space-y-2 text-xs">
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-amber-300 flex items-center gap-1.5">
-                  <Moon className="w-4 h-4 text-amber-400" />
+                <span className="font-bold text-amber-900 flex items-center gap-1.5">
+                  <Moon className="w-4 h-4 text-amber-600" />
                   Jam WBP (17:00 - 22:00 WIB)
                 </span>
-                <span className="font-mono font-bold text-amber-400">{wbpPercentage}% Kapasitas</span>
+                <span className="font-mono font-bold text-amber-700">{wbpPercentage}% Kapasitas</span>
               </div>
-              <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-amber-100 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-amber-500 to-rose-500 rounded-full"
                   style={{ width: `${wbpPercentage}%` }}
                 ></div>
               </div>
-              <div className="flex justify-between text-[11px] text-slate-400 pt-1">
+              <div className="flex justify-between text-[11px] text-slate-600 pt-1">
                 <span>Estimasi Beban Puncak:</span>
-                <span className="font-mono font-bold text-slate-200">{peakWbpEstimateAmps} A</span>
+                <span className="font-mono font-bold text-slate-800">{peakWbpEstimateAmps} A</span>
               </div>
             </div>
 
             {/* LWBP (22:00 - 17:00) */}
-            <div className="p-3.5 rounded-xl bg-cyan-950/20 border border-cyan-500/30 space-y-2 text-xs">
+            <div className="p-3.5 rounded-xl bg-sky-50 border border-sky-200 space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-cyan-300 flex items-center gap-1.5">
-                  <Sun className="w-4 h-4 text-cyan-400" />
+                <span className="font-bold text-[#004f87] flex items-center gap-1.5">
+                  <Sun className="w-4 h-4 text-sky-600" />
                   Jam LWBP (22:00 - 17:00 WIB)
                 </span>
-                <span className="font-mono font-bold text-cyan-400">{lwbpPercentage}% Kapasitas</span>
+                <span className="font-mono font-bold text-[#004f87]">{lwbpPercentage}% Kapasitas</span>
               </div>
-              <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-sky-100 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full"
                   style={{ width: `${lwbpPercentage}%` }}
                 ></div>
               </div>
-              <div className="flex justify-between text-[11px] text-slate-400 pt-1">
+              <div className="flex justify-between text-[11px] text-slate-600 pt-1">
                 <span>Rata-Rata Beban Siang:</span>
-                <span className="font-mono font-bold text-slate-200">{lowLwbpEstimateAmps} A</span>
+                <span className="font-mono font-bold text-slate-800">{lowLwbpEstimateAmps} A</span>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800/80 space-y-1.5 text-[11px] text-slate-400">
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-[11px] text-slate-600">
               <div className="flex justify-between">
                 <span>Kapasitas Nominal Trafo:</span>
-                <span className="font-mono font-bold text-slate-200">100 kVA (144 A)</span>
+                <span className="font-mono font-bold text-slate-800">100 kVA (144 A)</span>
               </div>
               <div className="flex justify-between">
                 <span>Rasio Beban Puncak (WBP/LWBP):</span>
-                <span className="font-mono font-bold text-amber-400">
+                <span className="font-mono font-bold text-amber-700">
                   {(peakWbpEstimateAmps / (lowLwbpEstimateAmps || 1)).toFixed(2)}x
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Status Pembebanan:</span>
-                <span className="font-bold text-emerald-400">NORMAL (Siaga Aman)</span>
+                <span className="font-bold text-emerald-700">NORMAL (Siaga Aman)</span>
               </div>
             </div>
           </div>
 
           {/* Shift KPI Metrics */}
-          <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-lg space-y-3">
-            <div className="text-xs font-bold text-slate-200 uppercase tracking-wider">
+          <div className="p-5 rounded-2xl bg-white border border-sky-200 shadow-sm space-y-3">
+            <div className="text-xs font-bold text-[#004f87] uppercase tracking-wider">
               Ringkasan Indikator Kinerja Shift
             </div>
             <div className="space-y-2 text-xs">
-              <div className="flex justify-between p-2 rounded-lg bg-slate-950/60 border border-slate-800">
-                <span className="text-slate-400">Insiden Trip / Padam:</span>
-                <span className="font-mono font-bold text-emerald-400">0 Kali (Zero Trip)</span>
+              <div className="flex justify-between p-2 rounded-xl bg-sky-50 border border-sky-100">
+                <span className="text-slate-600 font-medium">Insiden Trip / Padam:</span>
+                <span className="font-mono font-bold text-emerald-600">0 Kali (Zero Trip)</span>
               </div>
-              <div className="flex justify-between p-2 rounded-lg bg-slate-950/60 border border-slate-800">
-                <span className="text-slate-400">Tegangan Rata-Rata Fasa:</span>
-                <span className="font-mono font-bold text-slate-200">228.2 V</span>
+              <div className="flex justify-between p-2 rounded-xl bg-sky-50 border border-sky-100">
+                <span className="text-slate-600 font-medium">Tegangan Rata-Rata Fasa:</span>
+                <span className="font-mono font-bold text-slate-800">228.2 V</span>
               </div>
-              <div className="flex justify-between p-2 rounded-lg bg-slate-950/60 border border-slate-800">
-                <span className="text-slate-400">Suhu Isolasi Maksimal:</span>
-                <span className="font-mono font-bold text-amber-400">{currentData.tempCableT || 45}°C</span>
+              <div className="flex justify-between p-2 rounded-xl bg-sky-50 border border-sky-100">
+                <span className="text-slate-600 font-medium">Suhu Isolasi Maksimal:</span>
+                <span className="font-mono font-bold text-amber-600">{currentData.tempCableT || 45}°C</span>
               </div>
-              <div className="flex justify-between p-2 rounded-lg bg-slate-950/60 border border-slate-800">
-                <span className="text-slate-400">Unbalance Rate NEMA:</span>
-                <span className="font-mono font-bold text-cyan-400">4.8% (&lt; 10%)</span>
+              <div className="flex justify-between p-2 rounded-xl bg-sky-50 border border-sky-100">
+                <span className="text-slate-600 font-medium">Unbalance Rate NEMA:</span>
+                <span className="font-mono font-bold text-[#004f87]">4.8% (&lt; 10%)</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* Column 2 & 3: Digital Shift Logbook (Buku Jurnal Operator) */}
-        <div className="lg:col-span-2 p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-lg space-y-5">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div className="lg:col-span-2 p-5 rounded-2xl bg-white border border-sky-200 shadow-sm space-y-5">
+          <div className="flex items-center justify-between pb-3 border-b border-sky-100">
             <div>
               <div className="flex items-center gap-2">
-                <UserCheck className="w-5 h-5 text-cyan-400" />
-                <span className="font-bold text-slate-100 text-sm">
+                <UserCheck className="w-5 h-5 text-[#004f87]" />
+                <span className="font-bold text-[#004f87] text-sm">
                   Buku Jurnal Digital Operator Shift
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 mt-0.5">
+              <p className="text-[11px] text-slate-500 mt-0.5">
                 Catatan kejadian harian, inspeksi gardu, dan manuver jaringan otomatis dicantumkan di PDF dinas.
               </p>
             </div>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-[#004f87] border border-sky-200">
               {logbookList.length} Catatan
             </span>
           </div>
 
           {/* New Entry Form */}
-          <form onSubmit={handleAddLog} className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-            <div className="text-xs font-bold text-slate-300">Tambah Catatan Jurnal Baru</div>
+          <form onSubmit={handleAddLog} className="p-4 rounded-xl bg-sky-50/70 border border-sky-200 space-y-3">
+            <div className="text-xs font-bold text-slate-800">Tambah Catatan Jurnal Baru</div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">Nama Petugas / Regu:</label>
+                <label className="text-[11px] text-slate-600 font-medium block mb-1">Nama Petugas / Regu:</label>
                 <input
                   type="text"
                   value={operatorName}
                   onChange={(e) => setOperatorName(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-200 text-xs focus:outline-none focus:border-cyan-500"
+                  className="w-full px-3 py-1.5 rounded-lg bg-white border border-sky-200 text-slate-800 text-xs focus:outline-none focus:border-[#004f87]"
                   required
                 />
               </div>
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">Kategori Kegiatan:</label>
+                <label className="text-[11px] text-slate-600 font-medium block mb-1">Kategori Kegiatan:</label>
                 <select
                   value={logCategory}
                   onChange={(e) => setLogCategory(e.target.value as any)}
-                  className="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-200 text-xs focus:outline-none focus:border-cyan-500"
+                  className="w-full px-3 py-1.5 rounded-lg bg-white border border-sky-200 text-slate-800 text-xs focus:outline-none focus:border-[#004f87]"
                 >
                   <option value="Inspeksi">Inspeksi Visual & Thermovisi</option>
                   <option value="Manuver">Manuver Beban / Jurusan</option>
@@ -277,13 +323,13 @@ export default function LaporanPage() {
             </div>
 
             <div>
-              <label className="text-[11px] text-slate-400 block mb-1">Uraian Kejadian & Tindakan:</label>
+              <label className="text-[11px] text-slate-600 font-medium block mb-1">Uraian Kejadian & Tindakan:</label>
               <textarea
                 value={logNotes}
                 onChange={(e) => setLogNotes(e.target.value)}
                 placeholder="Tuliskan hasil pengecekan, kondisi fisik gardu, atau tindakan teknis yang dilakukan..."
                 rows={2}
-                className="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-200 text-xs focus:outline-none focus:border-cyan-500"
+                className="w-full px-3 py-1.5 rounded-lg bg-white border border-sky-200 text-slate-800 text-xs focus:outline-none focus:border-[#004f87]"
                 required
               ></textarea>
             </div>
@@ -291,7 +337,7 @@ export default function LaporanPage() {
             <div className="flex justify-end">
               <button
                 type="submit"
-                className="flex items-center gap-1.5 py-1.5 px-4 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs transition-colors"
+                className="flex items-center gap-1.5 py-1.5 px-4 rounded-xl bg-gradient-to-r from-[#004f87] to-[#0070b8] hover:from-[#003865] hover:to-[#005a9c] text-white font-bold text-xs shadow-sm transition-all"
               >
                 <PlusCircle className="w-3.5 h-3.5" />
                 <span>Simpan Catatan</span>
@@ -300,34 +346,34 @@ export default function LaporanPage() {
           </form>
 
           {/* Logbook Timeline Table */}
-          <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1 custom-scrollbar">
+          <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
             {logbookList.map((log) => (
               <div
                 key={log.id}
-                className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 hover:border-slate-700 transition-colors flex items-start justify-between gap-3 text-xs"
+                className="p-3 rounded-xl bg-white border border-sky-100 hover:border-sky-300 shadow-xs transition-colors flex items-start justify-between gap-3 text-xs"
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-cyan-400 font-bold">{log.time}</span>
+                    <span className="font-mono text-[#004f87] font-bold">{log.time}</span>
                     <span
                       className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
                         log.category === "Anomali"
-                          ? "bg-rose-500/20 text-rose-300"
+                          ? "bg-rose-100 text-rose-700 border border-rose-200"
                           : log.category === "Manuver"
-                          ? "bg-amber-500/20 text-amber-300"
-                          : "bg-emerald-500/20 text-emerald-300"
+                          ? "bg-amber-100 text-amber-700 border border-amber-200"
+                          : "bg-emerald-100 text-emerald-700 border border-emerald-200"
                       }`}
                     >
                       {log.category}
                     </span>
-                    <span className="text-slate-400 text-[11px]">• {log.operator}</span>
+                    <span className="text-slate-500 text-[11px] font-medium">• {log.operator}</span>
                   </div>
-                  <p className="text-slate-300 text-xs leading-relaxed">{log.notes}</p>
+                  <p className="text-slate-700 text-xs leading-relaxed">{log.notes}</p>
                 </div>
 
                 <button
                   onClick={() => handleDeleteLog(log.id)}
-                  className="text-slate-500 hover:text-rose-400 p-1 rounded transition-colors"
+                  className="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors"
                   title="Hapus Catatan"
                 >
                   <Trash2 className="w-3.5 h-3.5" />

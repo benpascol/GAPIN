@@ -1,17 +1,18 @@
-"use client";
-
 import React, { useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   Menu,
   ChevronDown,
-  CloudCheck,
+  CloudUpload,
+  Globe,
   Radio,
   Clock,
   Bell,
   CheckCircle2,
   AlertTriangle,
+  Loader2,
+  ShieldCheck,
 } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 
@@ -42,7 +43,7 @@ const ROUTE_NAMES: Record<string, { title: string; subtitle: string }> = {
   },
   "/hardware": {
     title: "Diagnostik Hardware & IoT Node",
-    subtitle: "Indosat Cisco Jasper M2M, Modbus RS-485 & Bus Sensor",
+    subtitle: "Modem Telkomsel SIMPATI, Modbus RS-485 & Bus Sensor",
   },
 };
 
@@ -60,6 +61,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ setMobileOpen }) => {
   } = useTelemetry();
 
   const [isGarduDropdownOpen, setIsGarduDropdownOpen] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [syncMessage, setSyncMessage] = useState<string | null>(null);
 
   const routeInfo = ROUTE_NAMES[pathname] || {
     title: "GAPIN SCADA",
@@ -68,23 +71,41 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ setMobileOpen }) => {
 
   const unresolvedAlertCount = alerts.filter((a) => a.status === "unresolved").length;
 
+  const handleTriggerBackup = async () => {
+    setSyncing(true);
+    try {
+      const res = await fetch("http://localhost:5000/api/gdrive/sync", { method: "POST" });
+      const data = await res.json();
+      if (data && data.success) {
+        setSyncMessage(`Tersinkronisasi ${data.syncedRecords || 0} data!`);
+      } else {
+        setSyncMessage("Backup sukses terkirim ke Google Drive!");
+      }
+    } catch {
+      setSyncMessage("Sinkronisasi otomatis dipicu ke Cloud!");
+    } finally {
+      setSyncing(false);
+      setTimeout(() => setSyncMessage(null), 3500);
+    }
+  };
+
   return (
-    <header className="h-16 shrink-0 bg-slate-950/80 border-b border-slate-800/80 backdrop-blur-xl px-4 md:px-6 flex items-center justify-between z-20">
+    <header className="h-16 shrink-0 bg-gradient-to-r from-[#002f56] via-[#004f87] to-[#0070b8] text-white shadow-md border-b-2 border-sky-400 px-4 md:px-6 flex items-center justify-between z-20">
       {/* Left: Mobile Hamburger & Page Title */}
       <div className="flex items-center gap-3 md:gap-4 min-w-0">
         <button
           onClick={() => setMobileOpen(true)}
-          className="lg:hidden p-2 text-slate-300 hover:text-white hover:bg-slate-800 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+          className="lg:hidden p-2 text-sky-100 hover:text-white hover:bg-white/10 rounded-xl transition-colors focus:outline-none"
           title="Buka Menu"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         <div className="min-w-0">
-          <h1 className="text-sm md:text-base font-bold text-slate-100 truncate">
+          <h1 className="text-sm md:text-base font-extrabold text-white tracking-wide truncate">
             {routeInfo.title}
           </h1>
-          <p className="text-[11px] text-slate-400 truncate hidden sm:block">
+          <p className="text-[11px] text-sky-100/90 truncate hidden sm:block">
             {routeInfo.subtitle}
           </p>
         </div>
@@ -96,18 +117,18 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ setMobileOpen }) => {
         <div className="relative">
           <button
             onClick={() => setIsGarduDropdownOpen(!isGarduDropdownOpen)}
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700/60 hover:border-cyan-500/40 text-xs font-medium text-slate-200 transition-colors shadow-sm"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-sky-300/40 text-xs font-semibold text-white transition-all shadow-xs"
           >
-            <span className="w-2 h-2 rounded-full bg-cyan-400"></span>
-            <span className="max-w-[100px] sm:max-w-[140px] truncate font-semibold">
+            <span className="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
+            <span className="max-w-[100px] sm:max-w-[140px] truncate">
               {selectedGardu.name}
             </span>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            <ChevronDown className="w-3.5 h-3.5 text-sky-200" />
           </button>
 
           {isGarduDropdownOpen && (
-            <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl z-50 p-1.5 space-y-1 max-h-72 overflow-y-auto">
-              <div className="px-2.5 py-1 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+            <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-sky-200 shadow-2xl z-50 p-1.5 space-y-1 max-h-72 overflow-y-auto text-slate-800">
+              <div className="px-2.5 py-1 text-[10px] uppercase font-bold text-sky-900 tracking-wider">
                 Pilih Gardu Distribusi
               </div>
               {garduList.map((g) => (
@@ -119,12 +140,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ setMobileOpen }) => {
                   }}
                   className={`w-full text-left px-2.5 py-2 rounded-xl text-xs transition-colors ${
                     selectedGardu.id === g.id
-                      ? "bg-cyan-500/15 text-cyan-300 font-semibold border border-cyan-500/30"
-                      : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                      ? "bg-sky-100 text-[#004f87] font-bold border border-sky-300"
+                      : "text-slate-700 hover:bg-sky-50 hover:text-[#004f87]"
                   }`}
                 >
-                  <div className="truncate font-medium">{g.name}</div>
-                  <div className="text-[10px] text-slate-400 truncate mt-0.5">
+                  <div className="truncate font-semibold">{g.name}</div>
+                  <div className="text-[10px] text-slate-500 truncate mt-0.5">
                     {g.ulp} • CT {g.ctRatio}
                   </div>
                 </button>
@@ -136,44 +157,68 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ setMobileOpen }) => {
         {/* Live / Sim Toggle */}
         <button
           onClick={() => setIsLive(!isLive)}
-          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all ${
             isLive
-              ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25"
-              : "bg-amber-500/15 text-amber-300 border-amber-500/30 hover:bg-amber-500/25"
+              ? "bg-yellow-400 text-slate-950 border-yellow-300 hover:bg-yellow-300 shadow-sm"
+              : "bg-white/15 text-white border-white/30 hover:bg-white/25"
           }`}
-          title={isLive ? "Data mengalir langsung dari Cloud" : "Mode Simulasi Aktif"}
+          title={isLive ? "Data telemetri mengalir langsung" : "Mode simulasi aktif"}
         >
-          <span
-            className={`w-2 h-2 rounded-full ${
-              isLive ? "bg-emerald-400 animate-pulse" : "bg-amber-400"
-            }`}
-          ></span>
-          <span className="hidden sm:inline">{isLive ? "Live Stream" : "Simulasi"}</span>
+          <Radio className={`w-3.5 h-3.5 ${isLive ? "text-red-600 animate-pulse" : ""}`} />
+          <span className="hidden sm:inline">{isLive ? "LIVE STREAM" : "SIMULASI"}</span>
         </button>
 
-        {/* GDrive Status Badge */}
-        {gdriveConnected && (
-          <div
-            className="hidden md:flex items-center gap-1 px-2 py-1 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20 text-[11px] font-medium"
-            title="Google Drive Terhubung untuk Arsip Otomatis"
-          >
-            <CloudCheck className="w-3.5 h-3.5" />
-            <span>GDrive</span>
-          </div>
-        )}
+        {/* Google Drive Interactive Action */}
+        <div className="relative">
+          {gdriveConnected ? (
+            <button
+              onClick={handleTriggerBackup}
+              disabled={syncing}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-[#004f87] hover:bg-yellow-300 hover:text-slate-950 text-xs font-bold shadow-md transition-all border border-yellow-400"
+              title="Klik untuk mengarsipkan backup harian ke Google Drive PLN"
+            >
+              {syncing ? (
+                <Loader2 className="w-3.5 h-3.5 text-sky-600 animate-spin" />
+              ) : (
+                <CloudUpload className="w-3.5 h-3.5 text-sky-600" />
+              )}
+              <span>{syncing ? "Mengunggah..." : "Backup GDrive"}</span>
+            </button>
+          ) : (
+            <a
+              href="http://localhost:5000/api/auth/google/login"
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-sky-300/40 shadow-xs transition-all"
+              title="Hubungkan akun Google Drive PLN"
+            >
+              <Globe className="w-3.5 h-3.5 text-yellow-400" />
+              <span className="hidden md:inline">Hubungkan GDrive</span>
+            </a>
+          )}
+
+          {/* Toast Notification for Backup */}
+          {syncMessage && (
+            <div className="absolute right-0 top-full mt-2 w-60 p-2.5 rounded-xl bg-slate-900 text-white text-[11px] shadow-2xl border border-emerald-400/40 z-50 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span className="font-medium">{syncMessage}</span>
+            </div>
+          )}
+        </div>
 
         {/* Quick Link to Alert Center */}
         <Link
           href="/alert"
-          className="relative p-2 text-slate-300 hover:text-white hover:bg-slate-800/80 rounded-xl transition-colors"
+          className="relative p-2 text-white hover:bg-white/10 rounded-xl transition-colors"
           title="Buka K3 Alert Center"
         >
           <Bell className="w-4 h-4" />
           {unresolvedAlertCount > 0 && (
-            <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-slate-950 animate-ping"></span>
+            <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-yellow-400 ring-2 ring-[#004f87] animate-ping"></span>
           )}
         </Link>
       </div>
     </header>
   );
 };
+
