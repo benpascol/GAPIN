@@ -78,7 +78,7 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       gardu: "GARDU-MJS-002",
       severity: "info",
       title: "Sinkronisasi Telemetri IoT Berhasil",
-      message: "Koneksi 4G LTE A7670C Cisco Jasper Indosat stabil (CSQ 28). Packet loss 0.0%.",
+      message: "Koneksi 4G LTE A7670C Telkomsel SIMPATI stabil (CSQ 28). Packet loss 0.0%.",
       status: "resolved",
     },
   ]);

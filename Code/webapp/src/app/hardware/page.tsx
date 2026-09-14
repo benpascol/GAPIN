@@ -25,7 +25,7 @@ export default function HardwarePage() {
   const [downlinkInterval, setDownlinkInterval] = useState<number>(10);
   const [consoleLogs, setConsoleLogs] = useState<string[]>([
     `[${new Date().toLocaleTimeString("id-ID")}] System initialized. Node ${selectedGardu.id} telemetry stream ACTIVE.`,
-    `[${new Date().toLocaleTimeString("id-ID")}] Indosat Cisco Jasper M2M Session registered on APN iot.indosat.com`,
+    `[${new Date().toLocaleTimeString("id-ID")}] Telkomsel SIMPATI IoT Session registered on APN telkomsel`,
     `[${new Date().toLocaleTimeString("id-ID")}] Modbus RTU RS-485 bus polled 3x PZEM-004T devices: 0 errors`,
   ]);
   const [isSending, setIsSending] = useState(false);
@@ -69,167 +69,171 @@ export default function HardwarePage() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-10">
-      {/* Page Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/40 border border-slate-800 shadow-xl">
+      {/* Page Banner - PLN Corporate Gradient */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl bg-gradient-to-r from-[#003b66] via-[#005a9c] to-[#0070b8] text-white shadow-md border border-sky-300/30">
         <div>
-          <div className="flex items-center gap-2 text-indigo-400 font-bold text-xs uppercase tracking-wider mb-1">
+          <div className="flex items-center gap-2 text-[#fde047] font-bold text-xs uppercase tracking-wider mb-1">
             <Radio className="w-4 h-4" />
-            Telemetri Perangkat Keras & M2M
+            Telemetri Perangkat Keras & Seluler
           </div>
-          <h2 className="text-xl font-extrabold text-slate-100">
-            Diagnostik Node IoT & Indosat Cisco Jasper
+          <h2 className="text-xl font-extrabold text-white">
+            Diagnostik Node IoT & Jaringan Telkomsel SIMPATI
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Monitoring kondisi modem 4G LTE A7670C, integritas bus RS-485 Modbus RTU, sensor suhu I2C, dan kontrol remote downlink.
+          <p className="text-xs text-sky-100 mt-0.5 max-w-2xl">
+            Monitoring kondisi modem 4G LTE A7670C, kuota & sinyal SIMPATI, integritas bus RS-485 Modbus RTU, sensor suhu I2C, dan kontrol remote downlink.
           </p>
         </div>
 
         {/* Status Pill */}
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs shrink-0">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span className="text-slate-300 font-medium">Node ID:</span>
-          <span className="font-mono font-bold text-cyan-400">{selectedGardu.id}</span>
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 text-xs shrink-0">
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span className="text-sky-100 font-medium">Node ID:</span>
+          <span className="font-mono font-bold text-[#fde047]">{selectedGardu.id}</span>
         </div>
       </div>
 
-      {/* Grid: 2 Main Columns */}
+      {/* Grid: 3 Columns */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Column 1: Indosat Cisco Jasper M2M Panel */}
-        <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-lg space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        {/* Column 1: Telkomsel SIMPATI Panel */}
+        <div className="p-5 rounded-2xl bg-white border border-sky-100 shadow-sm space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-sky-100">
             <div className="flex items-center gap-2">
-              <Radio className="w-5 h-5 text-cyan-400" />
-              <span className="font-bold text-slate-200 text-sm">Indosat Cisco Jasper M2M</span>
+              <div className="p-1.5 rounded-lg bg-red-50 border border-red-200">
+                <Radio className="w-4 h-4 text-red-600" />
+              </div>
+              <span className="font-bold text-slate-800 text-sm">Telkomsel SIMPATI IoT</span>
             </div>
-            <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-              SIM 4G LTE
+            <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-200">
+              4G LTE Seluler
             </span>
           </div>
 
           {/* Signal & Quota Gauge */}
-          <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
+          <div className="p-4 rounded-xl bg-gradient-to-br from-sky-50/70 to-blue-50/40 border border-sky-100 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-400">Kekuatan Sinyal (CSQ):</span>
+              <span className="text-xs text-slate-600 font-medium">Kekuatan Sinyal (CSQ):</span>
               <div className="flex items-center gap-2">
                 <div className="flex items-end gap-1 h-4">
-                  <div className="w-1 h-1.5 bg-emerald-400 rounded-sm"></div>
-                  <div className="w-1 h-2.5 bg-emerald-400 rounded-sm"></div>
-                  <div className="w-1 h-3.5 bg-emerald-400 rounded-sm"></div>
-                  <div className="w-1 h-4 bg-emerald-400 rounded-sm"></div>
+                  <div className="w-1 h-1.5 bg-emerald-500 rounded-sm"></div>
+                  <div className="w-1 h-2.5 bg-emerald-500 rounded-sm"></div>
+                  <div className="w-1 h-3.5 bg-emerald-500 rounded-sm"></div>
+                  <div className="w-1 h-4 bg-emerald-500 rounded-sm"></div>
                 </div>
-                <span className="font-mono font-bold text-emerald-400 text-xs">28 / 31 (-61 dBm)</span>
+                <span className="font-mono font-bold text-emerald-600 text-xs">28 / 31 (-61 dBm)</span>
               </div>
             </div>
 
             {/* Quota Progress */}
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="text-slate-400">Kuota Terpakai Bulan Ini:</span>
-                <span className="font-mono font-bold text-slate-200">1.84 / 2.00 GB (92%)</span>
+                <span className="text-slate-600 font-medium">Paket SIMPATI Terpakai:</span>
+                <span className="font-mono font-bold text-slate-800">1.84 / 2.00 GB (92%)</span>
               </div>
-              <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 rounded-full w-[92%]"></div>
+              <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-[#005a9c] to-emerald-500 rounded-full w-[92%]"></div>
               </div>
-              <div className="text-[10px] text-slate-500 mt-1 flex justify-between">
-                <span>Sisa Kuota: 160 MB</span>
-                <span>Reset Tagihan: Tgl 1 Tiap Bulan</span>
+              <div className="text-[11px] text-slate-500 mt-1.5 flex justify-between">
+                <span>Sisa Kuota: <b className="text-slate-700">160 MB</b></span>
+                <span className="text-sky-700 font-medium">Reset: Tgl 1 Tiap Bulan</span>
               </div>
             </div>
           </div>
 
           {/* Network Specifications */}
           <div className="space-y-2 text-xs">
-            <div className="flex justify-between p-2 rounded-lg bg-slate-950/50 border border-slate-800/60">
-              <span className="text-slate-400">Modem Chipset:</span>
-              <span className="font-mono text-slate-200 font-semibold">SIMCom A7670C (Cat-1)</span>
+            <div className="flex justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <span className="text-slate-500">Modem Chipset:</span>
+              <span className="font-mono text-slate-800 font-semibold">SIMCom A7670C (Cat-1)</span>
             </div>
-            <div className="flex justify-between p-2 rounded-lg bg-slate-950/50 border border-slate-800/60">
-              <span className="text-slate-400">APN Privat:</span>
-              <span className="font-mono text-cyan-300 font-semibold">iot.indosat.com</span>
+            <div className="flex justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <span className="text-slate-500">APN Telkomsel:</span>
+              <span className="font-mono text-[#005a9c] font-bold">telkomsel</span>
             </div>
-            <div className="flex justify-between p-2 rounded-lg bg-slate-950/50 border border-slate-800/60">
-              <span className="text-slate-400">IP Private VPN:</span>
-              <span className="font-mono text-slate-200 font-semibold">10.142.88.24</span>
+            <div className="flex justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <span className="text-slate-500">IP Private APN:</span>
+              <span className="font-mono text-slate-800 font-semibold">10.142.88.24</span>
             </div>
-            <div className="flex justify-between p-2 rounded-lg bg-slate-950/50 border border-slate-800/60">
-              <span className="text-slate-400">Latency ke Cloud:</span>
-              <span className="font-mono text-emerald-400 font-semibold">~48 ms</span>
+            <div className="flex justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <span className="text-slate-500">Latency ke Cloud:</span>
+              <span className="font-mono text-emerald-600 font-bold">~42 ms</span>
             </div>
-            <div className="flex justify-between p-2 rounded-lg bg-slate-950/50 border border-slate-800/60">
-              <span className="text-slate-400">Packet Loss Rate:</span>
-              <span className="font-mono text-emerald-400 font-semibold">0.0%</span>
+            <div className="flex justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <span className="text-slate-500">Packet Loss Rate:</span>
+              <span className="font-mono text-emerald-600 font-bold">0.0%</span>
             </div>
           </div>
         </div>
 
         {/* Column 2: Sensor Health Matrix (Modbus & I2C) */}
-        <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-lg space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div className="p-5 rounded-2xl bg-white border border-sky-100 shadow-sm space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-sky-100">
             <div className="flex items-center gap-2">
-              <Cpu className="w-5 h-5 text-emerald-400" />
-              <span className="font-bold text-slate-200 text-sm">Health Matrix Sensor & Bus</span>
+              <div className="p-1.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                <Cpu className="w-4 h-4 text-emerald-600" />
+              </div>
+              <span className="font-bold text-slate-800 text-sm">Status Sensor & Bus</span>
             </div>
-            <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              Bus Health
+            <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">
+              All Bus Normal
             </span>
           </div>
 
           <div className="space-y-2.5 text-xs">
             {/* PZEM Phase R */}
-            <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between">
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between hover:border-sky-300 transition-colors">
               <div>
-                <div className="font-bold text-slate-200">PZEM-004T Fasa R</div>
-                <div className="text-[10px] text-slate-400">Modbus Addr: 0x01 • 9600 Baud</div>
+                <div className="font-bold text-slate-800">PZEM-004T Fasa R</div>
+                <div className="text-[10px] text-slate-500">RS-485 Addr: 0x01 • 9600 Baud</div>
               </div>
-              <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-[11px]">
+              <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-[11px] bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                ONLINE (0 Loss)
+                ONLINE (0 Err)
               </div>
             </div>
 
             {/* PZEM Phase S */}
-            <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between">
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between hover:border-sky-300 transition-colors">
               <div>
-                <div className="font-bold text-slate-200">PZEM-004T Fasa S</div>
-                <div className="text-[10px] text-slate-400">Modbus Addr: 0x02 • 9600 Baud</div>
+                <div className="font-bold text-slate-800">PZEM-004T Fasa S</div>
+                <div className="text-[10px] text-slate-500">RS-485 Addr: 0x02 • 9600 Baud</div>
               </div>
-              <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-[11px]">
+              <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-[11px] bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                ONLINE (0 Loss)
+                ONLINE (0 Err)
               </div>
             </div>
 
             {/* PZEM Phase T */}
-            <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between">
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between hover:border-sky-300 transition-colors">
               <div>
-                <div className="font-bold text-slate-200">PZEM-004T Fasa T</div>
-                <div className="text-[10px] text-slate-400">Modbus Addr: 0x03 • 9600 Baud</div>
+                <div className="font-bold text-slate-800">PZEM-004T Fasa T</div>
+                <div className="text-[10px] text-slate-500">RS-485 Addr: 0x03 • 9600 Baud</div>
               </div>
-              <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-[11px]">
+              <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-[11px] bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                ONLINE (0 Loss)
+                ONLINE (0 Err)
               </div>
             </div>
 
             {/* MLX90614 Contactless IR */}
-            <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between">
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between hover:border-sky-300 transition-colors">
               <div>
-                <div className="font-bold text-slate-200">MLX90614 Trafo IR Sensor</div>
-                <div className="text-[10px] text-slate-400">I2C Addr: 0x5A • Emissivity 0.95</div>
+                <div className="font-bold text-slate-800">MLX90614 Sensor IR Trafo</div>
+                <div className="text-[10px] text-slate-500">I2C Addr: 0x5A • Emisivitas 0.95</div>
               </div>
-              <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-[11px]">
+              <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-[11px] bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 ACK OK ({currentData.tempCableT || 45}°C)
               </div>
             </div>
 
             {/* DS3231 RTC */}
-            <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between">
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between hover:border-sky-300 transition-colors">
               <div>
-                <div className="font-bold text-slate-200">DS3231 Precision RTC</div>
-                <div className="text-[10px] text-slate-400">I2C Addr: 0x68 • CR2032 Battery</div>
+                <div className="font-bold text-slate-800">DS3231 Precision RTC</div>
+                <div className="text-[10px] text-slate-500">I2C Addr: 0x68 • CR2032 Backup</div>
               </div>
-              <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-[11px]">
+              <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-[11px] bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 3.14V (Good)
               </div>
@@ -238,14 +242,16 @@ export default function HardwarePage() {
         </div>
 
         {/* Column 3: Remote Downlink Actions & Console */}
-        <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-lg space-y-4 flex flex-col justify-between">
+        <div className="p-5 rounded-2xl bg-white border border-sky-100 shadow-sm space-y-4 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div className="flex items-center justify-between pb-3 border-b border-sky-100">
               <div className="flex items-center gap-2">
-                <Server className="w-5 h-5 text-amber-400" />
-                <span className="font-bold text-slate-200 text-sm">Remote Downlink Command</span>
+                <div className="p-1.5 rounded-lg bg-amber-50 border border-amber-200">
+                  <Server className="w-4 h-4 text-amber-600" />
+                </div>
+                <span className="font-bold text-slate-800 text-sm">Remote Downlink Command</span>
               </div>
-              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
                 MQTT Downlink
               </span>
             </div>
@@ -253,10 +259,10 @@ export default function HardwarePage() {
             {/* Downlink Action Buttons */}
             <div className="space-y-3 my-4">
               {/* Telemetry Interval Selector */}
-              <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2 text-xs">
-                <div className="flex justify-between text-slate-300">
-                  <span className="font-bold">Interval Kirim Telemetri:</span>
-                  <span className="font-mono text-cyan-400 font-bold">{downlinkInterval} detik</span>
+              <div className="p-3.5 rounded-xl bg-sky-50/60 border border-sky-100 space-y-2 text-xs">
+                <div className="flex justify-between text-slate-700 font-medium">
+                  <span>Interval Kirim Telemetri:</span>
+                  <span className="font-mono text-[#005a9c] font-bold">{downlinkInterval} detik</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <input
@@ -266,18 +272,18 @@ export default function HardwarePage() {
                     step="5"
                     value={downlinkInterval}
                     onChange={(e) => setDownlinkInterval(+e.target.value)}
-                    className="flex-1 accent-cyan-400"
+                    className="flex-1 accent-[#005a9c]"
                   />
                   <button
                     onClick={handleUpdateInterval}
                     disabled={isSending}
-                    className="py-1 px-3 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-[11px] transition-colors"
+                    className="py-1 px-3 rounded-lg bg-[#005a9c] hover:bg-[#00477d] text-white font-bold text-[11px] transition-colors shadow-sm"
                   >
                     Set
                   </button>
                 </div>
                 <div className="text-[10px] text-slate-500">
-                  *Gunakan 30-60s untuk menghemat kuota M2M, 5-10s untuk monitoring intensif.
+                  *Gunakan 30-60s untuk hemat kuota SIMPATI, 5-10s untuk inspeksi darurat.
                 </div>
               </div>
 
@@ -286,31 +292,31 @@ export default function HardwarePage() {
                 <button
                   onClick={handleSyncRTC}
                   disabled={isSending}
-                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition-colors"
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#004f87] text-xs font-bold border border-sky-200 transition-colors shadow-sm"
                 >
-                  <Clock className="w-3.5 h-3.5 text-cyan-400" />
+                  <Clock className="w-3.5 h-3.5 text-[#005a9c]" />
                   <span>Sync Jam RTC</span>
                 </button>
 
                 <button
                   onClick={handleRestart}
                   disabled={isSending}
-                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 text-xs font-bold border border-rose-500/30 transition-colors"
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 transition-colors shadow-sm"
                 >
-                  <RefreshCw className="w-3.5 h-3.5 text-rose-400" />
+                  <RefreshCw className="w-3.5 h-3.5 text-rose-600" />
                   <span>Restart Node</span>
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Mini Downlink Console Output */}
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1 text-[11px] font-mono">
+          {/* Sleek Mini Downlink Console Output */}
+          <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1 text-[11px] font-mono shadow-inner">
             <div className="flex items-center gap-1.5 text-slate-400 pb-1 border-b border-slate-800">
               <Terminal className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Downlink Console Output</span>
+              <span className="text-[10px] uppercase font-bold tracking-wider">Console Log Output</span>
             </div>
-            <div className="max-h-28 overflow-y-auto space-y-1 text-slate-300 custom-scrollbar pt-1">
+            <div className="max-h-28 overflow-y-auto space-y-1 text-slate-200 custom-scrollbar pt-1">
               {consoleLogs.map((log, idx) => (
                 <div key={idx} className="truncate text-[10px]">
                   {log}
