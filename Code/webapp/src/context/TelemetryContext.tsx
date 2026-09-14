@@ -1,0 +1,308 @@
+"use client";
+
+import React, { createContext, useContext, useEffect, useState, useMemo } from "react";
+import mqtt from "mqtt";
+import { GARDU_LIST, generateTimeSeriesData } from "@/lib/mockData";
+import { mapMqttPayloadToSnapshot, MqttPayload } from "@/lib/mqttMapper";
+import { Gardu } from "@/components/HeaderPanel";
+
+const MQTT_BROKER_URL = "wss://broker.emqx.io:8084/mqtt";
+const MQTT_TOPIC = "gapin/gardu/+/telemetry";
+
+export interface AlertItem {
+  id: string;
+  time: string;
+  gardu: string;
+  severity: "critical" | "warning" | "info";
+  title: string;
+  message: string;
+  status: "unresolved" | "investigating" | "resolved";
+  assignedTo?: string;
+}
+
+interface TelemetryContextType {
+  selectedGardu: Gardu;
+  setSelectedGardu: (gardu: Gardu) => void;
+  garduList: Gardu[];
+  mqttConnected: boolean;
+  latestMqttSnapshot: any;
+  brokerUrl: string;
+  isLive: boolean;
+  setIsLive: (live: boolean) => void;
+  chartData: any[];
+  currentData: any;
+  lastUpdated: string;
+  gdriveConnected: boolean;
+  alerts: AlertItem[];
+  dismissAlert: (id: string) => void;
+  resolveAlert: (id: string, operatorNote?: string) => void;
+  addAlert: (alert: Omit<AlertItem, "id">) => void;
+  sendDownlinkCommand: (command: string, params?: any) => Promise<boolean>;
+}
+
+const TelemetryContext = createContext<TelemetryContextType | undefined>(undefined);
+
+export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [selectedGardu, setSelectedGardu] = useState<Gardu>(GARDU_LIST[0]);
+  const [isLive, setIsLive] = useState(true);
+  const [chartData, setChartData] = useState<any[]>([]);
+  const [lastUpdated, setLastUpdated] = useState<string>("");
+  const [gdriveConnected, setGdriveConnected] = useState<boolean>(false);
+  const [mqttConnected, setMqttConnected] = useState(false);
+  const [latestMqttSnapshot, setLatestMqttSnapshot] = useState<any>(null);
+  const [clientInstance, setClientInstance] = useState<mqtt.MqttClient | null>(null);
+
+  const [alerts, setAlerts] = useState<AlertItem[]>([
+    {
+      id: "ALT-001",
+      time: "10:14:22",
+      gardu: "GARDU-MJK-001",
+      severity: "critical",
+      title: "Ketidakseimbangan Beban Fasa R Kritis",
+      message: "Beban Fasa R mencapai 142A melebihi batas unbalance NEMA (18.4%). Berpotensi memanaskan kawat netral.",
+      status: "unresolved",
+    },
+    {
+      id: "ALT-002",
+      time: "09:48:10",
+      gardu: "GARDU-MJK-001",
+      severity: "warning",
+      title: "Temperatur Isolasi Trafo Melebihi 68°C",
+      message: "Sensor MLX90614 mendeteksi peningkatan suhu casing oli trafo menjadi 71.4°C pada jam WBP.",
+      status: "investigating",
+      assignedTo: "Regu Yantek Alpha (Spv. Hariadi)",
+    },
+    {
+      id: "ALT-003",
+      time: "08:30:00",
+      gardu: "GARDU-MJS-002",
+      severity: "info",
+      title: "Sinkronisasi Telemetri IoT Berhasil",
+      message: "Koneksi 4G LTE A7670C Cisco Jasper Indosat stabil (CSQ 28). Packet loss 0.0%.",
+      status: "resolved",
+    },
+  ]);
+
+  // Initialize initial history & GDrive status
+  useEffect(() => {
+    setChartData(generateTimeSeriesData());
+    const now = new Date();
+    setLastUpdated(now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+
+    fetch("http://localhost:5000/api/auth/google/status")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && data.isAuthenticated) {
+          setGdriveConnected(true);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  // Persistent MQTT Connection
+  useEffect(() => {
+    console.log("[TelemetryContext] Initializing persistent MQTT Client:", MQTT_BROKER_URL);
+    const client = mqtt.connect(MQTT_BROKER_URL, {
+      clientId: `gapin_web_${Math.random().toString(16).substring(2, 8)}`,
+      clean: true,
+      connectTimeout: 15000,
+      reconnectPeriod: 5000,
+    });
+
+    client.on("connect", () => {
+      console.log("[TelemetryContext] Connected to EMQX Cloud Broker.");
+      setMqttConnected(true);
+      client.subscribe(MQTT_TOPIC, (err) => {
+        if (!err) {
+          console.log(`[TelemetryContext] Subscribed to ${MQTT_TOPIC}`);
+        }
+      });
+    });
+
+    client.on("message", (topic, message) => {
+      try {
+        const payload: MqttPayload = JSON.parse(message.toString());
+        const snapshot = mapMqttPayloadToSnapshot(payload);
+        setLatestMqttSnapshot(snapshot);
+      } catch (e) {
+        console.error("[TelemetryContext] Error parsing MQTT payload:", e);
+      }
+    });
+
+    client.on("error", (err) => {
+      console.error("[TelemetryContext] Connection Error:", err);
+      setMqttConnected(false);
+    });
+
+    client.on("offline", () => {
+      setMqttConnected(false);
+    });
+
+    setClientInstance(client);
+
+    return () => {
+      console.log("[TelemetryContext] Tearing down MQTT Client.");
+      client.end(true);
+    };
+  }, []);
+
+  // Ingest MQTT payload to history buffer
+  useEffect(() => {
+    if (!latestMqttSnapshot || !isLive) return;
+
+    setChartData((prev) => {
+      const newData = [...prev];
+      if (newData.length > 30) newData.shift();
+      newData.push(latestMqttSnapshot);
+      return newData;
+    });
+    setLastUpdated(latestMqttSnapshot.time || new Date().toLocaleTimeString("id-ID"));
+  }, [latestMqttSnapshot, isLive]);
+
+  // Fallback simulation when MQTT is offline or paused
+  useEffect(() => {
+    if (!isLive || mqttConnected) return;
+
+    const interval = setInterval(() => {
+      setChartData((prev) => {
+        if (prev.length === 0) return prev;
+        const newData = [...prev];
+        const last = newData[newData.length - 1];
+        newData.shift();
+
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+        const dV = (Math.random() * 2 - 1) * 0.5;
+        const dI = (Math.random() * 2 - 1) * 1.5;
+
+        const nextPoint = {
+          time: timeStr,
+          vR: +(Math.min(235, Math.max(220, last.vR + dV))).toFixed(1),
+          vS: +(Math.min(235, Math.max(220, last.vS + dV * 0.9))).toFixed(1),
+          vT: +(Math.min(235, Math.max(220, last.vT + dV * 1.1))).toFixed(1),
+          iR: +(Math.max(10, last.iR + dI)).toFixed(1),
+          iS: +(Math.max(10, last.iS + dI * 0.8)).toFixed(1),
+          iT: +(Math.max(10, last.iT + dI * 1.2)).toFixed(1),
+          tempRoom: +(last.tempRoom + (Math.random() * 0.2 - 0.1)).toFixed(1),
+          tempCableR: +(Math.min(65, Math.max(35, last.tempCableR + dI * 0.05))).toFixed(1),
+          tempCableS: +(Math.min(65, Math.max(35, last.tempCableS + dI * 0.04))).toFixed(1),
+          tempCableT: +(Math.min(65, Math.max(35, last.tempCableT + dI * 0.06))).toFixed(1),
+          powerKW: +(last.powerKW + dI * 0.05).toFixed(2),
+          unbalancePct: +(Math.min(15, Math.max(1, last.unbalancePct + (Math.random() * 0.4 - 0.2)))).toFixed(1),
+          anomalyScore: +(Math.min(1, Math.max(0, last.anomalyScore + (Math.random() * 0.02 - 0.01)))).toFixed(2),
+        };
+
+        newData.push(nextPoint);
+        setLastUpdated(timeStr);
+        return newData;
+      });
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [isLive, mqttConnected]);
+
+  const currentData = useMemo(() => {
+    if (chartData.length > 0) {
+      return chartData[chartData.length - 1];
+    }
+    return {
+      time: "--:--:--",
+      vR: 228.4,
+      vS: 227.1,
+      vT: 229.2,
+      iR: 54.2,
+      iS: 48.6,
+      iT: 62.1,
+      tempRoom: 32.1,
+      tempCableR: 45.2,
+      tempCableS: 43.8,
+      tempCableT: 47.9,
+      powerKW: 37.8,
+      unbalancePct: 5.4,
+      anomalyScore: 0.12,
+    };
+  }, [chartData]);
+
+  const dismissAlert = (id: string) => {
+    setAlerts((prev) => prev.filter((a) => a.id !== id));
+  };
+
+  const resolveAlert = (id: string, operatorNote?: string) => {
+    setAlerts((prev) =>
+      prev.map((a) =>
+        a.id === id
+          ? {
+              ...a,
+              status: "resolved",
+              assignedTo: operatorNote ? `Catatan: ${operatorNote}` : a.assignedTo,
+            }
+          : a
+      )
+    );
+  };
+
+  const addAlert = (alert: Omit<AlertItem, "id">) => {
+    const id = `ALT-${Date.now().toString().slice(-4)}`;
+    setAlerts((prev) => [{ id, ...alert }, ...prev]);
+  };
+
+  const sendDownlinkCommand = async (command: string, params?: any): Promise<boolean> => {
+    if (!clientInstance || !mqttConnected) {
+      console.warn("[TelemetryContext] Cannot send command, MQTT not connected.");
+      return false;
+    }
+    const topic = `gapin/gardu/${selectedGardu.id}/cmd`;
+    const payload = JSON.stringify({
+      cmd: command,
+      params: params || {},
+      timestamp: new Date().toISOString(),
+    });
+
+    return new Promise((resolve) => {
+      clientInstance.publish(topic, payload, { qos: 1 }, (err) => {
+        if (err) {
+          console.error("[TelemetryContext] Downlink command failed:", err);
+          resolve(false);
+        } else {
+          console.log(`[TelemetryContext] Published command to ${topic}:`, payload);
+          resolve(true);
+        }
+      });
+    });
+  };
+
+  return (
+    <TelemetryContext.Provider
+      value={{
+        selectedGardu,
+        setSelectedGardu,
+        garduList: GARDU_LIST,
+        mqttConnected,
+        latestMqttSnapshot,
+        brokerUrl: MQTT_BROKER_URL,
+        isLive,
+        setIsLive,
+        chartData,
+        currentData,
+        lastUpdated,
+        gdriveConnected,
+        alerts,
+        dismissAlert,
+        resolveAlert,
+        addAlert,
+        sendDownlinkCommand,
+      }}
+    >
+      {children}
+    </TelemetryContext.Provider>
+  );
+};
+
+export const useTelemetry = () => {
+  const context = useContext(TelemetryContext);
+  if (!context) {
+    throw new Error("useTelemetry must be used within a TelemetryProvider");
+  }
+  return context;
+};
