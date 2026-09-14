@@ -1,17 +1,6 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AppLayout } from "@/components/layout/AppLayout";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "GAPIN - Sistem Monitoring Gardu Pintar Berbasis IoT",
@@ -24,11 +13,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="id"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
-    >
-      <body className="h-full overflow-hidden bg-slate-950 text-slate-100">
+    <html lang="id" className="h-full antialiased">
+      <body className="h-full overflow-hidden text-slate-900 bg-[#f0f7ff] font-sans">
         <AppLayout>{children}</AppLayout>
       </body>
     </html>

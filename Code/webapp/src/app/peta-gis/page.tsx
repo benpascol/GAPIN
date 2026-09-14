@@ -284,28 +284,28 @@ export default function PetaGisPage() {
   return (
     <div className="flex flex-col lg:flex-row gap-4 h-[calc(100vh-100px)] min-h-[600px]">
       {/* Left Column: Gardu Directory & Filters */}
-      <div className="w-full lg:w-80 flex flex-col bg-slate-900/80 border border-slate-800 rounded-2xl shadow-xl overflow-hidden shrink-0">
+      <div className="w-full lg:w-80 flex flex-col bg-white border border-sky-200 rounded-2xl shadow-sm overflow-hidden shrink-0">
         {/* Header & Search */}
-        <div className="p-4 border-b border-slate-800 space-y-3">
+        <div className="p-4 border-b border-sky-100 space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-cyan-400 font-bold text-sm">
-              <MapPin className="w-4 h-4" />
+            <div className="flex items-center gap-2 text-[#004f87] font-extrabold text-sm">
+              <MapPin className="w-4 h-4 text-red-600" />
               <span>Direktori Gardu GIS</span>
             </div>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-50 text-[#004f87] border border-sky-200">
               {filteredGardu.length} Gardu
             </span>
           </div>
 
           {/* Search Box */}
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
             <input
               type="text"
-              placeholder="Cari nama gardu / penyulang..."
+              placeholder="Cari gardu atau ULP..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-sky-50/70 border border-sky-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#004f87]"
             />
           </div>
 
@@ -315,7 +315,7 @@ export default function PetaGisPage() {
             <select
               value={filterUlp}
               onChange={(e) => setFilterUlp(e.target.value)}
-              className="w-full py-1 px-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 text-xs focus:outline-none"
+              className="w-full py-1 px-2 rounded-lg bg-sky-50 border border-sky-200 text-slate-800 text-xs focus:outline-none"
             >
               <option value="ALL">Semua ULP (UP3 Mojokerto)</option>
               <option value="Mojokerto">ULP Mojokerto Kota</option>
@@ -327,36 +327,38 @@ export default function PetaGisPage() {
           </div>
         </div>
 
-        {/* Gardu List */}
-        <div className="flex-1 overflow-y-auto p-2 space-y-1.5 custom-scrollbar">
+        {/* Scrollable Gardu List */}
+        <div className="flex-1 overflow-y-auto p-2 space-y-1.5 divide-y divide-sky-100/60">
           {filteredGardu.map((g) => {
             const isSelected = activeGeoGardu.id === g.id;
             return (
               <button
                 key={g.id}
                 onClick={() => handleSelectGardu(g)}
-                className={`w-full text-left p-3 rounded-xl transition-all ${
+                className={`w-full text-left p-2.5 rounded-xl transition-all ${
                   isSelected
-                    ? "bg-cyan-500/15 border border-cyan-500/40 text-slate-100 shadow-md"
-                    : "bg-slate-950/40 hover:bg-slate-800/60 border border-transparent text-slate-300"
+                    ? "bg-sky-100 border border-sky-300 shadow-xs"
+                    : "hover:bg-sky-50/80 border border-transparent"
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-xs truncate max-w-[170px]">{g.name}</span>
+                  <span className={`font-bold text-xs truncate ${isSelected ? "text-[#004f87]" : "text-slate-800"}`}>
+                    {g.name}
+                  </span>
                   <span
-                    className={`w-2 h-2 rounded-full ${
+                    className={`w-2 h-2 rounded-full shrink-0 ${
                       g.status === "CRITICAL"
-                        ? "bg-rose-500 animate-ping"
+                        ? "bg-rose-500"
                         : g.status === "WARNING"
-                        ? "bg-amber-400"
-                        : "bg-emerald-400"
+                        ? "bg-amber-500"
+                        : "bg-emerald-500"
                     }`}
                   />
                 </div>
-                <div className="text-[11px] text-slate-400 truncate mt-0.5">{g.ulp}</div>
-                <div className="flex items-center justify-between text-[10px] text-slate-500 mt-2">
-                  <span>Beban: <strong className="text-slate-300">{g.loadPct}%</strong></span>
-                  <span>Suhu: <strong className="text-slate-300">{g.tempC}°C</strong></span>
+                <div className="text-[11px] text-slate-500 truncate mt-0.5">{g.ulp}</div>
+                <div className="flex items-center justify-between text-[10px] text-slate-600 mt-2">
+                  <span>Beban: <strong className="text-slate-900">{g.loadPct}%</strong></span>
+                  <span>Suhu: <strong className="text-slate-900">{g.tempC}°C</strong></span>
                   <span>{g.capacityKVA} kVA</span>
                 </div>
               </button>
@@ -366,26 +368,26 @@ export default function PetaGisPage() {
       </div>
 
       {/* Center/Right Column: Interactive Map + Selected Overlay */}
-      <div className="flex-1 flex flex-col rounded-2xl overflow-hidden border border-slate-800 shadow-2xl relative">
+      <div className="flex-1 flex flex-col rounded-2xl overflow-hidden border border-sky-200 shadow-md relative">
         {/* Leaflet Map Container */}
         <div ref={mapContainerRef} className="w-full h-full min-h-[400px] z-10" />
 
         {/* Floating Quick Action Overlay for Active Gardu */}
-        <div className="absolute top-4 right-4 z-20 max-w-sm w-full bg-slate-950/95 border border-slate-800/90 rounded-2xl shadow-2xl p-4 backdrop-blur-xl">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+        <div className="absolute top-4 right-4 z-20 max-w-sm w-full bg-white/95 border border-sky-200 rounded-2xl shadow-xl p-4 backdrop-blur-xl text-slate-800">
+          <div className="flex items-center justify-between pb-2 border-b border-sky-100">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
-              <span className="font-bold text-xs text-slate-100 truncate">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#004f87] animate-pulse"></span>
+              <span className="font-extrabold text-xs text-slate-900 truncate">
                 {activeGeoGardu.name}
               </span>
             </div>
             <span
-              className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+              className={`text-[10px] font-bold px-2 py-0.5 rounded ${
                 activeGeoGardu.status === "CRITICAL"
-                  ? "bg-rose-500/20 text-rose-400 border border-rose-500/30"
+                  ? "bg-rose-100 text-rose-700 border border-rose-300"
                   : activeGeoGardu.status === "WARNING"
-                  ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
-                  : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                  ? "bg-amber-100 text-amber-700 border border-amber-300"
+                  : "bg-emerald-100 text-emerald-700 border border-emerald-300"
               }`}
             >
               {activeGeoGardu.status}
@@ -393,21 +395,21 @@ export default function PetaGisPage() {
           </div>
 
           <div className="grid grid-cols-3 gap-2 my-3 text-center text-xs">
-            <div className="p-2 rounded-xl bg-slate-900 border border-slate-800">
-              <div className="text-[10px] text-slate-400">Beban</div>
-              <div className="font-bold text-cyan-400 mt-0.5">{activeGeoGardu.loadPct}%</div>
+            <div className="p-2 rounded-xl bg-sky-50 border border-sky-100">
+              <div className="text-[10px] text-slate-500 font-medium">Beban</div>
+              <div className="font-bold text-[#004f87] mt-0.5">{activeGeoGardu.loadPct}%</div>
             </div>
-            <div className="p-2 rounded-xl bg-slate-900 border border-slate-800">
-              <div className="text-[10px] text-slate-400">Suhu Trafo</div>
-              <div className="font-bold text-amber-400 mt-0.5">{activeGeoGardu.tempC}°C</div>
+            <div className="p-2 rounded-xl bg-sky-50 border border-sky-100">
+              <div className="text-[10px] text-slate-500 font-medium">Suhu Trafo</div>
+              <div className="font-bold text-amber-600 mt-0.5">{activeGeoGardu.tempC}°C</div>
             </div>
-            <div className="p-2 rounded-xl bg-slate-900 border border-slate-800">
-              <div className="text-[10px] text-slate-400">Kapasitas</div>
-              <div className="font-bold text-slate-200 mt-0.5">{activeGeoGardu.capacityKVA} kVA</div>
+            <div className="p-2 rounded-xl bg-sky-50 border border-sky-100">
+              <div className="text-[10px] text-slate-500 font-medium">Kapasitas</div>
+              <div className="font-bold text-slate-800 mt-0.5">{activeGeoGardu.capacityKVA} kVA</div>
             </div>
           </div>
 
-          <div className="text-[11px] text-slate-400 space-y-1 mb-3">
+          <div className="text-[11px] text-slate-600 space-y-1 mb-3">
             <div><strong>Penyulang:</strong> {activeGeoGardu.feeder}</div>
             <div><strong>Koordinat:</strong> {activeGeoGardu.lat.toFixed(4)}, {activeGeoGardu.lng.toFixed(4)}</div>
           </div>
@@ -418,7 +420,7 @@ export default function PetaGisPage() {
               href={googleMapsUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white text-xs font-bold transition-all shadow-lg shadow-cyan-600/20"
+              className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-gradient-to-r from-[#004f87] to-[#0070b8] hover:from-[#003865] hover:to-[#005a9c] text-white text-xs font-bold transition-all shadow-md shadow-sky-900/20"
             >
               <Navigation className="w-3.5 h-3.5" />
               <span>Rute Google Maps Petugas</span>

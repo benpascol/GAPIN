@@ -14,7 +14,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
   return (
     <TelemetryProvider>
-      <div className="flex h-screen w-screen overflow-hidden bg-slate-950 text-slate-100 font-sans antialiased selection:bg-cyan-500 selection:text-white">
+      <div className="flex h-screen w-screen overflow-hidden bg-gradient-to-br from-[#e0f2fe]/50 via-[#f0f7ff] to-[#f8fafc] text-slate-900 font-sans antialiased selection:bg-sky-500 selection:text-white">
         {/* Left Sidebar (Desktop Fixed + Mobile Slide Drawer) */}
         <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
@@ -24,7 +24,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
           <TopNavbar setMobileOpen={setMobileOpen} />
 
           {/* Dynamic Page Content Area */}
-          <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-slate-950/60 custom-scrollbar">
+          <main className="flex-1 overflow-y-auto p-4 md:p-6 custom-scrollbar">
             {children}
           </main>
         </div>
