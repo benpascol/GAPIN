@@ -15,6 +15,7 @@
 > 9. Full-Stack Local Execution Verified: Backend Express (Port 5000) dan Webapp Next.js (Port 3000) berhasil berjalan simultan, live dashboard terhubung ke EMQX WSS Cloud (`MQTT CLOUD: ONLINE`). *(Status: ACHIEVED - Pascol [11-09-2026])*
 > 10. Paket Manufaktur PCB Siap Cetak: Berkas Gerber & Drill Excellon terkompresi ZIP (`DesainPCB/Gerber_GAPIN_Production_Ready.zip` - 59 KB), dimensi $114.5 \times 92.5\text{ mm}$, lulus DRC KiCad 10 100% (0 unrouted, 0 short circuit), siap order pabrik JLCPCB/PCBWay. *(Status: ACHIEVED - Pascol [12-09-2026])*
 > 11. Enterprise WebApp GAPIN Suite & Mobile Optimization: Penambahan K3 Alert Center Drawer, Peta GIS Sebaran Gardu (OpenStreetMap & Leaflet), Ekspor Laporan Resmi PLN (PDF & CSV), Tab Kalkulasi Ilmiah NEMA & IEEE C57.91, serta perataan responsivitas mobile tanpa viewport bloat. *(Status: ACHIEVED - Pascol [12-09-2026])*
+> 12. Arsitektur Left Sidebar & Multi-Page Next.js App Router: Sukses merombak dashboard monolitik menjadi arsitektur multi-page modular dengan Left Sidebar responsif (Desktop w-64 + Mobile slide drawer), koneksi MQTT persisten tanpa jeda (`TelemetryContext`), serta 5 rute dedicated: `/` (Overview), `/kalkulasi` (NEMA & IEEE Aging + Simulator What-If), `/peta-gis` (Fullscreen OpenStreetMap 10 Gardu UP3 Mojokerto + Rute Google Maps Yantek), `/hardware` (Indosat Cisco Jasper M2M Panel, Sensor Health Matrix & Downlink Remote), `/laporan` (Digital Shift Logbook & Analisis Beban WBP vs LWBP), dan `/alert` (Pusat Anomali K3 & Berita Acara PDF). Lulus build Next.js 16 (0 error, prerendered clean). *(Status: ACHIEVED - Pascol [14-09-2026])*
 
 ### 🚀 Immediate Action Plan (3 Prioritas Kerja Terstruktur):
 
@@ -39,6 +40,17 @@
 
 # 💡 Section 2: Ideas to Discuss
 *Log ide abadi. Jangan pernah menghapus ide di section ini. Gunakan sebagai arsip evolusi pemikiran tim.*
+
+### [Status: SELESAI] Arsitektur Left Sidebar & Multi-Page App Router dengan Modul Hardware M2M, Laporan Shift & K3 Alert Center (7 Atomic Commits)
+- **Tanggal & Inisiator:** `[14-09-2026]` - Pascol & Agent
+- **Hasil & Keputusan:** **[SELESAI / 7 ATOMIC COMMITS PUSHED KE DEVELOP]**
+  - **Commit `7642954` (Global Context & Layout):** Membuat `TelemetryContext.tsx` (singleton MQTT client EMQX Cloud, telemetry buffer history, gardu selector), `Sidebar.tsx` (responsif desktop `w-64` + mobile slide-over drawer), dan `TopNavbar.tsx` (header 56px dengan hamburger toggle, pemilih gardu, dan indikator live stream).
+  - **Commit `a1240f2` (Halaman /kalkulasi):** Modul kalkulasi teknis terdedikasi berbasis NEMA MG-1 Unbalance Rate, IEEE C57.91 Arrhenius Thermal Aging, rugi daya netral ($P_{loss} = I_N^2 \cdot R_N$) dalam Rupiah/bulan, dilengkapi **Simulator What-If Interaktif** (slider beban fasa & suhu).
+  - **Commit `eb2a8bf` (Halaman /peta-gis):** GIS interaktif layar penuh OpenStreetMap menampilkan 10 Gardu Distribusi se-UP3 Mojokerto lengkap dengan pin indikator beban dinamis, direktori pencarian & filter ULP, dan tombol **Rute Google Maps Petugas Yantek**.
+  - **Commit `cf30da7` (Halaman /hardware - Opsi 3):** Panel diagnostik M2M Indosat Cisco Jasper (sinyal CSQ 28/31, kuota 1.84/2.00 GB, APN privat `iot.indosat.com`), matriks kesehatan bus Modbus RS-485 PZEM 3-fasa, sensor optik MLX90614, RTC DS3231, dan remote downlink command (restart node, sync RTC, telemetry interval).
+  - **Commit `752c21a` (Halaman /laporan - Opsi 4):** Buku Jurnal Digital Operator Shift (catatan inspeksi/manuver), rekapitulasi pembebanan jam WBP (17:00-22:00) vs LWBP (22:00-17:00), serta tombol unduh Laporan Resmi PDF & CSV.
+  - **Commit `608db5f` (Halaman /alert - Opsi 5):** Pusat Peringatan Dini K3L, logbook audit anomali dengan filter keparahan/status, formulir investigasi teknisi, dan generator **Berita Acara Gangguan K3 PLN (PDF)** yang siap ditandatangani.
+  - **Commit `d66d8f3` (Streamline Dashboard /):** Perampingan halaman utama `src/app/page.tsx` menjadi ringan dan fokus pada monitoring operasional realtime (Thermal Cards, 3-Phase Cards, Telemetry Charts, dan Single-Line Diagram Lineage).
 
 ### [Status: SELESAI] Paket Manufaktur PCB Siap Cetak (.zip) & Upgrade Enterprise WebApp GAPIN (Atomic Commits)
 - **Tanggal & Inisiator:** `[12-09-2026]` - Pascol & Agent
