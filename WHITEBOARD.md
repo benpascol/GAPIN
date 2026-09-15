@@ -16,6 +16,7 @@
 > 10. Paket Manufaktur PCB Siap Cetak: Berkas Gerber & Drill Excellon terkompresi ZIP (`DesainPCB/Gerber_GAPIN_Production_Ready.zip` - 59 KB), dimensi $114.5 \times 92.5\text{ mm}$, lulus DRC KiCad 10 100% (0 unrouted, 0 short circuit), siap order pabrik JLCPCB/PCBWay. *(Status: ACHIEVED - Pascol [12-09-2026])*
 > 11. Enterprise WebApp GAPIN Suite & Mobile Optimization: Penambahan K3 Alert Center Drawer, Peta GIS Sebaran Gardu (OpenStreetMap & Leaflet), Ekspor Laporan Resmi PLN (PDF & CSV), Tab Kalkulasi Ilmiah NEMA & IEEE C57.91, serta perataan responsivitas mobile tanpa viewport bloat. *(Status: ACHIEVED - Pascol [12-09-2026])*
 > 12. Arsitektur Left Sidebar & Multi-Page Next.js App Router: Sukses merombak dashboard monolitik menjadi arsitektur multi-page modular dengan Left Sidebar responsif (Desktop w-64 + Mobile slide drawer), koneksi MQTT persisten tanpa jeda (`TelemetryContext`), serta 5 rute dedicated: `/` (Overview), `/kalkulasi` (NEMA & IEEE Aging + Simulator What-If), `/peta-gis` (Fullscreen OpenStreetMap 10 Gardu UP3 Mojokerto + Rute Google Maps Yantek), `/hardware` (Indosat Cisco Jasper M2M Panel, Sensor Health Matrix & Downlink Remote), `/laporan` (Digital Shift Logbook & Analisis Beban WBP vs LWBP), dan `/alert` (Pusat Anomali K3 & Berita Acara PDF). Lulus build Next.js 16 (0 error, prerendered clean). *(Status: ACHIEVED - Pascol [14-09-2026])*
+> 13. Restorasi Tema Korporat PLN & Rebrand Telkomsel SIMPATI: Mengembalikan 100% Bright PLN Corporate Light Theme (putih bersih, biru PLN, aksen kuning petir) di seluruh halaman modular, meniadakan warning remote Google Fonts Geist (beralih ke native system font stack), merebrand seluruh telemetri seluler ke Telkomsel SIMPATI IoT (APN `telkomsel`), dan menyematkan tombol interaktif "Backup ke Google Drive" (TopNavbar & Halaman Laporan) yang terhubung ke backend Express Port 5000. *(Status: ACHIEVED - Pascol [15-09-2026])*
 
 ### 🚀 Immediate Action Plan (3 Prioritas Kerja Terstruktur):
 
@@ -24,6 +25,7 @@
 2. ✅ **Buka WebApp Dashboard:** Next.js dev server aktif di port 3000, UI dashboard resmi PLN menyala indah di `http://localhost:3000`, live WebSocket MQTT terverifikasi online.
 3. ✅ **Root Landing API Directory:** Endpoint `http://localhost:5000` menampilkan direktori API GAPIN yang informatif.
 4. ✅ **Enterprise Feature Suite & Mobile Responsiveness:** Alert Center K3, Peta GIS Leaflet, Ekspor PDF/CSV Resmi PLN, dan Tab Kalkulasi Teknik Elektro NEMA/IEEE berhasil diintegrasikan dengan kompilasi Next.js 100% clean.
+5. ✅ **Restorasi Tema & Rebrand Telkomsel SIMPATI:** Mengembalikan nuansa terang korporat PLN, heningkan log terminal dari warning font Google, serta integrasi tombol Backup Google Drive.
 
 #### 🔹 Prioritas 2 (Hardware & Meja Uji) - [IN PROGRESS]:
 1. **Inspeksi Sensor Fasa S (`0x5B`):** Lakukan *Swap Test* (tukar posisi colokan dengan Sensor T `0x5C`) untuk memastikan apakah kendala ada di kabel jumper breadboard kolom 30/31 atau alamat EEPROM sensor yang masih `0x5A`.
@@ -40,6 +42,13 @@
 
 # 💡 Section 2: Ideas to Discuss
 *Log ide abadi. Jangan pernah menghapus ide di section ini. Gunakan sebagai arsip evolusi pemikiran tim.*
+
+### [Status: SELESAI] Restorasi Tema Terang PLN, Resolusi Warning Google Fonts, Rebrand Telkomsel SIMPATI & Tombol Google Drive (3 Atomic Commits)
+- **Tanggal & Inisiator:** `[15-09-2026]` - Pascol & Agent
+- **Hasil & Keputusan:** **[SELESAI / 3 ATOMIC COMMITS MERGED KE DEVELOP]**
+  - **Commit `e65c684` (Restorasi Tema Korporat PLN & Font):** Membersihkan kelas `dark` dan background gelap dari layout, mengembalikan estetika resmi PLN (putih, biru PLN `#003865` via `#004f87` to `#0070b8`, aksen kuning emas `#FDC800`), dan meniadakan spam warning network Google Fonts Geist dengan migrasi ke system font stack.
+  - **Commit `a8a7b0b` (Rebranding Seluler Telkomsel SIMPATI):** Mengalihkan seluruh referensi M2M lawas menjadi Telkomsel SIMPATI IoT (APN `telkomsel`) pada `Sidebar.tsx`, `hardware/page.tsx`, `NodeTab.tsx`, dan `TelemetryContext.tsx`.
+  - **Commit `55b75a6` (Tombol Backup Google Drive Interaktif):** Menambahkan tombol `Backup GDrive` pada `TopNavbar.tsx` dan `laporan/page.tsx` dengan feedback spinner dan toast alert, terintegrasi ke backend Express OAuth2. Seluruh rute Next.js 16 lulus tes HTTP 200 OK.
 
 ### [Status: SELESAI] Arsitektur Left Sidebar & Multi-Page App Router dengan Modul Hardware M2M, Laporan Shift & K3 Alert Center (7 Atomic Commits)
 - **Tanggal & Inisiator:** `[14-09-2026]` - Pascol & Agent
