@@ -13,6 +13,8 @@ import {
   AlertTriangle,
   Loader2,
   ShieldCheck,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { useTelemetry } from "@/context/TelemetryContext";
 
@@ -58,6 +60,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ setMobileOpen }) => {
     lastUpdated,
     gdriveConnected,
     alerts,
+    audioAlarmEnabled,
+    toggleAudioAlarm,
   } = useTelemetry();
 
   const [isGarduDropdownOpen, setIsGarduDropdownOpen] = useState(false);
@@ -166,6 +170,28 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ setMobileOpen }) => {
         >
           <Radio className={`w-3.5 h-3.5 ${isLive ? "text-red-600 animate-pulse" : ""}`} />
           <span className="hidden sm:inline">{isLive ? "LIVE STREAM" : "SIMULASI"}</span>
+        </button>
+
+        {/* Audio Alarm Siren Toggle */}
+        <button
+          onClick={toggleAudioAlarm}
+          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+            audioAlarmEnabled
+              ? "bg-emerald-500/20 text-emerald-200 border-emerald-400/40 hover:bg-emerald-500/30"
+              : "bg-slate-800/40 text-slate-300 border-slate-600/40 hover:bg-slate-800/60"
+          }`}
+          title={
+            audioAlarmEnabled
+              ? "Sirene Alarm K3: AKTIF (Klik untuk membisukan)"
+              : "Sirene Alarm K3: BISU / MUTE (Klik untuk mengaktifkan)"
+          }
+        >
+          {audioAlarmEnabled ? (
+            <Volume2 className="w-3.5 h-3.5 text-emerald-300 animate-pulse" />
+          ) : (
+            <VolumeX className="w-3.5 h-3.5 text-slate-400" />
+          )}
+          <span className="hidden md:inline">{audioAlarmEnabled ? "Sirene ON" : "MUTE"}</span>
         </button>
 
         {/* Google Drive Interactive Action */}

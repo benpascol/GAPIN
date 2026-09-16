@@ -38,6 +38,58 @@ interface TelemetryContextType {
   resolveAlert: (id: string, operatorNote?: string) => void;
   addAlert: (alert: Omit<AlertItem, "id">) => void;
   sendDownlinkCommand: (command: string, params?: any) => Promise<boolean>;
+  audioAlarmEnabled: boolean;
+  toggleAudioAlarm: () => void;
+  playAlarmSound: (severity?: "critical" | "warning") => void;
+}
+
+// Synthetic Web Audio API Chime & Emergency Siren (100% Offline & Pure Native)
+export function playSyntheticAlarm(severity: "critical" | "warning" = "critical") {
+  if (typeof window === "undefined") return;
+  try {
+    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+
+    if (severity === "critical") {
+      // Industrial Two-Tone Emergency Siren: 880Hz then 660Hz pulse
+      const playTone = (freq: number, start: number, duration: number) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime + start);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + start + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + start);
+        osc.stop(ctx.currentTime + start + duration);
+      };
+
+      playTone(880, 0, 0.22);
+      playTone(660, 0.24, 0.22);
+      playTone(880, 0.48, 0.3);
+    } else {
+      // Warning Chime: Clean double chime 523Hz (C5) & 659Hz (E5)
+      const playChime = (freq: number, start: number, duration: number) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+        gain.gain.setValueAtTime(0.1, ctx.currentTime + start);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + start);
+        osc.stop(ctx.currentTime + start + duration);
+      };
+
+      playChime(523.25, 0, 0.18);
+      playChime(659.25, 0.16, 0.28);
+    }
+  } catch (err) {
+    console.warn("[WebAudio] Audio playback blocked or unavailable:", err);
+  }
 }
 
 const TelemetryContext = createContext<TelemetryContextType | undefined>(undefined);
@@ -82,6 +134,38 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       status: "resolved",
     },
   ]);
+
+  // Audio Alarm Siren State (K3 Alerts)
+  const [audioAlarmEnabled, setAudioAlarmEnabled] = useState<boolean>(true);
+
+  // Load audio alarm preference from localStorage
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("gapin_audio_alarm_enabled");
+      if (saved !== null) {
+        setAudioAlarmEnabled(saved === "true");
+      }
+    } catch {}
+  }, []);
+
+  const toggleAudioAlarm = () => {
+    setAudioAlarmEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("gapin_audio_alarm_enabled", String(next));
+      } catch {}
+      if (next) {
+        playSyntheticAlarm("warning"); // feedback chime
+      }
+      return next;
+    });
+  };
+
+  const playAlarmSound = (severity: "critical" | "warning" = "critical") => {
+    if (audioAlarmEnabled) {
+      playSyntheticAlarm(severity);
+    }
+  };
 
   // Initialize initial history & GDrive status
   useEffect(() => {
@@ -245,6 +329,9 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const addAlert = (alert: Omit<AlertItem, "id">) => {
     const id = `ALT-${Date.now().toString().slice(-4)}`;
     setAlerts((prev) => [{ id, ...alert }, ...prev]);
+    if (alert.severity === "critical" || alert.severity === "warning") {
+      playAlarmSound(alert.severity);
+    }
   };
 
   const sendDownlinkCommand = async (command: string, params?: any): Promise<boolean> => {
@@ -292,6 +379,9 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         resolveAlert,
         addAlert,
         sendDownlinkCommand,
+        audioAlarmEnabled,
+        toggleAudioAlarm,
+        playAlarmSound,
       }}
     >
       {children}

@@ -18,10 +18,22 @@ import {
   UserCheck,
   Check,
   Printer,
+  Volume2,
+  VolumeX,
+  BellRing,
 } from "lucide-react";
 
 export default function AlertPage() {
-  const { alerts, resolveAlert, dismissAlert, selectedGardu, currentData } = useTelemetry();
+  const {
+    alerts,
+    resolveAlert,
+    dismissAlert,
+    selectedGardu,
+    currentData,
+    audioAlarmEnabled,
+    toggleAudioAlarm,
+    playAlarmSound,
+  } = useTelemetry();
 
   const [filterSeverity, setFilterSeverity] = useState<string>("ALL");
   const [filterStatus, setFilterStatus] = useState<string>("ALL");
@@ -211,6 +223,40 @@ export default function AlertPage() {
               <option value="investigating">Sedang Diinvestigasi</option>
               <option value="resolved">Telah Selesai</option>
             </select>
+          </div>
+
+          {/* Audio Alarm Test & Mute Controls */}
+          <div className="flex items-center gap-2 pl-2 border-l border-sky-200">
+            <button
+              type="button"
+              onClick={() => playAlarmSound("critical")}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold border border-rose-200 text-xs shadow-xs transition-colors"
+              title="Bunyikan simulasi sirene bahaya K3 (Web Audio API)"
+            >
+              <BellRing className="w-3.5 h-3.5 text-rose-600 animate-bounce" />
+              <span>Tes Sirene</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleAudioAlarm}
+              className={`p-1.5 rounded-xl border text-xs transition-all ${
+                audioAlarmEnabled
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100 shadow-xs"
+                  : "bg-slate-100 text-slate-500 border-slate-300 hover:bg-slate-200"
+              }`}
+              title={
+                audioAlarmEnabled
+                  ? "Sirene Alarm Otomatis AKTIF (Klik untuk membisukan)"
+                  : "Sirene Alarm DIBISUKAN / MUTE (Klik untuk mengaktifkan)"
+              }
+            >
+              {audioAlarmEnabled ? (
+                <Volume2 className="w-4 h-4 text-emerald-600" />
+              ) : (
+                <VolumeX className="w-4 h-4 text-slate-500" />
+              )}
+            </button>
           </div>
         </div>
       </div>
