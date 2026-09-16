@@ -81,20 +81,73 @@ async function handleOAuthCallback(code) {
   return tokens;
 }
 
+const { Readable } = require('stream');
+
 // Fetch Files in GDrive Folder
 async function listDriveFiles() {
   if (!isAuthenticated || !oauth2Client) {
     throw new Error('Google Drive is not authenticated. Please log in first via /api/auth/google/login');
   }
 
-  const drive = google.drive({ version: 'v3', auth: oauth2Client });
-  const response = await drive.files.list({
-    q: `'${GDRIVE_FOLDER_ID}' in parents and trashed = false`,
-    fields: 'files(id, name, mimeType, createdTime, modifiedTime, size)',
-    pageSize: 50
-  });
+  try {
+    const drive = google.drive({ version: 'v3', auth: oauth2Client });
+    const response = await drive.files.list({
+      q: `'${GDRIVE_FOLDER_ID}' in parents and trashed = false`,
+      fields: 'files(id, name, mimeType, createdTime, modifiedTime, size, webViewLink)',
+      pageSize: 50
+    });
 
-  return response.data.files || [];
+    return response.data.files || [];
+  } catch (err) {
+    if (err.message && (err.message.includes('invalid_grant') || err.message.includes('No refresh token'))) {
+      isAuthenticated = false;
+    }
+    throw err;
+  }
+}
+
+// Upload Telemetry Backup snapshot to GDrive Folder
+async function uploadBackupToDrive(records = []) {
+  if (!isAuthenticated || !oauth2Client) {
+    throw new Error('Google Drive is not authenticated. Please log in first via /api/auth/google/login');
+  }
+
+  try {
+    const drive = google.drive({ version: 'v3', auth: oauth2Client });
+    const timestampStr = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const filename = `GAPIN_Telemetry_Backup_${timestampStr}.json`;
+
+    const payload = {
+      backupDate: new Date().toISOString(),
+      system: 'GAPIN PLN UP3 Mojokerto - Telemetry Edge Server',
+      folderId: GDRIVE_FOLDER_ID,
+      recordCount: records.length,
+      records: records
+    };
+
+    const media = {
+      mimeType: 'application/json',
+      body: Readable.from([JSON.stringify(payload, null, 2)])
+    };
+
+    const response = await drive.files.create({
+      requestBody: {
+        name: filename,
+        parents: [GDRIVE_FOLDER_ID],
+        mimeType: 'application/json'
+      },
+      media: media,
+      fields: 'id, name, webViewLink, createdTime, size'
+    });
+
+    console.log(`☁️ Telemetry backup uploaded to Google Drive: ${response.data.name} (ID: ${response.data.id})`);
+    return response.data;
+  } catch (err) {
+    if (err.message && (err.message.includes('invalid_grant') || err.message.includes('No refresh token'))) {
+      isAuthenticated = false;
+    }
+    throw err;
+  }
 }
 
 // Sync Telemetry Data from CSV or JSON files inside GDrive folder
@@ -110,16 +163,21 @@ async function syncTelemetryFromDrive() {
       if (file.name.endsWith('.json') || file.mimeType === 'application/json') {
         const fileContent = await drive.files.get({ fileId: file.id, alt: 'media' }, { responseType: 'text' });
         const parsed = JSON.parse(fileContent.data);
-        const dataArr = Array.isArray(parsed) ? parsed : [parsed];
+        const dataArr = Array.isArray(parsed) ? parsed : (parsed.records || [parsed]);
 
         for (const item of dataArr) {
-          await saveTelemetry(item);
-          syncedCount++;
+          if (item && item.gardu_id) {
+            await saveTelemetry(item);
+            syncedCount++;
+          }
         }
       }
     }
     return { success: true, syncedRecords: syncedCount, totalFiles: files.length };
   } catch (err) {
+    if (err.message && (err.message.includes('invalid_grant') || err.message.includes('No refresh token'))) {
+      isAuthenticated = false;
+    }
     console.error('❌ GDrive Sync Error:', err.message);
     throw err;
   }
@@ -140,6 +198,8 @@ module.exports = {
   getAuthUrl,
   handleOAuthCallback,
   listDriveFiles,
+  uploadBackupToDrive,
   syncTelemetryFromDrive,
   getGDriveStatus
 };
+

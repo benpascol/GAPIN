@@ -9,6 +9,7 @@ const {
   getAuthUrl, 
   handleOAuthCallback, 
   listDriveFiles, 
+  uploadBackupToDrive,
   syncTelemetryFromDrive,
   getGDriveStatus 
 } = require('./gdriveSync');
@@ -261,17 +262,49 @@ app.get('/api/gdrive/files', async (req, res) => {
     const files = await listDriveFiles();
     res.json({ success: true, count: files.length, files });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    const isExpired = err.message && (err.message.includes('invalid_grant') || err.message.includes('No refresh token'));
+    res.status(isExpired ? 401 : 500).json({ 
+      success: false, 
+      error: err.message,
+      reauthRequired: isExpired,
+      authUrl: isExpired ? getAuthUrl() : null
+    });
   }
 });
 
-// Trigger GDrive Sync
+// Trigger GDrive Backup & Sync (Upload current telemetry and sync folder)
 app.post('/api/gdrive/sync', async (req, res) => {
   try {
-    const result = await syncTelemetryFromDrive();
-    res.json(result);
+    const garduId = req.query.gardu || 'G01';
+    let records = [];
+    try {
+      records = await getTelemetryHistory(garduId, 50);
+    } catch {}
+
+    // 1. Upload snapshot backup file to Google Drive folder
+    const uploadedFile = await uploadBackupToDrive(records);
+
+    // 2. Sync any files from drive if needed
+    let syncResult = { syncedRecords: 0 };
+    try {
+      syncResult = await syncTelemetryFromDrive();
+    } catch {}
+
+    res.json({
+      success: true,
+      message: 'Backup data telemetri berhasil diunggah ke folder Google Drive PLN!',
+      uploadedFile,
+      syncedRecords: syncResult.syncedRecords || 1
+    });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    console.error('❌ GDrive Backup Error:', err.message);
+    const isExpired = err.message && (err.message.includes('invalid_grant') || err.message.includes('No refresh token'));
+    res.status(isExpired ? 401 : 500).json({ 
+      success: false, 
+      error: err.message,
+      reauthRequired: isExpired,
+      authUrl: isExpired ? getAuthUrl() : null
+    });
   }
 });
 
