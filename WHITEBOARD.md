@@ -19,6 +19,7 @@
 > 13. Restorasi Tema Korporat PLN & Rebrand Telkomsel SIMPATI: Mengembalikan 100% Bright PLN Corporate Light Theme (putih bersih, biru PLN, aksen kuning petir) di seluruh halaman modular, meniadakan warning remote Google Fonts Geist (beralih ke native system font stack), merebrand seluruh telemetri seluler ke Telkomsel SIMPATI IoT (APN `telkomsel`), dan menyematkan tombol interaktif "Backup ke Google Drive" (TopNavbar & Halaman Laporan) yang terhubung ke backend Express Port 5000. *(Status: ACHIEVED - Pascol [15-09-2026])*
 > 14. Persistensi Logbook Shift Digital & Sirene Audio K3 Web Audio API: Menambahkan persistensi data offline `localStorage` pada formulir buku jurnal shift operator (`/laporan`), status auto-save realtime dengan indikator visual, tombol reset ke format standar, serta sirene bahaya K3 sintetik native (Web Audio API dual-tone industrial siren 880Hz/660Hz untuk alarm kritikal & chime ganda 523Hz/659Hz untuk peringatan) dengan tombol kontrol mute di TopNavbar dan halaman `/alert`. Lulus uji Next.js build 100% tanpa error. *(Status: ACHIEVED - Pascol [16-09-2026])*
 > 15. Backup Telemetri Google Drive & Penanganan Token Kedaluwarsa: Mengimplementasikan modul ekspor snapshot data time-series SQLite ke berkas JSON dan mengunggahnya langsung ke folder Google Drive resmi PLN (`1lr9HOt5hEE1XbVNYnJ3Yavnl7vgeJhVW`) via Google Drive API v3 (`gdriveSync.js`). Menambahkan deteksi dan penanganan aman untuk masa kedaluwarsa refresh token (`invalid_grant`), sehingga sistem merespons status HTTP 401 dan menyediakan link otorisasi ulang tanpa menyebabkan server crash. *(Status: ACHIEVED - Pascol [16-09-2026])*
+> 16. Integrasi Penuh Backend Ingestion & Riwayat Database ke WebApp: Berhasil menyelaraskan parser payload JSON ESP32 di `mqttCollector.js` (pemetaan `ts_t` suhu fasa S, `amb` suhu ruang, kalkulasi unbalance NEMA otomatis, dan skor kesehatan), menghubungkan `TelemetryContext.tsx` di WebApp untuk menarik riwayat nyata time-series dari `/api/telemetry/history` database SQLite, serta memvalidasi alur *end-to-end* menggunakan simulator MQTT (`Code/Firmware/simulator.js`) dengan verifikasi pencatatan 9 record telemetri live di database. *(Status: ACHIEVED - Pascol [16-09-2026])*
 
 ### 🚀 Immediate Action Plan (3 Prioritas Kerja Terstruktur):
 
@@ -30,6 +31,7 @@
 5. ✅ **Restorasi Tema & Rebrand Telkomsel SIMPATI:** Mengembalikan nuansa terang korporat PLN, heningkan log terminal dari warning font Google, serta integrasi tombol Backup Google Drive.
 6. ✅ **Logbook Persistence & Audio Siren K3:** Auto-save shift logbook per-gardu dan sirene peringatan bahaya native Web Audio API.
 7. ✅ **Google Drive Telemetry Backup & Resilient Token Renewal:** Modul upload snapshot telemetri ke Google Drive Folder ID resmi PLN dan auto-handling token expired.
+8. ✅ **End-to-End Real Ingestion Loop:** Alur ESP32 MQTT $\to$ `mqttCollector.js` $\to$ SQLite `gardu_telemetry` $\to$ Express `/api/telemetry/history` $\to$ WebApp Recharts terverifikasi aktif 100%.
 
 #### 🔹 Prioritas 2 (Hardware & Meja Uji) - [IN PROGRESS]:
 1. **Inspeksi Sensor Fasa S (`0x5B`):** Lakukan *Swap Test* (tukar posisi colokan dengan Sensor T `0x5C`) untuk memastikan apakah kendala ada di kabel jumper breadboard kolom 30/31 atau alamat EEPROM sensor yang masih `0x5A`.
@@ -46,6 +48,11 @@
 
 # 💡 Section 2: Ideas to Discuss
 *Log ide abadi. Jangan pernah menghapus ide di section ini. Gunakan sebagai arsip evolusi pemikiran tim.*
+
+### [Status: SELESAI] Integrasi Penuh Backend MQTT Ingestion & Riwayat Database ke WebApp (1 Atomic Commit)
+- **Tanggal & Inisiator:** `[16-09-2026]` - Pascol & Agent
+- **Hasil & Keputusan:** **[SELESAI / 1 ATOMIC COMMIT MERGED KE DEVELOP]**
+  - **Commit `6075aca` (Real Ingestion Loop):** Menyelaraskan parsing JSON payload pendek ESP32 di `Code/backend/mqttCollector.js` lengkap dengan rumus NEMA unbalance rate otomatis dan logging detail. Menambahkan fungsi `mapDbRowToSnapshot` di `Code/webapp/src/lib/mqttMapper.ts` dan menghubungkan `TelemetryContext.tsx` untuk mengambil data riil dari endpoint `/api/telemetry/history` database SQLite. Diuji menggunakan `Code/Firmware/simulator.js` dan terbukti mencatat 9 paket telemetri live secara berurutan ke database.
 
 ### [Status: SELESAI] Backup Telemetri ke Google Drive & Penanganan Token OAuth2 (1 Atomic Commit)
 - **Tanggal & Inisiator:** `[16-09-2026]` - Pascol & Agent
