@@ -57,3 +57,31 @@ export function mapMqttPayloadToSnapshot(payload: MqttPayload) {
     isMqttLive: true
   };
 }
+
+export function mapDbRowToSnapshot(row: any) {
+  const d = row.timestamp ? new Date(row.timestamp) : new Date();
+  const timeStr = isNaN(d.getTime())
+    ? String(row.timestamp || "00:00:00").slice(-8)
+    : d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+  return {
+    time: timeStr,
+    vR: Number(row.v_r ?? 220.0),
+    vS: Number(row.v_s ?? 220.0),
+    vT: Number(row.v_t ?? 220.0),
+    iR: Number(row.i_r ?? 10.0),
+    iS: Number(row.i_s ?? 10.0),
+    iT: Number(row.i_t ?? 10.0),
+    tempRoom: Number(row.temp_room ?? 29.2),
+    tempCableR: Number(row.temp_cable_r ?? 35.0),
+    tempCableS: Number(row.temp_cable_s ?? 35.0),
+    tempCableT: Number(row.temp_cable_t ?? 35.0),
+    powerKW: Number(row.power_kw ?? 6.6),
+    unbalancePct: Number(row.unbalance_pct ?? 2.5),
+    anomalyScore: Number(row.anomaly_score ?? 0.05),
+    healthIndex: Number(row.health_index ?? 96),
+    csq: 24,
+    isMqttLive: true
+  };
+}
+

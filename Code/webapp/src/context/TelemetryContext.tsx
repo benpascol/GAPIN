@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useEffect, useState, useMemo } from "react";
 import mqtt from "mqtt";
 import { GARDU_LIST, generateTimeSeriesData } from "@/lib/mockData";
-import { mapMqttPayloadToSnapshot, MqttPayload } from "@/lib/mqttMapper";
+import { mapMqttPayloadToSnapshot, mapDbRowToSnapshot, MqttPayload } from "@/lib/mqttMapper";
 import { Gardu } from "@/components/HeaderPanel";
 
 const MQTT_BROKER_URL = "wss://broker.emqx.io:8084/mqtt";
@@ -167,11 +167,36 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }
   };
 
+  // Function to fetch historical telemetry from Backend Database
+  const fetchGarduHistory = async (garduId: string) => {
+    try {
+      const res = await fetch(`http://localhost:5000/api/telemetry/history?gardu=${garduId}&limit=30`);
+      if (res.ok) {
+        const json = await res.json();
+        if (json && json.success && Array.isArray(json.data) && json.data.length > 0) {
+          const mapped = json.data.map(mapDbRowToSnapshot);
+          setChartData(mapped);
+          const latest = mapped[mapped.length - 1];
+          setLatestMqttSnapshot(latest);
+          setLastUpdated(latest.time || new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+          return true;
+        }
+      }
+    } catch (err) {
+      console.warn("[TelemetryContext] Backend history not available, falling back to mock:", err);
+    }
+    return false;
+  };
+
   // Initialize initial history & GDrive status
   useEffect(() => {
-    setChartData(generateTimeSeriesData());
-    const now = new Date();
-    setLastUpdated(now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+    fetchGarduHistory(selectedGardu.id).then((hasData) => {
+      if (!hasData) {
+        setChartData(generateTimeSeriesData());
+        const now = new Date();
+        setLastUpdated(now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+      }
+    });
 
     fetch("http://localhost:5000/api/auth/google/status")
       .then((res) => res.json())
@@ -182,6 +207,15 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       })
       .catch(() => {});
   }, []);
+
+  // Refetch history when selectedGardu changes
+  useEffect(() => {
+    fetchGarduHistory(selectedGardu.id).then((hasData) => {
+      if (!hasData) {
+        setChartData(generateTimeSeriesData());
+      }
+    });
+  }, [selectedGardu.id]);
 
   // Persistent MQTT Connection
   useEffect(() => {
