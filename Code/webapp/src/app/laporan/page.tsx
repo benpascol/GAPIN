@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useTelemetry } from "@/context/TelemetryContext";
 import {
   exportDailyShiftReportPDF,
@@ -22,6 +22,8 @@ import {
   TrendingUp,
   CloudUpload,
   Loader2,
+  RotateCcw,
+  Save,
 } from "lucide-react";
 
 interface LogbookEntry {
@@ -31,6 +33,30 @@ interface LogbookEntry {
   category: "Inspeksi" | "Manuver" | "Anomali" | "Pemeliharaan";
   notes: string;
 }
+
+const DEFAULT_LOGS: LogbookEntry[] = [
+  {
+    id: "LOG-01",
+    time: "08:15:00",
+    operator: "Hariadi - Regu Yantek A",
+    category: "Inspeksi",
+    notes: "Inspeksi visual awal shift: Kondisi fisik trafo bersih, level oli normal, tidak ada rembesan pada gasket bushing.",
+  },
+  {
+    id: "LOG-02",
+    time: "11:30:20",
+    operator: "Rian Pratama",
+    category: "Manuver",
+    notes: "Pengecekan terminasi kabel jurusan 2 LV panel: Suhu sepatu kabel fasa R terukur 44.5°C dengan thermogun optik.",
+  },
+  {
+    id: "LOG-03",
+    time: "14:45:10",
+    operator: "Hariadi - Regu Yantek A",
+    category: "Pemeliharaan",
+    notes: "Pembersihan grounding busbar panel LV dan verifikasi tegangan fasa-netral stabil di 228V.",
+  },
+];
 
 export default function LaporanPage() {
   const { selectedGardu, currentData, chartData, gdriveConnected } = useTelemetry();
@@ -42,29 +68,34 @@ export default function LaporanPage() {
   const [gdriveSyncing, setGdriveSyncing] = useState(false);
   const [gdriveMessage, setGdriveMessage] = useState<string | null>(null);
 
-  const [logbookList, setLogbookList] = useState<LogbookEntry[]>([
-    {
-      id: "LOG-01",
-      time: "08:15:00",
-      operator: "Hariadi - Regu Yantek A",
-      category: "Inspeksi",
-      notes: "Inspeksi visual awal shift: Kondisi fisik trafo bersih, level oli normal, tidak ada rembesan pada gasket bushing.",
-    },
-    {
-      id: "LOG-02",
-      time: "11:30:20",
-      operator: "Rian Pratama",
-      category: "Manuver",
-      notes: "Pengecekan terminasi kabel jurusan 2 LV panel: Suhu sepatu kabel fasa R terukur 44.5°C dengan thermogun optik.",
-    },
-    {
-      id: "LOG-03",
-      time: "14:45:10",
-      operator: "Hariadi - Regu Yantek A",
-      category: "Pemeliharaan",
-      notes: "Pembersihan grounding busbar panel LV dan verifikasi tegangan fasa-netral stabil di 228V.",
-    },
-  ]);
+  const storageKey = `gapin_shift_logbook_${selectedGardu.id}`;
+  const [logbookList, setLogbookList] = useState<LogbookEntry[]>(DEFAULT_LOGS);
+
+  // Load from localStorage on mount and when selected gardu changes
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setLogbookList(parsed);
+          return;
+        }
+      }
+      setLogbookList(DEFAULT_LOGS);
+    } catch {
+      setLogbookList(DEFAULT_LOGS);
+    }
+  }, [storageKey]);
+
+  const saveLogs = (newLogs: LogbookEntry[]) => {
+    setLogbookList(newLogs);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(newLogs));
+    } catch (e) {
+      console.error("Failed to save logbook to localStorage:", e);
+    }
+  };
 
   const handleAddLog = (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,12 +109,17 @@ export default function LaporanPage() {
       notes: logNotes,
     };
 
-    setLogbookList([newLog, ...logbookList]);
+    saveLogs([newLog, ...logbookList]);
     setLogNotes("");
   };
 
   const handleDeleteLog = (id: string) => {
-    setLogbookList(logbookList.filter((l) => l.id !== id));
+    saveLogs(logbookList.filter((l) => l.id !== id));
+  };
+
+  const handleResetLogs = () => {
+    if (!confirm(`Reset seluruh buku jurnal shift ${selectedGardu.name} ke catatan awal?`)) return;
+    saveLogs(DEFAULT_LOGS);
   };
 
   const handleGDriveBackup = async () => {
@@ -288,9 +324,21 @@ export default function LaporanPage() {
                 Catatan kejadian harian, inspeksi gardu, dan manuver jaringan otomatis dicantumkan di PDF dinas.
               </p>
             </div>
-            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-[#004f87] border border-sky-200">
-              {logbookList.length} Catatan
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                <Save className="w-3 h-3" />
+                {logbookList.length} Catatan (Auto-Save)
+              </span>
+              <button
+                type="button"
+                onClick={handleResetLogs}
+                className="text-[10px] font-semibold text-slate-500 hover:text-[#004f87] hover:underline flex items-center gap-1 transition-colors"
+                title="Kembalikan ke catatan standar"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reset</span>
+              </button>
+            </div>
           </div>
 
           {/* New Entry Form */}
