@@ -18,6 +18,7 @@
 > 12. Arsitektur Left Sidebar & Multi-Page Next.js App Router: Sukses merombak dashboard monolitik menjadi arsitektur multi-page modular dengan Left Sidebar responsif (Desktop w-64 + Mobile slide drawer), koneksi MQTT persisten tanpa jeda (`TelemetryContext`), serta 5 rute dedicated: `/` (Overview), `/kalkulasi` (NEMA & IEEE Aging + Simulator What-If), `/peta-gis` (Fullscreen OpenStreetMap 10 Gardu UP3 Mojokerto + Rute Google Maps Yantek), `/hardware` (Indosat Cisco Jasper M2M Panel, Sensor Health Matrix & Downlink Remote), `/laporan` (Digital Shift Logbook & Analisis Beban WBP vs LWBP), dan `/alert` (Pusat Anomali K3 & Berita Acara PDF). Lulus build Next.js 16 (0 error, prerendered clean). *(Status: ACHIEVED - Pascol [14-09-2026])*
 > 13. Restorasi Tema Korporat PLN & Rebrand Telkomsel SIMPATI: Mengembalikan 100% Bright PLN Corporate Light Theme (putih bersih, biru PLN, aksen kuning petir) di seluruh halaman modular, meniadakan warning remote Google Fonts Geist (beralih ke native system font stack), merebrand seluruh telemetri seluler ke Telkomsel SIMPATI IoT (APN `telkomsel`), dan menyematkan tombol interaktif "Backup ke Google Drive" (TopNavbar & Halaman Laporan) yang terhubung ke backend Express Port 5000. *(Status: ACHIEVED - Pascol [15-09-2026])*
 > 14. Persistensi Logbook Shift Digital & Sirene Audio K3 Web Audio API: Menambahkan persistensi data offline `localStorage` pada formulir buku jurnal shift operator (`/laporan`), status auto-save realtime dengan indikator visual, tombol reset ke format standar, serta sirene bahaya K3 sintetik native (Web Audio API dual-tone industrial siren 880Hz/660Hz untuk alarm kritikal & chime ganda 523Hz/659Hz untuk peringatan) dengan tombol kontrol mute di TopNavbar dan halaman `/alert`. Lulus uji Next.js build 100% tanpa error. *(Status: ACHIEVED - Pascol [16-09-2026])*
+> 15. Backup Telemetri Google Drive & Penanganan Token Kedaluwarsa: Mengimplementasikan modul ekspor snapshot data time-series SQLite ke berkas JSON dan mengunggahnya langsung ke folder Google Drive resmi PLN (`1lr9HOt5hEE1XbVNYnJ3Yavnl7vgeJhVW`) via Google Drive API v3 (`gdriveSync.js`). Menambahkan deteksi dan penanganan aman untuk masa kedaluwarsa refresh token (`invalid_grant`), sehingga sistem merespons status HTTP 401 dan menyediakan link otorisasi ulang tanpa menyebabkan server crash. *(Status: ACHIEVED - Pascol [16-09-2026])*
 
 ### 🚀 Immediate Action Plan (3 Prioritas Kerja Terstruktur):
 
@@ -28,6 +29,7 @@
 4. ✅ **Enterprise Feature Suite & Mobile Responsiveness:** Alert Center K3, Peta GIS Leaflet, Ekspor PDF/CSV Resmi PLN, dan Tab Kalkulasi Teknik Elektro NEMA/IEEE berhasil diintegrasikan dengan kompilasi Next.js 100% clean.
 5. ✅ **Restorasi Tema & Rebrand Telkomsel SIMPATI:** Mengembalikan nuansa terang korporat PLN, heningkan log terminal dari warning font Google, serta integrasi tombol Backup Google Drive.
 6. ✅ **Logbook Persistence & Audio Siren K3:** Auto-save shift logbook per-gardu dan sirene peringatan bahaya native Web Audio API.
+7. ✅ **Google Drive Telemetry Backup & Resilient Token Renewal:** Modul upload snapshot telemetri ke Google Drive Folder ID resmi PLN dan auto-handling token expired.
 
 #### 🔹 Prioritas 2 (Hardware & Meja Uji) - [IN PROGRESS]:
 1. **Inspeksi Sensor Fasa S (`0x5B`):** Lakukan *Swap Test* (tukar posisi colokan dengan Sensor T `0x5C`) untuk memastikan apakah kendala ada di kabel jumper breadboard kolom 30/31 atau alamat EEPROM sensor yang masih `0x5A`.
@@ -44,6 +46,11 @@
 
 # 💡 Section 2: Ideas to Discuss
 *Log ide abadi. Jangan pernah menghapus ide di section ini. Gunakan sebagai arsip evolusi pemikiran tim.*
+
+### [Status: SELESAI] Backup Telemetri ke Google Drive & Penanganan Token OAuth2 (1 Atomic Commit)
+- **Tanggal & Inisiator:** `[16-09-2026]` - Pascol & Agent
+- **Hasil & Keputusan:** **[SELESAI / 1 ATOMIC COMMIT MERGED KE DEVELOP]**
+  - **Commit `d22f303` (Google Drive Upload & Token Handling):** Menambahkan fungsi `uploadBackupToDrive` berbasis `drive.files.create` dengan stream `Readable` di `Code/backend/gdriveSync.js`, memperbarui endpoint `POST /api/gdrive/sync` di `server.js` untuk mengunggah snapshot riwayat telemetri gardu ke Google Drive, serta menambahkan penanganan anggun terhadap token expired (`invalid_grant`) dengan status 401 dan link re-auth.
 
 ### [Status: SELESAI] Persistensi Logbook Shift Digital & Sirene Bahaya Audio K3 Web Audio API (2 Atomic Commits)
 - **Tanggal & Inisiator:** `[16-09-2026]` - Pascol & Agent
