@@ -35,10 +35,12 @@
 6. ✅ **Downlink Remote Control:** Standarisasi dual-topic `cmd` & `command`, normalisasi target ID gardu, tombol aksi Reset Sirine/Alarm, Sync RTC, dan Remote Reboot Node pada `/hardware`. *(Status: SELESAI - Commit `0377021`)*
 
 #### 🔹 FASE 2: Bundling Update Firmware ESP32 (1 Kali Edit, 1 Kali Compile, 1 Kali Flash)
-7. ⏳ **Bundling Update Firmware ESP32 (`main.cpp`):**
-   - **RTC DS3231:** Sinkronisasi waktu BTS 4G / NTP $\leftrightarrow$ DS3231 untuk ketahanan waktu offline.
+7. ✅ **Bundling Update Firmware ESP32 (`main.cpp`):**
+   - **Smart Power-On Modem A7670C:** Pengecekan handshake `AT` sebelum pulsa PWRKEY agar modem yang sudah aktif tidak mati saat tombol EN/Reset ditekan.
+   - **RTC DS3231 Driver Native I2C:** Sinkronisasi otomatis waktu jaringan BTS 4G (`AT+CCLK?`) $\leftrightarrow$ chip RTC DS3231 (`0x68`), fallback pembacaan waktu offline, dan pengiriman flag `"rtc": 1`.
    - **Detail Status Modbus RS-485:** Menyematkan field `"mb": resVolt` ke payload JSON telemetri.
-   - **Downlink Remote Control:** Mendaftarkan subscriber `AT+CMQTTSUB` pada topik `gapin/gardu/G01/cmd` untuk eksekusi remote reboot (`ESP.restart()`), alarm reset, dan interval update.
+   - **Downlink Remote Control:** Mendaftarkan subscriber `AT+CMQTTSUB` pada topik `gapin/gardu/G01/cmd`, eksekusi remote reboot (`ESP.restart()`), mute alarm, dan interval update dinamis.
+   - *(Status: SELESAI - Commit `ed0a510`, Lulus Kompilasi PlatformIO 100% SUCCESS, Flash 25.0%, RAM 6.9%)*
 
 ---
 
