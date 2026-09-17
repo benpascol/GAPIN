@@ -6,6 +6,7 @@ import {
   calculateNemaUnbalance,
   calculateTransformerAging,
   calculateTechnicalLosses,
+  calculateNeutralVector,
 } from "@/lib/electricalFormulas";
 import {
   Calculator,
@@ -65,6 +66,11 @@ export default function KalkulasiPage() {
 
   const losses = useMemo(
     () => calculateTechnicalLosses(activeIR, activeIS, activeIT),
+    [activeIR, activeIS, activeIT]
+  );
+
+  const neutral = useMemo(
+    () => calculateNeutralVector(activeIR, activeIS, activeIT, 150),
     [activeIR, activeIS, activeIT]
   );
 
@@ -421,8 +427,16 @@ export default function KalkulasiPage() {
                 <TrendingDown className="w-5 h-5 text-rose-500" />
                 <span className="font-bold text-[#004f87] text-sm">Susut Netral & Finansial</span>
               </div>
-              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-sky-50 text-[#004f87] border border-sky-200">
-                SPLN D3.002
+              <span
+                className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded border ${
+                  neutral.status === "AMAN"
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-300"
+                    : neutral.status === "WASPADA"
+                    ? "bg-amber-50 text-amber-700 border-amber-300"
+                    : "bg-rose-50 text-rose-700 border-rose-300"
+                }`}
+              >
+                NETRAL: {neutral.status}
               </span>
             </div>
 
@@ -432,8 +446,8 @@ export default function KalkulasiPage() {
                 <div className="text-2xl font-black font-mono text-rose-600 mt-1">
                   {losses.neutralCurrent} A
                 </div>
-                <span className="inline-block mt-1 text-[10px] text-slate-500">
-                  Rugi Panas Kabel
+                <span className="inline-block mt-1 text-[10px] text-slate-500 font-mono">
+                  Beban KHA: {neutral.capacityLoadingPct}% / 150A
                 </span>
               </div>
 
@@ -468,8 +482,13 @@ export default function KalkulasiPage() {
             </div>
           </div>
 
-          <div className="mt-4 p-2.5 rounded-xl bg-sky-50 text-[11px] text-slate-700 border border-sky-200">
-            Rumus: <code className="text-rose-700 font-bold font-mono">P_loss = I_N² × R_N (Susut Distribusi)</code>
+          <div className="mt-4 space-y-1.5">
+            <div className="p-2.5 rounded-xl bg-sky-50 text-[11px] text-slate-700 border border-sky-200">
+              Vektoral Kirchhoff: <code className="text-rose-700 font-bold font-mono">I_N = √(I_R² + I_S² + I_T² - (I_R·I_S + I_S·I_T + I_T·I_R))</code>
+            </div>
+            <div className="p-2 rounded-lg bg-slate-50 text-[10px] text-slate-600 border border-slate-200 leading-tight">
+              <strong>Info:</strong> Kwh meter tidak membaca netral langsung. Dihitung secara vektoral untuk membandingkan kapasitas kawat netral (KHA LVTC 50mm² = 150A) & evaluasi susut distribusi <code className="text-rose-600 font-mono">P_loss = I_N² × R_N</code>.
+            </div>
           </div>
         </div>
       </div>
