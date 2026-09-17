@@ -17,6 +17,7 @@ import {
   CheckCircle2,
   Activity,
   Terminal,
+  BellOff,
 } from "lucide-react";
 
 export default function HardwarePage() {
@@ -26,7 +27,7 @@ export default function HardwarePage() {
   const [consoleLogs, setConsoleLogs] = useState<string[]>([
     `[${new Date().toLocaleTimeString("id-ID")}] System initialized. Node ${selectedGardu.id} telemetry stream ACTIVE.`,
     `[${new Date().toLocaleTimeString("id-ID")}] Telkomsel SIMPATI IoT Session registered on APN telkomsel`,
-    `[${new Date().toLocaleTimeString("id-ID")}] Modbus RTU RS-485 bus polled 3x PZEM-004T devices: 0 errors`,
+    `[${new Date().toLocaleTimeString("id-ID")}] Modbus RTU RS-485 bus polled Fort FCN3000 KWh Meter: 0 errors`,
   ]);
   const [isSending, setIsSending] = useState(false);
 
@@ -37,12 +38,25 @@ export default function HardwarePage() {
   const handleRestart = async () => {
     if (!confirm(`Apakah Anda yakin ingin mengirim sinyal RESTART ke Node ${selectedGardu.name}?`)) return;
     setIsSending(true);
-    addLog(`Mengirim remote downlink command: RESTART ke topic gapin/gardu/${selectedGardu.id}/cmd...`);
+    const targetId = selectedGardu.id.includes("001") || selectedGardu.id === "G01" ? "G01" : selectedGardu.id;
+    addLog(`Mengirim remote downlink: RESTART ke topic gapin/gardu/${targetId}/cmd...`);
     const success = await sendDownlinkCommand("RESTART");
     if (success) {
-      addLog(`Command RESTART berhasil dipublish ke broker EMQX Cloud. Menunggu ACK ESP32...`);
+      addLog(`Command RESTART berhasil dipublish ke broker EMQX Cloud. ESP32 sedang reboot (~15s)...`);
     } else {
-      addLog(`Gagal mengirim command RESTART. Periksa status broker MQTT.`);
+      addLog(`Gagal mengirim command RESTART. Periksa koneksi broker MQTT.`);
+    }
+    setIsSending(false);
+  };
+
+  const handleResetAlarm = async () => {
+    setIsSending(true);
+    addLog(`Mengirim remote downlink command: RESET_ALARM ke node ${selectedGardu.id}...`);
+    const success = await sendDownlinkCommand("RESET_ALARM");
+    if (success) {
+      addLog(`Command RESET_ALARM terkirim. Sirine/buzzer lapangan di-mute dan status latch dinetralkan.`);
+    } else {
+      addLog(`Gagal mengirim command RESET_ALARM. Periksa koneksi broker.`);
     }
     setIsSending(false);
   };
@@ -330,24 +344,35 @@ export default function HardwarePage() {
                 </div>
               </div>
 
-              {/* Action Buttons Row */}
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={handleSyncRTC}
-                  disabled={isSending}
-                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#004f87] text-xs font-bold border border-sky-200 transition-colors shadow-sm"
-                >
-                  <Clock className="w-3.5 h-3.5 text-[#005a9c]" />
-                  <span>Sync Jam RTC</span>
-                </button>
+              {/* Action Buttons Grid */}
+              <div className="space-y-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={handleSyncRTC}
+                    disabled={isSending}
+                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#004f87] text-xs font-bold border border-sky-200 transition-colors shadow-sm disabled:opacity-60"
+                  >
+                    <Clock className="w-3.5 h-3.5 text-[#005a9c]" />
+                    <span>Sync Jam RTC</span>
+                  </button>
+
+                  <button
+                    onClick={handleResetAlarm}
+                    disabled={isSending}
+                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition-colors shadow-sm disabled:opacity-60"
+                  >
+                    <BellOff className="w-3.5 h-3.5 text-amber-600" />
+                    <span>Reset Sirine</span>
+                  </button>
+                </div>
 
                 <button
                   onClick={handleRestart}
                   disabled={isSending}
-                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 transition-colors shadow-sm"
+                  className="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 transition-colors shadow-sm disabled:opacity-60"
                 >
                   <RefreshCw className="w-3.5 h-3.5 text-rose-600" />
-                  <span>Restart Node</span>
+                  <span>Restart Remote Node (ESP32)</span>
                 </button>
               </div>
             </div>

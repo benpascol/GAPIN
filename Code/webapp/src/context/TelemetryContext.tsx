@@ -391,20 +391,25 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       console.warn("[TelemetryContext] Cannot send command, MQTT not connected.");
       return false;
     }
-    const topic = `gapin/gardu/${selectedGardu.id}/cmd`;
+    const targetId = selectedGardu.id.includes("001") || selectedGardu.id === "G01" ? "G01" : selectedGardu.id;
+    const topicCmd = `gapin/gardu/${targetId}/cmd`;
     const payload = JSON.stringify({
       cmd: command,
+      command: command,
+      gardu: targetId,
       params: params || {},
+      ts: Math.floor(Date.now() / 1000),
       timestamp: new Date().toISOString(),
     });
 
     return new Promise((resolve) => {
-      clientInstance.publish(topic, payload, { qos: 1 }, (err) => {
+      clientInstance.publish(topicCmd, payload, { qos: 1 }, (err) => {
         if (err) {
           console.error("[TelemetryContext] Downlink command failed:", err);
           resolve(false);
         } else {
-          console.log(`[TelemetryContext] Published command to ${topic}:`, payload);
+          console.log(`[TelemetryContext] Published command to ${topicCmd}:`, payload);
+          clientInstance.publish(`gapin/gardu/${targetId}/command`, payload, { qos: 1 });
           resolve(true);
         }
       });
