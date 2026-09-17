@@ -40,26 +40,42 @@ export default function OverviewGridCards({
   const [showEquationDetails, setShowEquationDetails] = useState<boolean>(false);
 
   // Safe fallback values from snapshot
-  const vR = Number(currentSnapshot?.vR) || 228.4;
-  const vS = Number(currentSnapshot?.vS) || 227.1;
-  const vT = Number(currentSnapshot?.vT) || 229.2;
-  const iR = Number(currentSnapshot?.iR) || 54.2;
-  const iS = Number(currentSnapshot?.iS) || 48.6;
-  const iT = Number(currentSnapshot?.iT) || 62.1;
-  const tempR = Number(currentSnapshot?.tempCableR) || 45.2;
-  const tempS = Number(currentSnapshot?.tempCableS) || 43.8;
-  const tempT = Number(currentSnapshot?.tempCableT) || 47.9;
-  const tempRoom = Number(currentSnapshot?.tempRoom) || 32.1;
-  const powerKW = Number(currentSnapshot?.powerKW) || 37.8;
-  const anomalyScore = Number(currentSnapshot?.anomalyScore) || 0.12;
+  const vR = currentSnapshot?.vR !== undefined ? Number(currentSnapshot.vR) : 0.0;
+  const vS = currentSnapshot?.vS !== undefined ? Number(currentSnapshot.vS) : 0.0;
+  const vT = currentSnapshot?.vT !== undefined ? Number(currentSnapshot.vT) : 0.0;
+  const iR = currentSnapshot?.iR !== undefined ? Number(currentSnapshot.iR) : 0.0;
+  const iS = currentSnapshot?.iS !== undefined ? Number(currentSnapshot.iS) : 0.0;
+  const iT = currentSnapshot?.iT !== undefined ? Number(currentSnapshot.iT) : 0.0;
+  const tempR = currentSnapshot?.tempCableR !== undefined ? Number(currentSnapshot.tempCableR) : 28.0;
+  const tempS = currentSnapshot?.tempCableS !== undefined ? Number(currentSnapshot.tempCableS) : 28.0;
+  const tempT = currentSnapshot?.tempCableT !== undefined ? Number(currentSnapshot.tempCableT) : 28.0;
+  const tempRoom = currentSnapshot?.tempRoom !== undefined ? Number(currentSnapshot.tempRoom) : 27.0;
+  const powerKW = currentSnapshot?.powerKW !== undefined ? Number(currentSnapshot.powerKW) : 0.0;
+  const anomalyScore = currentSnapshot?.anomalyScore !== undefined ? Number(currentSnapshot.anomalyScore) : 0.05;
+
+  // Active phases detection for bench test support
+  const activeVoltages = [vR, vS, vT].filter((v) => v >= 10.0);
+  const isBenchSinglePhase = activeVoltages.length > 0 && activeVoltages.length < 3;
 
   // Electrical engineering calculations
   const neutral = useMemo(() => calculateNeutralVector(iR, iS, iT, 150), [iR, iS, iT]);
   const losses = useMemo(() => calculateTechnicalLosses(iR, iS, iT), [iR, iS, iT]);
-  const unbalance = useMemo(
-    () => calculateNemaUnbalance(vR, vS, vT, iR, iS, iT),
-    [vR, vS, vT, iR, iS, iT]
-  );
+  const unbalance = useMemo(() => {
+    if (isBenchSinglePhase) {
+      const avg = +(activeVoltages.reduce((a, b) => a + b, 0) / activeVoltages.length).toFixed(1);
+      return {
+        vAvg: avg,
+        maxVDev: 0.0,
+        vur: 0.0,
+        vStatus: "NORMAL" as const,
+        iAvg: +(iR.toFixed(1)),
+        maxIDev: 0.0,
+        cur: 0.0,
+        iStatus: "NORMAL" as const,
+      };
+    }
+    return calculateNemaUnbalance(vR, vS, vT, iR, iS, iT);
+  }, [vR, vS, vT, iR, iS, iT, isBenchSinglePhase, activeVoltages]);
 
   // Thermal analysis
   const maxCableTemp = Math.max(tempR, tempS, tempT);
@@ -101,12 +117,14 @@ export default function OverviewGridCards({
               </div>
               <span
                 className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                  unbalance.vStatus === "NORMAL"
+                  isBenchSinglePhase
+                    ? "bg-sky-50 text-sky-700 border-sky-300"
+                    : unbalance.vStatus === "NORMAL"
                     ? "bg-emerald-50 text-emerald-700 border-emerald-300"
                     : "bg-amber-50 text-amber-700 border-amber-300"
                 }`}
               >
-                {unbalance.vStatus === "NORMAL" ? "SPLN NORMAL" : "PERHATIAN"}
+                {isBenchSinglePhase ? "1-FASA AKTIF" : (unbalance.vStatus === "NORMAL" ? "SPLN NORMAL" : "PERHATIAN")}
               </span>
             </div>
 
@@ -118,13 +136,26 @@ export default function OverviewGridCards({
                   <span className="w-2 h-2 rounded-full bg-red-600"></span>
                   <span>FASA R</span>
                 </div>
-                <div className="text-xl sm:text-2xl font-black font-mono text-slate-900">
-                  {vR}
-                  <span className="text-[11px] font-normal text-slate-500 ml-0.5">V</span>
-                </div>
-                <div className="text-[10px] text-slate-500 mt-0.5 font-mono">
-                  {vR >= 220 ? `+${(vR - 220).toFixed(1)}V` : `${(vR - 220).toFixed(1)}V`}
-                </div>
+                {vR >= 10.0 ? (
+                  <>
+                    <div className="text-xl sm:text-2xl font-black font-mono text-slate-900">
+                      {vR.toFixed(1)}
+                      <span className="text-[11px] font-normal text-slate-500 ml-0.5">V</span>
+                    </div>
+                    <div className="text-[10px] text-slate-500 mt-0.5 font-mono">
+                      {vR >= 220 ? `+${(vR - 220).toFixed(1)}V` : `${(vR - 220).toFixed(1)}V`}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-xl sm:text-2xl font-black font-mono text-slate-400">
+                      -
+                    </div>
+                    <div className="text-[10px] text-slate-400 mt-0.5 font-medium">
+                      Standby
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Fasa S */}
@@ -133,13 +164,26 @@ export default function OverviewGridCards({
                   <span className="w-2 h-2 rounded-full bg-amber-500"></span>
                   <span>FASA S</span>
                 </div>
-                <div className="text-xl sm:text-2xl font-black font-mono text-slate-900">
-                  {vS}
-                  <span className="text-[11px] font-normal text-slate-500 ml-0.5">V</span>
-                </div>
-                <div className="text-[10px] text-slate-500 mt-0.5 font-mono">
-                  {vS >= 220 ? `+${(vS - 220).toFixed(1)}V` : `${(vS - 220).toFixed(1)}V`}
-                </div>
+                {vS >= 10.0 ? (
+                  <>
+                    <div className="text-xl sm:text-2xl font-black font-mono text-slate-900">
+                      {vS.toFixed(1)}
+                      <span className="text-[11px] font-normal text-slate-500 ml-0.5">V</span>
+                    </div>
+                    <div className="text-[10px] text-slate-500 mt-0.5 font-mono">
+                      {vS >= 220 ? `+${(vS - 220).toFixed(1)}V` : `${(vS - 220).toFixed(1)}V`}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-xl sm:text-2xl font-black font-mono text-slate-400">
+                      -
+                    </div>
+                    <div className="text-[10px] text-slate-400 mt-0.5 font-medium">
+                      Standby
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Fasa T */}
@@ -148,13 +192,26 @@ export default function OverviewGridCards({
                   <span className="w-2 h-2 rounded-full bg-sky-600"></span>
                   <span>FASA T</span>
                 </div>
-                <div className="text-xl sm:text-2xl font-black font-mono text-slate-900">
-                  {vT}
-                  <span className="text-[11px] font-normal text-slate-500 ml-0.5">V</span>
-                </div>
-                <div className="text-[10px] text-slate-500 mt-0.5 font-mono">
-                  {vT >= 220 ? `+${(vT - 220).toFixed(1)}V` : `${(vT - 220).toFixed(1)}V`}
-                </div>
+                {vT >= 10.0 ? (
+                  <>
+                    <div className="text-xl sm:text-2xl font-black font-mono text-slate-900">
+                      {vT.toFixed(1)}
+                      <span className="text-[11px] font-normal text-slate-500 ml-0.5">V</span>
+                    </div>
+                    <div className="text-[10px] text-slate-500 mt-0.5 font-mono">
+                      {vT >= 220 ? `+${(vT - 220).toFixed(1)}V` : `${(vT - 220).toFixed(1)}V`}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-xl sm:text-2xl font-black font-mono text-slate-400">
+                      -
+                    </div>
+                    <div className="text-[10px] text-slate-400 mt-0.5 font-medium">
+                      Standby
+                    </div>
+                  </>
+                )}
               </div>
             </div>
 
@@ -162,12 +219,16 @@ export default function OverviewGridCards({
             <div className="space-y-1.5 text-xs text-slate-600 pt-1">
               <div className="flex items-center justify-between py-1 border-b border-sky-100/70">
                 <span className="text-slate-500">Tegangan Rata-Rata (V_avg):</span>
-                <span className="font-mono font-bold text-slate-800">{unbalance.vAvg} V</span>
+                <span className="font-mono font-bold text-slate-800">
+                  {unbalance.vAvg} V {isBenchSinglePhase ? "(Fasa R)" : ""}
+                </span>
               </div>
               <div className="flex items-center justify-between py-1 border-b border-sky-100/70">
                 <span className="text-slate-500">Ketidakseimbangan Tegangan (VUR):</span>
                 <div className="flex items-center gap-1.5">
-                  <span className="font-mono font-bold text-sky-900">{unbalance.vur}%</span>
+                  <span className="font-mono font-bold text-sky-900">
+                    {isBenchSinglePhase ? "Standby (1-Fasa)" : `${unbalance.vur}%`}
+                  </span>
                   <span className="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
                     Batas SPLN &lt;2%
                   </span>
@@ -228,19 +289,19 @@ export default function OverviewGridCards({
               <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
                 <span className="text-[10px] font-bold text-red-600 block">I_R (A)</span>
                 <span className="text-lg sm:text-xl font-black font-mono text-slate-900">
-                  {iR}
+                  {iR > 0.05 ? iR.toFixed(2) : "0"}
                 </span>
               </div>
               <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
                 <span className="text-[10px] font-bold text-amber-600 block">I_S (A)</span>
                 <span className="text-lg sm:text-xl font-black font-mono text-slate-900">
-                  {iS}
+                  {iS > 0.05 ? iS.toFixed(2) : (vS < 10.0 ? "-" : "0")}
                 </span>
               </div>
               <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
                 <span className="text-[10px] font-bold text-sky-600 block">I_T (A)</span>
                 <span className="text-lg sm:text-xl font-black font-mono text-slate-900">
-                  {iT}
+                  {iT > 0.05 ? iT.toFixed(2) : (vT < 10.0 ? "-" : "0")}
                 </span>
               </div>
             </div>
