@@ -47,6 +47,27 @@
 # 💡 Section 2: Ideas to Discuss
 *Log ide abadi. Jangan pernah menghapus ide di section ini. Gunakan sebagai arsip evolusi pemikiran tim.*
 
+### [Status: SELESAI / TERTETAPKAN] Arsitektur Kontrol Daya Fisik & Keputusan Tanpa Perombakan PCB (No PCB Re-Fabrication)
+- **Tanggal & Inisiator:** `[17-09-2026]` - Pascol & Agent
+- **Konteks & Latar Belakang:**
+  - Adanya diskusi teknis mengenai kebutuhan teknisi saat pemeliharaan di lapangan: apakah perlu menambahkan tombol push button di luar panel gardu untuk toggle/restart modul tanpa membuka pintu panel, dan apakah perlu memasang lampu indikator status power modul agar teknisi langsung tahu alat sedang menyala.
+  - Pertimbangan apakah perlu merevisi skematik dan mencetak ulang PCB (re-fabrication) yang sudah terlanjur diproduksi.
+- **Keputusan Rekayasa & Standar PLN Distribusi:**
+  1. **Pertahankan PCB Manufaktur Saat Ini (No Re-Fabrication):**
+     - Desain PCB 2-layer v1 yang telah diproduksi sudah 100% lulus DRC KiCad (0 unrouted, 0 short circuit, 0 clearance error).
+     - Jalur daya 5V 3A telah dilapisi kapasitor peredam ripple (Elco C1 100µF & Mylar C2 100nF), terminal screw block kokoh untuk PSU, I2C, RS-485, dan modul A7670C sudah terpasang rapi.
+     - Mencetak ulang PCB hanya untuk menambahkan push button/LED akan membuang waktu lead-time pabrik, menambah biaya, dan justru menurunkan kehandalan industri sistem telemetri.
+  2. **Larangan Push Button Eksternal di Pintu Luar Panel Gardu (Outdoor Distribution Standard):**
+     - Box panel gardu distribusi outdoor wajib mematuhi standar proteksi ingress minimal **IP54 / IP65** (kedap air hujan lebat, hembusan debu jalanan, dan kelembapan ekstrem).
+     - Menembus pintu panel untuk memasang tombol push button biasa berisiko tinggi memicu kebocoran air (*water ingress*) yang dapat mengalir ke peralatan tegangan rendah (TR), memicu korosi cepat, serta membuka celah vandalisme atau penekanan tidak sengaja oleh pihak luar yang bisa mematikan telemetri gardu.
+  3. **Solusi Standar Operasional Distribusi PLN (Standard Field Practice):**
+     - **Power Toggle / Isolator:** Memasang **Mini MCB 1-Phasa 2A / 4A (DIN-Rail)** di dalam panel distribusi sebagai saklar pemutus catu daya utama ke power supply 5V 3A. Ini adalah standar baku PLN untuk keamanan isolasi saat teknisi melakukan perawatan (*maintenance*).
+     - **Indikator Visual Luar (Door Pilot Lamp):** Memasang **Lampu Tanda (Pilot Lamp) LED Industri 22mm (Standar IP65)** pada pintu panel yang disambungkan ke output daya internal (atau jalur sebelum/sesudah MCB proteksi). Lampu ini menyala terang dari luar panel sehingga teknisi atau petugas patroli dapat langsung memverifikasi status power tanpa harus membuka gembok panel.
+     - **Restart / Reboot Node Tanpa Sentuh Fisik:** Mengoptimalkan fitur **MQTT Downlink Remote Control** (`gapin/gardu/G01/cmd` -> `{"action":"reboot"}`) langsung dari Web Dashboard `/hardware`. Teknisi cukup menekan tombol di HP/laptop untuk restart ESP32 tanpa membuka panel atau menekan tombol fisik EN/Reset.
+  4. **Pembersihan Fitur Sirine (Horn/Buzzer Removal):**
+     - Prototipe gardu pintar GAPIN didesain tanpa sirine/klakson fisik (tidak ada horn outdoor untuk menghindari polusi suara lingkungan pemukiman gardu).
+     - Fitur sirine audio di web dashboard dan kontrol reset sirine dihapus secara menyeluruh agar sistem bersih, terfokus, dan tidak membingungkan operator.
+
 ### [Status: BACKLOG RESMI] Roadmap Penyempurnaan Sistem Telemetri GAPIN (Fase Lanjutan)
 - **Tanggal & Inisiator:** `[17-09-2026]` - Pascol & Agent
 - **Daftar Fitur Masa Depan (Post-MVP & Deployment Lapangan):**
@@ -260,3 +281,5 @@
 | 🟢 | `12-09-2026` | **Ketiadaan Fitur Ekspor Laporan Resmi Shift:** Petugas piket belum bisa mencetak laporan rekapitulasi shift | Membuat modul `reportGenerator.ts` untuk ekspor PDF ber-kop resmi PT PLN UP3 Mojokerto dan ekspor data tabular CSV. *(Pascol)* | `DONE` | `12-09-2026` |
 | 🟢 | `12-09-2026` | **Tab AI/ML Masih Visualisasi Dummy:** Menampilkan angka statis Isolation Forest yang tidak berguna bagi teknisi | Mengganti dengan kalkulasi ilmiah deterministik (`electricalFormulas.ts`): NEMA Unbalance, IEEE C57.91 Aging, & Susut Arus Netral (Rp/bulan). *(Pascol)* | `DONE` | `12-09-2026` |
 | 🟢 | `12-09-2026` | **Viewport Bloat & Layout Clipping pada Mode Mobile:** Header menumpuk >10 baris dan angka grafik terpotong | Merestrukturisasi HeaderPanel dengan horizontal pill tray, tab swipeable, grid 5 kartu seimbang, dan penyesuaian margin Recharts. *(Pascol)* | `DONE` | `12-09-2026` |
+| 🟢 | `17-09-2026` | **Arsitektur Daya Fisik & Larangan Push Button Luar:** Usulan tombol switch luar panel berisiko kebocoran IP65 & vandalisme | Mempertahankan PCB v1 (No Re-fab), standarisasi Mini MCB 2A DIN-rail internal + Pilot Lamp 22mm IP65 di pintu panel, serta Remote Reboot via MQTT. *(Pascol & Agent)* | `DONE` | `17-09-2026` |
+| 🟢 | `17-09-2026` | **Pembersihan Fitur Sirine Audio (Horn Removal):** Fitur sirine webapp membingungkan karena tidak ada klakson fisik di hardware | Menghapus kontrol audio sirene di TopNavbar, tombol Tes Sirene di Alert Page, dan tombol Reset Sirine di Hardware Page. *(Pascol & Agent)* | `DONE` | `17-09-2026` |
