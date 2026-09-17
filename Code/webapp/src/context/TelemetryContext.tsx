@@ -352,6 +352,8 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       powerKW: 37.8,
       unbalancePct: 5.4,
       anomalyScore: 0.12,
+      isRtcSynced: true,
+      rtcStatusText: "3.14V (Good • Terkalibrasi)",
     };
   }, [chartData]);
 

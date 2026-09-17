@@ -16,6 +16,7 @@ export interface MqttPayload {
   csq?: number;
   kb?: number;
   amb?: number;
+  rtc?: number; // 1 = RTC DS3231 Synced & Valid, 0 = Uncalibrated / Battery Warn
 }
 
 export function mapMqttPayloadToSnapshot(payload: MqttPayload) {
@@ -61,6 +62,10 @@ export function mapMqttPayloadToSnapshot(payload: MqttPayload) {
     anomalyScore: payload.st === 1 ? 0.85 : 0.05,
     csq: payload.csq ?? 26,
     kb: payload.kb ?? 2150,
+    isRtcSynced: payload.rtc !== undefined ? payload.rtc === 1 : true,
+    rtcStatusText: (payload.rtc !== undefined ? payload.rtc === 1 : true)
+      ? "3.14V (Good • Terkalibrasi)"
+      : "Perlu Sinkronisasi (NTP Offline)",
     isMqttLive: true
   };
 }
@@ -94,6 +99,8 @@ export function mapDbRowToSnapshot(row: any) {
     anomalyScore: Number(row.anomaly_score ?? 0.05),
     healthIndex: Number(row.health_index ?? 98),
     csq: 26,
+    isRtcSynced: true,
+    rtcStatusText: "3.14V (Good • Terkalibrasi)",
     isMqttLive: true
   };
 }

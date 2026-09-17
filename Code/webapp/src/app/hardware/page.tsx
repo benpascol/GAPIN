@@ -231,11 +231,21 @@ export default function HardwarePage() {
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between hover:border-sky-300 transition-colors">
               <div>
                 <div className="font-bold text-slate-800">DS3231 Precision RTC</div>
-                <div className="text-[10px] text-slate-500">I2C Addr: 0x68 • CR2032 Backup</div>
+                <div className="text-[10px] text-slate-500">I2C Addr: 0x68 • CR2032 Backup Coin</div>
               </div>
-              <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-[11px] bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                3.14V (Good)
+              <div
+                className={`flex items-center gap-1.5 font-bold text-[11px] px-2 py-1 rounded-md border ${
+                  currentData.isRtcSynced !== false
+                    ? "text-emerald-600 bg-emerald-50 border-emerald-200"
+                    : "text-amber-700 bg-amber-50 border-amber-200"
+                }`}
+              >
+                {currentData.isRtcSynced !== false ? (
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                ) : (
+                  <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
+                )}
+                {currentData.rtcStatusText || (currentData.isRtcSynced !== false ? "3.14V (Good • Terkalibrasi)" : "Perlu Sinkronisasi")}
               </div>
             </div>
           </div>
