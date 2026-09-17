@@ -96,14 +96,24 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         const json = await res.json();
         if (json && json.success && Array.isArray(json.data) && json.data.length > 0) {
           const mapped = json.data.map(mapDbRowToSnapshot);
-          setChartData(mapped);
           const latest = mapped[mapped.length - 1];
-          setLatestMqttSnapshot(latest);
-          setLastUpdated(latest.time || new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
 
-          if (latest.rawTimestamp && Date.now() - latest.rawTimestamp < 15000) {
-            lastPacketTimeRef.current = latest.rawTimestamp;
-            setIsNodeOnline(true);
+          // Prioritize direct MQTT stream: only populate chartData from DB on cold start or when MQTT idle
+          setChartData((prev) => {
+            if (prev.length > 0 && lastPacketTimeRef.current > 0 && Date.now() - lastPacketTimeRef.current < 15000) {
+              return prev;
+            }
+            return mapped;
+          });
+
+          if (lastPacketTimeRef.current === 0 || Date.now() - lastPacketTimeRef.current >= 15000) {
+            setLatestMqttSnapshot(latest);
+            setLastUpdated(latest.time || new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+
+            if (latest.rawTimestamp && Date.now() - latest.rawTimestamp < 15000) {
+              lastPacketTimeRef.current = latest.rawTimestamp;
+              setIsNodeOnline(true);
+            }
           }
           return true;
         }
@@ -297,6 +307,10 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         isOffline: true,
       };
     }
+    // Prioritize instantaneous real-time MQTT WebSocket snapshot
+    if (latestMqttSnapshot) {
+      return latestMqttSnapshot;
+    }
     if (chartData.length > 0) {
       return chartData[chartData.length - 1];
     }
@@ -319,10 +333,10 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       modbusText: "ONLINE (0x00 OK)",
       modbusHealthy: true,
       isRtcSynced: true,
-      rtcStatusText: "3.14V (Good • Terkalibrasi)",
+      rtcStatusText: "Terkalibrasi (Sinkron 4G • Backup OK)",
       isOffline: false,
     };
-  }, [isNodeOnline, chartData, lastUpdated]);
+  }, [isNodeOnline, latestMqttSnapshot, chartData, lastUpdated]);
 
   const dismissAlert = (id: string) => {
     setAlerts((prev) => prev.filter((a) => a.id !== id));

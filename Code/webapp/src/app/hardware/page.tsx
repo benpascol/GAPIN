@@ -279,7 +279,7 @@ export default function HardwarePage() {
                 ) : (
                   <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
                 )}
-                {currentData.rtcStatusText || (currentData.isRtcSynced !== false ? "3.14V (Good • Terkalibrasi)" : "Perlu Sinkronisasi")}
+                {currentData.rtcStatusText || (currentData.isRtcSynced !== false ? "Terkalibrasi (Sinkron 4G • Backup OK)" : "Perlu Sinkronisasi")}
               </div>
             </div>
           </div>
