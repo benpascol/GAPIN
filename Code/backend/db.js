@@ -83,13 +83,13 @@ function getActiveEngine() {
 // Unified Save Telemetry Function
 function saveTelemetry(data) {
   const params = [
-    data.gardu_id || 'G01',
-    data.v_r || 220.0, data.v_s || 220.0, data.v_t || 220.0,
-    data.i_r || 10.0, data.i_s || 10.0, data.i_t || 10.0,
-    data.power_kw || 6.6,
-    data.temp_cable_r || 35.0, data.temp_cable_s || 35.0, data.temp_cable_t || 35.0,
-    data.temp_room || 29.0, data.unbalance_pct || 2.5, data.anomaly_score || 0.08,
-    data.health_index || 96, JSON.stringify(data)
+    data.gardu_id ?? 'G01',
+    data.v_r ?? 0.0, data.v_s ?? 0.0, data.v_t ?? 0.0,
+    data.i_r ?? 0.0, data.i_s ?? 0.0, data.i_t ?? 0.0,
+    data.power_kw ?? 0.0,
+    data.temp_cable_r ?? 28.0, data.temp_cable_s ?? 28.0, data.temp_cable_t ?? 28.0,
+    data.temp_room ?? 27.0, data.unbalance_pct ?? 0.0, data.anomaly_score ?? 0.05,
+    data.health_index ?? 98, JSON.stringify(data)
   ];
 
   if (USE_POSTGRES && pgPool) {
@@ -119,15 +119,25 @@ function saveTelemetry(data) {
   }
 }
 
+function normalizeGarduId(garduId) {
+  if (!garduId) return 'G01';
+  const str = String(garduId).toUpperCase();
+  if (str.includes('001') || str === 'G01' || str === 'GARDU-MJK-001') return 'G01';
+  if (str.includes('002') || str === 'G02' || str === 'GARDU-MJS-002') return 'G02';
+  if (str.includes('003') || str === 'G03' || str === 'GARDU-PCT-003') return 'G03';
+  return garduId;
+}
+
 // Unified Get Latest Telemetry
 function getLatestTelemetry(garduId = 'G01') {
+  const normId = normalizeGarduId(garduId);
   if (USE_POSTGRES && pgPool) {
     const query = `SELECT * FROM gardu_telemetry WHERE gardu_id = $1 ORDER BY timestamp DESC LIMIT 1`;
-    return pgPool.query(query, [garduId]).then(res => res.rows[0]);
+    return pgPool.query(query, [normId]).then(res => res.rows[0]);
   } else {
     return new Promise((resolve, reject) => {
       const query = `SELECT * FROM gardu_telemetry WHERE gardu_id = ? ORDER BY timestamp DESC LIMIT 1`;
-      sqliteDb.get(query, [garduId], (err, row) => {
+      sqliteDb.get(query, [normId], (err, row) => {
         if (err) reject(err);
         else resolve(row);
       });
@@ -137,13 +147,14 @@ function getLatestTelemetry(garduId = 'G01') {
 
 // Unified Get Telemetry History
 function getTelemetryHistory(garduId = 'G01', limit = 30) {
+  const normId = normalizeGarduId(garduId);
   if (USE_POSTGRES && pgPool) {
     const query = `SELECT * FROM gardu_telemetry WHERE gardu_id = $1 ORDER BY timestamp DESC LIMIT $2`;
-    return pgPool.query(query, [garduId, limit]).then(res => res.rows.reverse());
+    return pgPool.query(query, [normId, limit]).then(res => res.rows.reverse());
   } else {
     return new Promise((resolve, reject) => {
       const query = `SELECT * FROM gardu_telemetry WHERE gardu_id = ? ORDER BY timestamp DESC LIMIT ?`;
-      sqliteDb.all(query, [garduId, limit], (err, rows) => {
+      sqliteDb.all(query, [normId, limit], (err, rows) => {
         if (err) reject(err);
         else resolve(rows ? rows.reverse() : []);
       });
