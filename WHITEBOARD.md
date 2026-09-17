@@ -51,6 +51,15 @@
 # 💡 Section 2: Ideas to Discuss
 *Log ide abadi. Jangan pernah menghapus ide di section ini. Gunakan sebagai arsip evolusi pemikiran tim.*
 
+### [Status: SELESAI] Perbaikan Responsivitas & Tabrakan Tombol Navbar Mobile (1 Atomic Commit)
+- **Tanggal & Inisiator:** `[17-09-2026]` - Pascol & Agent
+- **Hasil & Keputusan:** **[SELESAI / 1 ATOMIC COMMIT MERGED KE DEVELOP]**
+  - **Commit `045df64` (Mobile Navbar Overflow Fix):** Mengatasi tabrakan dan *horizontal overflow* pada `TopNavbar.tsx` di resolusi layar sempit (viewport HP $\le 360\text{px}$):
+    - Mengonversi tombol Backup GDrive menjadi mode ikon ringkas pada layar kecil (`hidden sm:inline` untuk label teks) sehingga menghemat lebar lebih dari 80px.
+    - Menyingkat tampilan nama gardu pada tombol *dropdown* di mobile menjadi kode unit (misal `MJK-001` alih-alih `Gardu Distribusi MJK-001`).
+    - Menyematkan `shrink-0` pada tombol navigasi Hamburger (`Menu`) dan kontrol utama agar tidak tertindih atau terdorong ke luar layar.
+    - Menyelaraskan padding dan jarak antar tombol (`px-2.5 sm:px-4`, `gap-1 sm:gap-2`) sehingga seluruh tombol muat proporsional tanpa *overflow*. Lulus uji build Next.js 16.3 bersih.
+
 ### [Status: SELESAI] Grid 2x2 Desktop Overview & Penjumlahan Vektoral Netral (1 Atomic Commit)
 - **Tanggal & Inisiator:** `[17-09-2026]` - Pascol & Agent
 - **Hasil & Keputusan:** **[SELESAI / 1 ATOMIC COMMIT MERGED KE DEVELOP]**
