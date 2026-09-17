@@ -26,6 +26,7 @@ export default function KalkulasiPage() {
 
   // Mode: Realtime Telemetry vs What-If Simulator
   const [simulatorMode, setSimulatorMode] = useState(false);
+  const [selectedKva, setSelectedKva] = useState<number>(selectedGardu?.trafoKva || 100);
 
   // Simulator Sliders State
   const [simVR, setSimVR] = useState<number>(228.0);
@@ -37,27 +38,45 @@ export default function KalkulasiPage() {
   const [simMaxTemp, setSimMaxTemp] = useState<number>(48.0);
   const [simRoomTemp, setSimRoomTemp] = useState<number>(32.0);
 
-  // Active inputs depending on mode
-  const activeVR = simulatorMode ? simVR : currentData.vR || 228.0;
-  const activeVS = simulatorMode ? simVS : currentData.vS || 227.0;
-  const activeVT = simulatorMode ? simVT : currentData.vT || 229.0;
-  const activeIR = simulatorMode ? simIR : currentData.iR || 55.0;
-  const activeIS = simulatorMode ? simIS : currentData.iS || 48.0;
-  const activeIT = simulatorMode ? simIT : currentData.iT || 62.0;
+  // Active inputs depending on mode (zero-safe)
+  const activeVR = simulatorMode ? simVR : (currentData?.vR !== undefined ? Number(currentData.vR) : 0.0);
+  const activeVS = simulatorMode ? simVS : (currentData?.vS !== undefined ? Number(currentData.vS) : 0.0);
+  const activeVT = simulatorMode ? simVT : (currentData?.vT !== undefined ? Number(currentData.vT) : 0.0);
+  const activeIR = simulatorMode ? simIR : (currentData?.iR !== undefined ? Number(currentData.iR) : 0.0);
+  const activeIS = simulatorMode ? simIS : (currentData?.iS !== undefined ? Number(currentData.iS) : 0.0);
+  const activeIT = simulatorMode ? simIT : (currentData?.iT !== undefined ? Number(currentData.iT) : 0.0);
   const activeMaxTemp = simulatorMode
     ? simMaxTemp
     : Math.max(
-        currentData.tempCableR || 42,
-        currentData.tempCableS || 40,
-        currentData.tempCableT || 45
+        currentData?.tempCableR !== undefined ? Number(currentData.tempCableR) : 28.0,
+        currentData?.tempCableS !== undefined ? Number(currentData.tempCableS) : 28.0,
+        currentData?.tempCableT !== undefined ? Number(currentData.tempCableT) : 28.0
       );
-  const activeRoomTemp = simulatorMode ? simRoomTemp : currentData.tempRoom || 31.5;
+  const activeRoomTemp = simulatorMode
+    ? simRoomTemp
+    : (currentData?.tempRoom !== undefined ? Number(currentData.tempRoom) : 27.0);
+
+  // Bench test single-phase detection
+  const activeVoltages = [activeVR, activeVS, activeVT].filter((v) => v >= 10.0);
+  const isBenchSinglePhase = activeVoltages.length > 0 && activeVoltages.length < 3;
 
   // Run Standard Engineering Calculations
-  const unbalance = useMemo(
-    () => calculateNemaUnbalance(activeVR, activeVS, activeVT, activeIR, activeIS, activeIT),
-    [activeVR, activeVS, activeVT, activeIR, activeIS, activeIT]
-  );
+  const unbalance = useMemo(() => {
+    if (isBenchSinglePhase) {
+      const avg = +(activeVoltages.reduce((a, b) => a + b, 0) / activeVoltages.length).toFixed(1);
+      return {
+        vAvg: avg,
+        maxVDev: 0.0,
+        vur: 0.0,
+        vStatus: "NORMAL" as const,
+        iAvg: +activeIR.toFixed(1),
+        maxIDev: 0.0,
+        cur: 0.0,
+        iStatus: "NORMAL" as const,
+      };
+    }
+    return calculateNemaUnbalance(activeVR, activeVS, activeVT, activeIR, activeIS, activeIT);
+  }, [activeVR, activeVS, activeVT, activeIR, activeIS, activeIT, isBenchSinglePhase, activeVoltages]);
 
   const aging = useMemo(
     () => calculateTransformerAging(activeMaxTemp, activeRoomTemp),
@@ -73,6 +92,11 @@ export default function KalkulasiPage() {
     () => calculateNeutralVector(activeIR, activeIS, activeIT, 150),
     [activeIR, activeIS, activeIT]
   );
+
+  // Transformer Loading Calculation based on Selected kVA Rating
+  const totalPowerKW = ((activeVR * activeIR + activeVS * activeIS + activeVT * activeIT) * 0.96) / 1000;
+  const apparentPowerKVA = +(totalPowerKW / 0.96).toFixed(1);
+  const trafoLoadingPct = Math.min(100, +((apparentPowerKVA / selectedKva) * 100).toFixed(1));
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-10">
@@ -91,35 +115,55 @@ export default function KalkulasiPage() {
           </p>
         </div>
 
-        {/* Simulator Toggle */}
-        <div className="flex items-center gap-3 bg-white/15 p-2 rounded-xl border border-sky-300/40 shrink-0 text-white">
-          <span className="text-xs font-semibold text-white flex items-center gap-1.5">
-            <Sliders className="w-3.5 h-3.5 text-yellow-400" />
-            Simulator What-If
-          </span>
-          <button
-            onClick={() => {
-              if (!simulatorMode) {
-                setSimVR(currentData.vR || 228);
-                setSimVS(currentData.vS || 227);
-                setSimVT(currentData.vT || 229);
-                setSimIR(currentData.iR || 55);
-                setSimIS(currentData.iS || 48);
-                setSimIT(currentData.iT || 62);
-              }
-              setSimulatorMode(!simulatorMode);
-            }}
-            className={`w-11 h-6 rounded-full transition-colors relative p-0.5 ${
-              simulatorMode ? "bg-yellow-400" : "bg-sky-900/60"
-            }`}
-            title="Aktifkan mode simulasi slider"
-          >
-            <div
-              className={`w-5 h-5 rounded-full bg-white transition-transform ${
-                simulatorMode ? "translate-x-5 bg-slate-950" : "translate-x-0"
+        {/* Right Controls: Trafo Rating & Simulator Toggle */}
+        <div className="flex items-center gap-2.5 flex-wrap">
+          {/* Capacity Selector */}
+          <div className="flex items-center gap-1.5 bg-white/15 px-3 py-1.5 rounded-xl border border-sky-300/40 text-xs">
+            <span className="font-semibold text-sky-100">Trafo:</span>
+            <select
+              value={selectedKva}
+              onChange={(e) => setSelectedKva(Number(e.target.value))}
+              className="bg-[#002f54] text-yellow-300 font-bold font-mono px-2 py-0.5 rounded-md border border-sky-300 text-xs focus:outline-hidden cursor-pointer"
+            >
+              <option value={50}>50 kVA</option>
+              <option value={100}>100 kVA (Standar PLN)</option>
+              <option value={160}>160 kVA</option>
+              <option value={200}>200 kVA</option>
+              <option value={250}>250 kVA</option>
+              <option value={400}>400 kVA</option>
+            </select>
+          </div>
+
+          {/* Simulator Toggle */}
+          <div className="flex items-center gap-2.5 bg-white/15 px-3 py-1.5 rounded-xl border border-sky-300/40 shrink-0 text-white">
+            <span className="text-xs font-semibold text-white flex items-center gap-1.5">
+              <Sliders className="w-3.5 h-3.5 text-yellow-400" />
+              Simulator What-If
+            </span>
+            <button
+              onClick={() => {
+                if (!simulatorMode) {
+                  setSimVR(activeVR > 10 ? activeVR : 228);
+                  setSimVS(activeVS > 10 ? activeVS : 227);
+                  setSimVT(activeVT > 10 ? activeVT : 229);
+                  setSimIR(activeIR > 0 ? activeIR : 55);
+                  setSimIS(activeIS > 0 ? activeIS : 48);
+                  setSimIT(activeIT > 0 ? activeIT : 62);
+                }
+                setSimulatorMode(!simulatorMode);
+              }}
+              className={`w-11 h-6 rounded-full transition-colors relative p-0.5 ${
+                simulatorMode ? "bg-yellow-400" : "bg-sky-900/60"
               }`}
-            />
-          </button>
+              title="Aktifkan mode simulasi slider"
+            >
+              <div
+                className={`w-5 h-5 rounded-full bg-white transition-transform ${
+                  simulatorMode ? "translate-x-5 bg-slate-950" : "translate-x-0"
+                }`}
+              />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -294,36 +338,40 @@ export default function KalkulasiPage() {
               <div className="p-3 rounded-xl bg-sky-50/80 border border-sky-100">
                 <div className="text-[11px] text-slate-600">Voltage Unbalance (VUR)</div>
                 <div className="text-2xl font-black font-mono text-[#004f87] mt-1">
-                  {unbalance.vur}%
+                  {isBenchSinglePhase ? "Standby" : `${unbalance.vur}%`}
                 </div>
                 <span
                   className={`inline-block mt-1 text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                    unbalance.vStatus === "NORMAL"
+                    isBenchSinglePhase
+                      ? "bg-sky-100 text-sky-700 border border-sky-300"
+                      : unbalance.vStatus === "NORMAL"
                       ? "bg-emerald-100 text-emerald-700 border border-emerald-300"
                       : unbalance.vStatus === "WARNING"
                       ? "bg-amber-100 text-amber-700 border border-amber-300"
                       : "bg-rose-100 text-rose-700 border border-rose-300"
                   }`}
                 >
-                  {unbalance.vStatus} (SPLN &lt; 2%)
+                  {isBenchSinglePhase ? "1-Fasa Aktif (Bench)" : `${unbalance.vStatus} (SPLN < 2%)`}
                 </span>
               </div>
 
               <div className="p-3 rounded-xl bg-sky-50/80 border border-sky-100">
                 <div className="text-[11px] text-slate-600">Current Unbalance (CUR)</div>
                 <div className="text-2xl font-black font-mono text-[#004f87] mt-1">
-                  {unbalance.cur}%
+                  {isBenchSinglePhase ? "Standby" : `${unbalance.cur}%`}
                 </div>
                 <span
                   className={`inline-block mt-1 text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                    unbalance.iStatus === "NORMAL"
+                    isBenchSinglePhase
+                      ? "bg-sky-100 text-sky-700 border border-sky-300"
+                      : unbalance.iStatus === "NORMAL"
                       ? "bg-emerald-100 text-emerald-700 border border-emerald-300"
                       : unbalance.iStatus === "WARNING"
                       ? "bg-amber-100 text-amber-700 border border-amber-300"
                       : "bg-rose-100 text-rose-700 border border-rose-300"
                   }`}
                 >
-                  {unbalance.iStatus} (Batas 10%)
+                  {isBenchSinglePhase ? "Standby (0A)" : `${unbalance.iStatus} (Batas 10%)`}
                 </span>
               </div>
             </div>
@@ -331,7 +379,9 @@ export default function KalkulasiPage() {
             <div className="space-y-1.5 text-xs text-slate-700">
               <div className="flex justify-between py-1 border-b border-sky-100">
                 <span className="text-slate-500">Tegangan Rata-Rata (V_avg):</span>
-                <span className="font-mono font-semibold">{unbalance.vAvg} V</span>
+                <span className="font-mono font-semibold">
+                  {unbalance.vAvg} V {isBenchSinglePhase ? "(Fasa R)" : ""}
+                </span>
               </div>
               <div className="flex justify-between py-1 border-b border-sky-100">
                 <span className="text-slate-500">Arus Rata-Rata (I_avg):</span>
@@ -395,6 +445,12 @@ export default function KalkulasiPage() {
             </div>
 
             <div className="space-y-1.5 text-xs text-slate-700">
+              <div className="flex justify-between py-1 border-b border-sky-100">
+                <span className="text-slate-500">Kapasitas & Beban Trafo:</span>
+                <span className="font-mono font-semibold text-[#004f87]">
+                  {selectedKva} kVA ({trafoLoadingPct}% Terpakai)
+                </span>
+              </div>
               <div className="flex justify-between py-1 border-b border-sky-100">
                 <span className="text-slate-500">Loss of Life / Hari:</span>
                 <span className="font-mono font-semibold text-rose-600">

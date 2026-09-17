@@ -27,6 +27,7 @@ export interface Gardu {
   location: string;
   ctRatio: string;
   feeder: string;
+  trafoKva?: number;
 }
 
 interface HeaderPanelProps {
