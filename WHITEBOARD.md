@@ -21,6 +21,7 @@
 > 15. Backup Telemetri Google Drive & Penanganan Token Kedaluwarsa: Mengimplementasikan modul ekspor snapshot data time-series SQLite ke berkas JSON dan mengunggahnya langsung ke folder Google Drive resmi PLN (`1lr9HOt5hEE1XbVNYnJ3Yavnl7vgeJhVW`) via Google Drive API v3 (`gdriveSync.js`). Menambahkan deteksi dan penanganan aman untuk masa kedaluwarsa refresh token (`invalid_grant`), sehingga sistem merespons status HTTP 401 dan menyediakan link otorisasi ulang tanpa menyebabkan server crash. *(Status: ACHIEVED - Pascol [16-09-2026])*
 > 16. Integrasi Penuh Backend Ingestion & Riwayat Database ke WebApp: Berhasil menyelaraskan parser payload JSON ESP32 di `mqttCollector.js` (pemetaan `ts_t` suhu fasa S, `amb` suhu ruang, kalkulasi unbalance NEMA otomatis, dan skor kesehatan), menghubungkan `TelemetryContext.tsx` di WebApp untuk menarik riwayat nyata time-series dari `/api/telemetry/history` database SQLite, serta memvalidasi alur *end-to-end* menggunakan simulator MQTT (`Code/Firmware/simulator.js`) dengan verifikasi pencatatan 9 record telemetri live di database. *(Status: ACHIEVED - Pascol [16-09-2026])*
 > 17. Grid 2x2 Desktop Overview & Penjumlahan Vektoral Arus Netral (Kirchhoff): Mengoptimalkan tata letak kartu Overview (`/`) pada desktop menjadi grid 2x2 harmonis (Baris 1: Tegangan F-N & Arus Beban 3-Fasa; Baris 2: Suhu Kabel IR & Total Daya/Kualitas Listrik), mempertahankan susunan vertikal 1-kolom di mobile, serta menambahkan perhitungan analitik Penjumlahan Vektoral Arus Netral $I_N = \sqrt{I_R^2 + I_S^2 + I_T^2 - (I_R I_S + I_S I_T + I_T I_R)}$ sebagai komparator kapasitas kawat netral (KHA LVTC 50mm² = 150A) karena KWH meter Fort FCN3000 tidak memiliki CT netral. *(Status: ACHIEVED - Pascol [17-09-2026])*
+> 18. Fase 2 Cloud Hardening & Migrasi EMQX Serverless Privat Terenkripsi: Sukses migrasi dari broker publik tanpa enkripsi ke klaster privat EMQX Cloud Serverless (`i5a8a511.ala.asia-southeast1.emqxsl.com`), koneksi MQTTS TLS/SSL (Port 8883) dengan autentikasi Username & Password (`pln_gardu_node`), aktivasi SNI (`enableSNI=1`) pada modul seluler 4G A7670C, sinkronisasi WSS Port 8084 pada WebApp, serta sanitasi parser JSON NaN dan normalisasi identitas gardu (`G01` $\leftrightarrow$ `GARDU-MJK-001`) di backend SQLite. *(Status: ACHIEVED - Pascol [17-09-2026])*
 
 ### 🚀 Immediate Action Plan (3 Prioritas Kerja Terstruktur):
 
@@ -34,10 +35,11 @@
 7. ✅ **Google Drive Telemetry Backup & Resilient Token Renewal:** Modul upload snapshot telemetri ke Google Drive Folder ID resmi PLN dan auto-handling token expired.
 8. ✅ **End-to-End Real Ingestion Loop:** Alur ESP32 MQTT $\to$ `mqttCollector.js` $\to$ SQLite `gardu_telemetry` $\to$ Express `/api/telemetry/history` $\to$ WebApp Recharts terverifikasi aktif 100%.
 9. ✅ **Optimalisasi Grid 2x2 Desktop & Arus Netral Vektoral:** Transformasi layout Overview desktop menjadi 4 card 2x2 grid dengan live formula Kirchoff $I_N$ dan perbandingan kapasitas kawat netral.
+10. ✅ **Fase 2 Cloud Hardening:** Migrasi ke broker privat EMQX Serverless dengan TLS/SSL MQTTS (Port 8883) & autentikasi penuh.
 
-#### 🔹 Prioritas 2 (Hardware & Meja Uji) - [IN PROGRESS]:
-1. **Inspeksi Sensor Fasa S (`0x5B`):** Lakukan *Swap Test* (tukar posisi colokan dengan Sensor T `0x5C`) untuk memastikan apakah kendala ada di kabel jumper breadboard kolom 30/31 atau alamat EEPROM sensor yang masih `0x5A`.
-2. **Uji Beban Nyata KWH Meter Fort FCN3000:** Sambungkan terminal baut $U_a$ (Fasa R) dan $U_n$ (Netral) ke stopkontak AC 220V PLN (dengan pengaman sekring), serta pastikan kabel Modbus A dan B terhubung ke modul converter MAX485 agar pembacaan tegangan tidak lagi $0.00\text{V}$.
+#### 🔹 Prioritas 2 (Hardware & Meja Uji) - [SELESAI 100%]:
+1. ✅ **Inspeksi & Isolasi 3 Sensor Suhu IR:** Berhasil mengidentifikasi dan memverifikasi ketiga sensor MLX90614 di bus I2C bersama (`0x5A` Fasa R, `0x5B` Fasa S, `0x5C` Fasa T) bersama RTC DS3231 (`0x68`) seluruhnya berstatus `READY ✅`.
+2. ✅ **Uji Beban Tegangan Nyata KWH Meter Fort FCN3000:** Modbus RS-485 via converter MAX485 berhasil membaca tegangan aktual $224.73\text{ V}$ dari jala-jala listrik PLN dengan status Modbus `0x00` (Success).
 
 #### 🔹 Prioritas 3 (Produksi Fisik & Deployment) - [IN PROGRESS]:
 1. ✅ **Paket Produksi PCB Selesai:** File `DesainPCB/Gerber_GAPIN_Production_Ready.zip` sudah diekspor dan siap kirim ke pabrik cetak PCB (JLCPCB / vendor lokal).
