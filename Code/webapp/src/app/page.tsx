@@ -2,8 +2,7 @@
 
 import React, { useState } from "react";
 import { useTelemetry } from "@/context/TelemetryContext";
-import PhaseCards from "@/components/PhaseCards";
-import ThermalCards from "@/components/ThermalCards";
+import OverviewGridCards from "@/components/OverviewGridCards";
 import TelemetryCharts from "@/components/TelemetryCharts";
 import LineageTab from "@/components/LineageTab";
 import Link from "next/link";
@@ -74,11 +73,8 @@ export default function Home() {
         </div>
       </div>
 
-      {/* 1. Thermal Casing & Bushing Cards */}
-      <ThermalCards currentSnapshot={currentData} />
-
-      {/* 2. Three-Phase Electrical Metrics (R, S, T) */}
-      <PhaseCards currentSnapshot={currentData} />
+      {/* 4-Card 2x2 Grid (Desktop) / 1-Column (Mobile): Tegangan, Arus & Vektoral Netral, Suhu, Daya */}
+      <OverviewGridCards currentSnapshot={currentData} garduInfo={selectedGardu} />
 
       {/* 3. Operational Telemetry & Single-Line Lineage Navigation */}
       <div className="space-y-4">
