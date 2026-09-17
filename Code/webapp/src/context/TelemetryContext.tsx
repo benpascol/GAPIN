@@ -6,7 +6,7 @@ import { GARDU_LIST, generateTimeSeriesData } from "@/lib/mockData";
 import { mapMqttPayloadToSnapshot, mapDbRowToSnapshot, MqttPayload } from "@/lib/mqttMapper";
 import { Gardu } from "@/components/HeaderPanel";
 
-const MQTT_BROKER_URL = "wss://broker.emqx.io:8084/mqtt";
+const MQTT_BROKER_URL = "wss://i5a8a511.ala.asia-southeast1.emqxsl.com:8084/mqtt";
 const MQTT_TOPIC = "gapin/gardu/+/telemetry";
 
 export interface AlertItem {
@@ -217,11 +217,22 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     });
   }, [selectedGardu.id]);
 
+  // Keep telemetry synchronized with real SQLite database (every 3s when isLive)
+  useEffect(() => {
+    if (!isLive) return;
+    const timer = setInterval(() => {
+      fetchGarduHistory(selectedGardu.id);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [isLive, selectedGardu.id]);
+
   // Persistent MQTT Connection
   useEffect(() => {
     console.log("[TelemetryContext] Initializing persistent MQTT Client:", MQTT_BROKER_URL);
     const client = mqtt.connect(MQTT_BROKER_URL, {
       clientId: `gapin_web_${Math.random().toString(16).substring(2, 8)}`,
+      username: "pln_gardu_node",
+      password: "GapinPln2026Mjk",
       clean: true,
       connectTimeout: 15000,
       reconnectPeriod: 5000,
