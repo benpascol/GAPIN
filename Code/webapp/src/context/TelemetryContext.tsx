@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useMemo } from "react";
+import React, { createContext, useContext, useEffect, useState, useMemo, useRef } from "react";
 import mqtt from "mqtt";
 import { GARDU_LIST, generateTimeSeriesData } from "@/lib/mockData";
 import { mapMqttPayloadToSnapshot, mapDbRowToSnapshot, MqttPayload } from "@/lib/mqttMapper";
@@ -25,6 +25,7 @@ interface TelemetryContextType {
   setSelectedGardu: (gardu: Gardu) => void;
   garduList: Gardu[];
   mqttConnected: boolean;
+  isNodeOnline: boolean;
   latestMqttSnapshot: any;
   brokerUrl: string;
   isLive: boolean;
@@ -38,58 +39,6 @@ interface TelemetryContextType {
   resolveAlert: (id: string, operatorNote?: string) => void;
   addAlert: (alert: Omit<AlertItem, "id">) => void;
   sendDownlinkCommand: (command: string, params?: any) => Promise<boolean>;
-  audioAlarmEnabled: boolean;
-  toggleAudioAlarm: () => void;
-  playAlarmSound: (severity?: "critical" | "warning") => void;
-}
-
-// Synthetic Web Audio API Chime & Emergency Siren (100% Offline & Pure Native)
-export function playSyntheticAlarm(severity: "critical" | "warning" = "critical") {
-  if (typeof window === "undefined") return;
-  try {
-    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-
-    if (severity === "critical") {
-      // Industrial Two-Tone Emergency Siren: 880Hz then 660Hz pulse
-      const playTone = (freq: number, start: number, duration: number) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
-        gain.gain.setValueAtTime(0.12, ctx.currentTime + start);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + start + duration);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + start);
-        osc.stop(ctx.currentTime + start + duration);
-      };
-
-      playTone(880, 0, 0.22);
-      playTone(660, 0.24, 0.22);
-      playTone(880, 0.48, 0.3);
-    } else {
-      // Warning Chime: Clean double chime 523Hz (C5) & 659Hz (E5)
-      const playChime = (freq: number, start: number, duration: number) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
-        gain.gain.setValueAtTime(0.1, ctx.currentTime + start);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + duration);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + start);
-        osc.stop(ctx.currentTime + start + duration);
-      };
-
-      playChime(523.25, 0, 0.18);
-      playChime(659.25, 0.16, 0.28);
-    }
-  } catch (err) {
-    console.warn("[WebAudio] Audio playback blocked or unavailable:", err);
-  }
 }
 
 const TelemetryContext = createContext<TelemetryContextType | undefined>(undefined);
@@ -135,37 +84,9 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     },
   ]);
 
-  // Audio Alarm Siren State (K3 Alerts)
-  const [audioAlarmEnabled, setAudioAlarmEnabled] = useState<boolean>(true);
-
-  // Load audio alarm preference from localStorage
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("gapin_audio_alarm_enabled");
-      if (saved !== null) {
-        setAudioAlarmEnabled(saved === "true");
-      }
-    } catch {}
-  }, []);
-
-  const toggleAudioAlarm = () => {
-    setAudioAlarmEnabled((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem("gapin_audio_alarm_enabled", String(next));
-      } catch {}
-      if (next) {
-        playSyntheticAlarm("warning"); // feedback chime
-      }
-      return next;
-    });
-  };
-
-  const playAlarmSound = (severity: "critical" | "warning" = "critical") => {
-    if (audioAlarmEnabled) {
-      playSyntheticAlarm(severity);
-    }
-  };
+  // Telemetry Node Online Watchdog State
+  const [isNodeOnline, setIsNodeOnline] = useState<boolean>(false);
+  const lastPacketTimeRef = useRef<number>(0);
 
   // Function to fetch historical telemetry from Backend Database
   const fetchGarduHistory = async (garduId: string) => {
@@ -179,6 +100,11 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           const latest = mapped[mapped.length - 1];
           setLatestMqttSnapshot(latest);
           setLastUpdated(latest.time || new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+
+          if (latest.rawTimestamp && Date.now() - latest.rawTimestamp < 15000) {
+            lastPacketTimeRef.current = latest.rawTimestamp;
+            setIsNodeOnline(true);
+          }
           return true;
         }
       }
@@ -187,6 +113,17 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }
     return false;
   };
+
+  // Telemetry Watchdog: Detect when node stops transmitting (> 15 seconds)
+  useEffect(() => {
+    const checkLiveness = () => {
+      if (lastPacketTimeRef.current > 0 && Date.now() - lastPacketTimeRef.current > 15000) {
+        setIsNodeOnline(false);
+      }
+    };
+    const timer = setInterval(checkLiveness, 2000);
+    return () => clearInterval(timer);
+  }, []);
 
   // Initialize initial history & GDrive status
   useEffect(() => {
@@ -255,6 +192,8 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         const payload: MqttPayload = JSON.parse(sanitized);
         const snapshot = mapMqttPayloadToSnapshot(payload);
         setLatestMqttSnapshot(snapshot);
+        lastPacketTimeRef.current = Date.now();
+        setIsNodeOnline(true);
       } catch (e) {
         console.error("[TelemetryContext] Error parsing MQTT payload:", e);
       }
@@ -334,6 +273,30 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }, [isLive, mqttConnected]);
 
   const currentData = useMemo(() => {
+    if (!isNodeOnline) {
+      return {
+        time: lastUpdated || "--:--:--",
+        vR: 0.0,
+        vS: 0.0,
+        vT: 0.0,
+        iR: 0.0,
+        iS: 0.0,
+        iT: 0.0,
+        tempRoom: 0.0,
+        tempCableR: 0.0,
+        tempCableS: 0.0,
+        tempCableT: 0.0,
+        powerKW: 0.0,
+        unbalancePct: 0.0,
+        anomalyScore: 0.0,
+        modbusCode: -1,
+        modbusText: "OFFLINE (Tidak Ada Transmisi)",
+        modbusHealthy: false,
+        isRtcSynced: false,
+        rtcStatusText: "Node Offline",
+        isOffline: true,
+      };
+    }
     if (chartData.length > 0) {
       return chartData[chartData.length - 1];
     }
@@ -357,8 +320,9 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       modbusHealthy: true,
       isRtcSynced: true,
       rtcStatusText: "3.14V (Good • Terkalibrasi)",
+      isOffline: false,
     };
-  }, [chartData]);
+  }, [isNodeOnline, chartData, lastUpdated]);
 
   const dismissAlert = (id: string) => {
     setAlerts((prev) => prev.filter((a) => a.id !== id));
@@ -381,9 +345,6 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const addAlert = (alert: Omit<AlertItem, "id">) => {
     const id = `ALT-${Date.now().toString().slice(-4)}`;
     setAlerts((prev) => [{ id, ...alert }, ...prev]);
-    if (alert.severity === "critical" || alert.severity === "warning") {
-      playAlarmSound(alert.severity);
-    }
   };
 
   const sendDownlinkCommand = async (command: string, params?: any): Promise<boolean> => {
@@ -423,6 +384,7 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         setSelectedGardu,
         garduList: GARDU_LIST,
         mqttConnected,
+        isNodeOnline,
         latestMqttSnapshot,
         brokerUrl: MQTT_BROKER_URL,
         isLive,
@@ -436,9 +398,6 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         resolveAlert,
         addAlert,
         sendDownlinkCommand,
-        audioAlarmEnabled,
-        toggleAudioAlarm,
-        playAlarmSound,
       }}
     >
       {children}

@@ -87,7 +87,8 @@ export function mapMqttPayloadToSnapshot(payload: MqttPayload) {
     rtcStatusText: (payload.rtc !== undefined ? payload.rtc === 1 : true)
       ? "3.14V (Good • Terkalibrasi)"
       : "Perlu Sinkronisasi (NTP Offline)",
-    isMqttLive: true
+    isMqttLive: true,
+    rawTimestamp: Date.now(),
   };
 }
 
@@ -125,7 +126,8 @@ export function mapDbRowToSnapshot(row: any) {
     modbusHealthy: true,
     isRtcSynced: true,
     rtcStatusText: "3.14V (Good • Terkalibrasi)",
-    isMqttLive: true
+    isMqttLive: true,
+    rawTimestamp: isNaN(d.getTime()) ? 0 : d.getTime(),
   };
 }
 

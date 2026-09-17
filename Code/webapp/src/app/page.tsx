@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 
 export default function Home() {
-  const { selectedGardu, currentData, chartData, lastUpdated, isLive } = useTelemetry();
+  const { selectedGardu, currentData, chartData, lastUpdated, isLive, isNodeOnline } = useTelemetry();
   const [activeSubTab, setActiveSubTab] = useState<"charts" | "lineage">("charts");
 
   return (
@@ -33,8 +33,12 @@ export default function Home() {
           </div>
           <h2 className="text-xl font-black text-white flex items-center gap-2.5">
             <span>{selectedGardu.name}</span>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-300 font-mono font-bold">
-              ONLINE
+            <span className={`text-xs px-2.5 py-0.5 rounded-full border font-mono font-bold transition-all ${
+              isNodeOnline
+                ? "bg-emerald-500/20 text-emerald-300 border-emerald-300 shadow-xs"
+                : "bg-rose-500/30 text-rose-200 border-rose-400/80"
+            }`}>
+              {isNodeOnline ? "ONLINE" : "OFFLINE"}
             </span>
           </h2>
           <p className="text-xs text-sky-100 mt-0.5">
