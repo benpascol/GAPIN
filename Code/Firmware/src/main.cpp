@@ -54,8 +54,64 @@ const char MQTT_PASS[] = "GapinPln2026Mjk";
 
 const char MQTT_TOPIC_DATA[] = "gapin/gardu/G01/telemetry";
 const char MQTT_TOPIC_ALRT[] = "gapin/gardu/G01/alert";
+const char MQTT_TOPIC_CMD[]  = "gapin/gardu/G01/cmd";
 
-const unsigned long TELEMETRY_INTERVAL_MS = 5000;
+unsigned long telemetryIntervalMs = 5000;
+
+// ====================================================================
+//           DRIVER NATIVE I2C RTC DS3231 (ADDR: 0x68)
+// ====================================================================
+bool rtc_Ready = false;
+
+uint8_t decToBcd(uint8_t val) { return ((val / 10 * 16) + (val % 10)); }
+uint8_t bcdToDec(uint8_t val) { return ((val / 16 * 10) + (val % 16)); }
+
+void setDS3231Time(int yr, int mo, int dy, int hr, int mn, int sc) {
+  Wire.beginTransmission(0x68);
+  Wire.write(0x00);
+  Wire.write(decToBcd(sc));
+  Wire.write(decToBcd(mn));
+  Wire.write(decToBcd(hr));
+  Wire.write(decToBcd(1)); // Day of week dummy
+  Wire.write(decToBcd(dy));
+  Wire.write(decToBcd(mo));
+  Wire.write(decToBcd(yr % 100));
+  Wire.endTransmission();
+  rtc_Ready = true;
+  Serial.printf("[RTC DS3231] 💾 Waktu DS3231 berhasil disinkronkan: %04d-%02d-%02d %02d:%02d:%02d\n",
+                yr, mo, dy, hr, mn, sc);
+}
+
+bool readDS3231Epoch(unsigned long &outEpoch) {
+  Wire.beginTransmission(0x68);
+  Wire.write(0x00);
+  if (Wire.endTransmission() != 0) return false;
+  Wire.requestFrom(0x68, 7);
+  if (Wire.available() < 7) return false;
+  int sc = bcdToDec(Wire.read() & 0x7F);
+  int mn = bcdToDec(Wire.read());
+  int hr = bcdToDec(Wire.read() & 0x3F);
+  Wire.read(); // skip day
+  int dy = bcdToDec(Wire.read());
+  int mo = bcdToDec(Wire.read() & 0x1F);
+  int yr = bcdToDec(Wire.read()) + 2000;
+
+  struct tm t;
+  t.tm_year = yr - 1900;
+  t.tm_mon  = mo - 1;
+  t.tm_mday = dy;
+  t.tm_hour = hr;
+  t.tm_min  = mn;
+  t.tm_sec  = sc;
+  t.tm_isdst = 0;
+  time_t epoch = mktime(&t);
+  if (epoch > 1700000000) {
+    outEpoch = (unsigned long)epoch;
+    rtc_Ready = true;
+    return true;
+  }
+  return false;
+}
 
 // ====================================================================
 //                      OBJEK & VARIABEL GLOBAL
@@ -69,7 +125,6 @@ Adafruit_MLX90614 mlx_T = Adafruit_MLX90614(); // 0x5C
 bool sensorR_Ready = false;
 bool sensorS_Ready = false;
 bool sensorT_Ready = false;
-bool rtc_Ready     = false;
 
 bool modemReady    = false;
 bool simCardReady  = false;
@@ -199,8 +254,19 @@ String sendPingA7670(const String& targetHost, unsigned long timeout = 15000) {
 }
 
 void powerOnModem() {
+  Serial.println("[MODEM] Memeriksa status daya SIMCom A7670C...");
+  for (int i = 0; i < 3; i++) {
+    String check = sendAT("AT", 400, false);
+    if (check.indexOf("OK") != -1) {
+      Serial.println("[MODEM] ✅ Modem A7670C sudah AKTIF (Power ON). Melewati pulsa PWK.");
+      modemReady = true;
+      return;
+    }
+    delay(200);
+  }
+
   pinMode(PIN_MODEM_PWR, OUTPUT);
-  Serial.println("[MODEM] Memberi pulsa daya (PWK) ke SIMCom A7670C...");
+  Serial.println("[MODEM] Memberi pulsa daya (PWK) untuk menyalakan SIMCom A7670C...");
   digitalWrite(PIN_MODEM_PWR, LOW);
   delay(1000);
   digitalWrite(PIN_MODEM_PWR, HIGH);
@@ -242,6 +308,14 @@ void syncNetworkTime() {
       lastEpochSyncMillis = millis();
       Serial.printf("[TIME] ✅ Sinkronisasi Waktu Seluler: %04d-%02d-%02d %02d:%02d:%02d WIB (Epoch: %lu)\n",
                     yr, mo, dy, hr, mn, sc, lastEpochTime);
+      setDS3231Time(yr, mo, dy, hr, mn, sc);
+    }
+  } else if (lastEpochSyncMillis == 0) {
+    unsigned long rtcEpoch = 0;
+    if (readDS3231Epoch(rtcEpoch)) {
+      lastEpochTime = rtcEpoch;
+      lastEpochSyncMillis = millis();
+      Serial.printf("[TIME] 🕰️ Membaca Waktu Offline dari DS3231: Epoch %lu\n", lastEpochTime);
     }
   }
 }
@@ -354,6 +428,11 @@ bool tryConnectMQTT(const char* brokerUrl) {
   if (resp.indexOf("+CMQTTCONNECT: 0,0") != -1) {
     Serial.printf("[MQTT] 🎉 BERHASIL TERHUBUNG KE BROKER: %s !\n", brokerUrl);
     mqttConnected = true;
+
+    delay(400);
+    sendATAndWaitFor("AT+CMQTTSUB=0,\"" + String(MQTT_TOPIC_CMD) + "\",1", "+CMQTTSUB:", 4000);
+    Serial.printf("[MQTT] 📥 Berlangganan Topik Downlink: %s\n", MQTT_TOPIC_CMD);
+
     return true;
   } else {
     int cIdx = resp.indexOf("+CMQTTCONNECT: 0,");
@@ -541,14 +620,60 @@ void loop() {
     }
   }
 
-  // Respons asinkron dari modem
+  // Respons asinkron dari modem & Parser Downlink Command
+  static String downlinkBuffer = "";
   while (Serial1.available()) {
     char c = Serial1.read();
-    Serial.write(c);
+    Serial.write(c); // Streaming ke Serial Monitor
+
+    if (c == '\n' || c == '\r') {
+      if (downlinkBuffer.length() > 0) {
+        downlinkBuffer.trim();
+
+        // Deteksi pesan downlink dari modem A7670C
+        if (downlinkBuffer.indexOf("+CMQTTRXPAYLOAD") != -1 || 
+            downlinkBuffer.indexOf("cmd") != -1 || 
+            downlinkBuffer.indexOf("RESTART") != -1 ||
+            downlinkBuffer.indexOf("SYNC_RTC") != -1 ||
+            downlinkBuffer.indexOf("RESET_ALARM") != -1) {
+
+          Serial.printf("\n⚡ [REMOTE DOWNLINK MASUK] %s\n", downlinkBuffer.c_str());
+
+          if (downlinkBuffer.indexOf("RESTART") != -1 || downlinkBuffer.indexOf("REBOOT") != -1) {
+            Serial.println("🔄 [REMOTE CONTROL] Perintah RESTART Diterima dari WebApp!");
+            Serial.println("   Mengeksekusi ESP.restart() dalam 1 detik...");
+            Serial.flush();
+            delay(1000);
+            ESP.restart();
+          } else if (downlinkBuffer.indexOf("RESET_ALARM") != -1) {
+            Serial.println("🔕 [REMOTE CONTROL] Perintah RESET_ALARM Diterima! Status alarm dinetralkan.");
+          } else if (downlinkBuffer.indexOf("SYNC_RTC") != -1) {
+            Serial.println("⏰ [REMOTE CONTROL] Perintah SYNC_RTC Diterima! Sinkronisasi waktu jaringan...");
+            syncNetworkTime();
+          } else if (downlinkBuffer.indexOf("SET_INTERVAL") != -1) {
+            int intIdx = downlinkBuffer.indexOf("intervalSeconds");
+            if (intIdx == -1) intIdx = downlinkBuffer.indexOf("interval");
+            if (intIdx != -1) {
+              int colon = downlinkBuffer.indexOf(":", intIdx);
+              if (colon != -1) {
+                int val = downlinkBuffer.substring(colon + 1).toInt();
+                if (val >= 3 && val <= 300) {
+                  telemetryIntervalMs = (unsigned long)val * 1000;
+                  Serial.printf("⏱️ [REMOTE CONTROL] Interval Telemetri Diubah: %d detik\n", val);
+                }
+              }
+            }
+          }
+        }
+        downlinkBuffer = "";
+      }
+    } else {
+      downlinkBuffer += c;
+    }
   }
 
-  // --- SIKLUS TELEMETRI GAPIN (Setiap 5 Detik) ---
-  if (millis() - lastTelemetryMillis >= TELEMETRY_INTERVAL_MS) {
+  // --- SIKLUS TELEMETRI GAPIN (Dinamis telemetryIntervalMs) ---
+  if (millis() - lastTelemetryMillis >= telemetryIntervalMs) {
     lastTelemetryMillis = millis();
 
     float vR = 0.0f, vS = 0.0f, vT = 0.0f;
@@ -643,12 +768,12 @@ void loop() {
     // ================================================================
     //         BENTUK PAYLOAD JSON & PUBLISH KE MQTT
     // ================================================================
-    char payload[320];
+    char payload[360];
     snprintf(payload, sizeof(payload),
              "{\"id\":\"G01\",\"ts\":%lu,\"vr\":%.1f,\"vs\":%.1f,\"vt\":%.1f,"
              "\"ir\":%.2f,\"is\":%.2f,\"it\":%.2f,\"tr\":%.1f,\"ts_t\":%.1f,\"tt\":%.1f,"
-             "\"amb\":%.1f,\"p\":%.1f,\"f\":%.2f,\"csq\":%d,\"st\":%d}",
-             currentTs, vR, vS, vT, iR, iS, iT, tempR, tempS, tempT, tempAmb, power, freq, lastCSQ, statusCode);
+             "\"amb\":%.1f,\"p\":%.1f,\"f\":%.2f,\"csq\":%d,\"st\":%d,\"mb\":%d,\"rtc\":%d}",
+             currentTs, vR, vS, vT, iR, iS, iT, tempR, tempS, tempT, tempAmb, power, freq, lastCSQ, statusCode, resVolt, rtc_Ready ? 1 : 0);
 
     Serial.printf("📤 [PAYLOAD] %s (%d bytes)\n", payload, strlen(payload));
 
