@@ -1,11 +1,16 @@
 import React from "react";
 import { Zap, Activity, LineChart as LineChartIcon, Flame, CheckCircle2 } from "lucide-react";
+import { calculateNeutralVector } from "@/lib/electricalFormulas";
 
 interface PhaseCardsProps {
   currentSnapshot: any;
 }
 
 export default function PhaseCards({ currentSnapshot }: PhaseCardsProps) {
+  const iR = Number(currentSnapshot?.iR) || 54.2;
+  const iS = Number(currentSnapshot?.iS) || 48.6;
+  const iT = Number(currentSnapshot?.iT) || 62.1;
+  const neutral = calculateNeutralVector(iR, iS, iT, 150);
   return (
     <>
       {/* TEGANGAN 3-FASA CARD */}
@@ -77,9 +82,9 @@ export default function PhaseCards({ currentSnapshot }: PhaseCardsProps) {
           </div>
         </div>
         <div className="mt-3.5 pt-2.5 border-t border-sky-100 flex items-center justify-between text-[11px] text-slate-700">
-          <span>Arus Netral (I_N)</span>
+          <span>Arus Netral (I_N Vektoral)</span>
           <span className="font-mono text-sky-800 font-bold bg-sky-100 px-2 py-0.5 rounded border border-sky-200 text-[10px]">
-            4.2 A
+            {neutral.neutralCurrent} A
           </span>
         </div>
       </div>
