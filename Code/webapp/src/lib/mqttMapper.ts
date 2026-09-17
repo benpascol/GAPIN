@@ -15,23 +15,24 @@ export interface MqttPayload {
   st?: number;
   csq?: number;
   kb?: number;
+  amb?: number;
 }
 
 export function mapMqttPayloadToSnapshot(payload: MqttPayload) {
   const date = payload.ts ? new Date(payload.ts * 1000) : new Date();
   const timeStr = date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
-  const vR = payload.vr ?? 220.5;
-  const vS = payload.vs ?? 221.2;
-  const vT = payload.vt ?? 219.8;
-  const iR = payload.ir ?? 4.82;
-  const iS = payload.is ?? 4.75;
-  const iT = payload.it ?? 4.91;
+  const vR = payload.vr !== undefined ? Number(payload.vr) : 0.0;
+  const vS = payload.vs !== undefined ? Number(payload.vs) : 0.0;
+  const vT = payload.vt !== undefined ? Number(payload.vt) : 0.0;
+  const iR = payload.ir !== undefined ? Number(payload.ir) : 0.0;
+  const iS = payload.is !== undefined ? Number(payload.is) : 0.0;
+  const iT = payload.it !== undefined ? Number(payload.it) : 0.0;
 
-  const tempCableR = payload.tr ?? 48.5;
-  const tempCableS = payload.ts_t ?? 51.2;
-  const tempCableT = payload.tt ?? 49.8;
-  const tempRoom = 31.5;
+  const tempCableR = payload.tr !== undefined ? Number(payload.tr) : 28.0;
+  const tempCableS = payload.ts_t !== undefined ? Number(payload.ts_t) : 28.0;
+  const tempCableT = payload.tt !== undefined ? Number(payload.tt) : 28.0;
+  const tempRoom = payload.amb !== undefined ? Number(payload.amb) : 27.0;
 
   const avgI = (iR + iS + iT) / 3;
   const maxIDiff = Math.max(Math.abs(iR - avgI), Math.abs(iS - avgI), Math.abs(iT - avgI));
@@ -49,10 +50,10 @@ export function mapMqttPayloadToSnapshot(payload: MqttPayload) {
     tempCableR,
     tempCableS,
     tempCableT,
-    powerKW: payload.p ?? +((vR * iR * 3 * 0.95) / 1000).toFixed(2),
+    powerKW: payload.p !== undefined ? Number(payload.p) : +((vR * iR * 3 * 0.95) / 1000).toFixed(2),
     unbalancePct,
     anomalyScore: payload.st === 1 ? 0.85 : 0.05,
-    csq: payload.csq ?? 24,
+    csq: payload.csq ?? 26,
     kb: payload.kb ?? 2150,
     isMqttLive: true
   };
@@ -66,21 +67,21 @@ export function mapDbRowToSnapshot(row: any) {
 
   return {
     time: timeStr,
-    vR: Number(row.v_r ?? 220.0),
-    vS: Number(row.v_s ?? 220.0),
-    vT: Number(row.v_t ?? 220.0),
-    iR: Number(row.i_r ?? 10.0),
-    iS: Number(row.i_s ?? 10.0),
-    iT: Number(row.i_t ?? 10.0),
-    tempRoom: Number(row.temp_room ?? 29.2),
-    tempCableR: Number(row.temp_cable_r ?? 35.0),
-    tempCableS: Number(row.temp_cable_s ?? 35.0),
-    tempCableT: Number(row.temp_cable_t ?? 35.0),
-    powerKW: Number(row.power_kw ?? 6.6),
-    unbalancePct: Number(row.unbalance_pct ?? 2.5),
+    vR: Number(row.v_r ?? 0.0),
+    vS: Number(row.v_s ?? 0.0),
+    vT: Number(row.v_t ?? 0.0),
+    iR: Number(row.i_r ?? 0.0),
+    iS: Number(row.i_s ?? 0.0),
+    iT: Number(row.i_t ?? 0.0),
+    tempRoom: Number(row.temp_room ?? 27.0),
+    tempCableR: Number(row.temp_cable_r ?? 28.0),
+    tempCableS: Number(row.temp_cable_s ?? 28.0),
+    tempCableT: Number(row.temp_cable_t ?? 28.0),
+    powerKW: Number(row.power_kw ?? 0.0),
+    unbalancePct: Number(row.unbalance_pct ?? 0.0),
     anomalyScore: Number(row.anomaly_score ?? 0.05),
-    healthIndex: Number(row.health_index ?? 96),
-    csq: 24,
+    healthIndex: Number(row.health_index ?? 98),
+    csq: 26,
     isMqttLive: true
   };
 }
