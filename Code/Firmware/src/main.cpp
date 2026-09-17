@@ -50,7 +50,7 @@ const int NUM_BROKERS = 2;
 int activeBrokerIdx = 0;
 
 const char MQTT_USER[] = "pln_gardu_node";
-const char MQTT_PASS[] = "GapinPln2026!_01#02";
+const char MQTT_PASS[] = "GapinPln2026Mjk";
 
 const char MQTT_TOPIC_DATA[] = "gapin/gardu/G01/telemetry";
 const char MQTT_TOPIC_ALRT[] = "gapin/gardu/G01/alert";
@@ -316,26 +316,30 @@ void runAutomatedNetworkDiagnostics() {
 bool tryConnectMQTT(const char* brokerUrl) {
   Serial.printf("\n[MQTT] 🔄 Mencoba connect ke: %s ...\n", brokerUrl);
 
-  sendAT("AT+CMQTTDISC=0,60", 1000, false);
-  sendAT("AT+CMQTTREL=0", 1000, false);
+  sendAT("AT+CMQTTDISC=0,60", 1000, true);
+  sendAT("AT+CMQTTREL=0", 1000, true);
+  sendAT("AT+CMQTTSTOP", 1000, true);
+  delay(500);
 
-  sendAT("AT+CMQTTSTART", 2000, false);
-  delay(1500);
+  sendAT("AT+CMQTTSTART", 2000, true);
+  delay(1000);
 
   bool isSSL = (String(brokerUrl).indexOf(":8883") != -1);
   if (isSSL) {
-    // Mode SSL: TLS 1.2 / all, tanpa validasi sertifikat CA (authmode 0)
-    sendAT("AT+CSSLCFG=\"sslversion\",0,4", 1000, false);
-    sendAT("AT+CSSLCFG=\"authmode\",0,0", 1000, false);
+    // Mode SSL: TLS 1.2 / all, tanpa validasi sertifikat CA (authmode 0), SNI aktif
+    sendAT("AT+CSSLCFG=\"sslversion\",0,4", 1000, true);
+    sendAT("AT+CSSLCFG=\"authmode\",0,0", 1000, true);
+    sendAT("AT+CSSLCFG=\"enableSNI\",0,1", 1000, true);
+    sendAT("AT+CSSLCFG=\"ignorertctime\",0,1", 1000, true);
   }
 
   int serverType = isSSL ? 1 : 0;
-  sendAT("AT+CMQTTACCQ=0,\"" + uniqueClientID + "\"," + String(serverType), 2000, false);
+  sendAT("AT+CMQTTACCQ=0,\"" + uniqueClientID + "\"," + String(serverType), 2000, true);
   delay(1000);
 
   if (isSSL) {
     // Kaitkan SSL Context 0 ke MQTT Client 0
-    sendAT("AT+CMQTTSSLCFG=0,0", 1000, false);
+    sendAT("AT+CMQTTSSLCFG=0,0", 1000, true);
     delay(500);
   }
 
