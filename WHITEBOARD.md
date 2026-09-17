@@ -27,16 +27,18 @@
 ### 🚀 Immediate Action Plan (Fase 1: Website & Analytics, Fase 2: Bundling Firmware ESP32):
 
 #### 🔹 FASE 1: Penyempurnaan Web Dashboard & Analytics (Atomic Commit per Modul)
-1. ✅ **Update Whiteboard Roadmap Penyempurnaan:** Dokumentasi resmi fitur Cos Phi riil, Total kWh, offline storage buffer, dan CT calibration. *(Status: IN PROGRESS - Pascol [17-09-2026])*
-2. ⏳ **Kalkulasi Lanjut IEEE C57.91 & NEMA (`/kalkulasi`):** Sinkronisasi data live gardu, penambahan Selector Rating Trafo Dinamis (50, 100, 160, 250, 400 kVA), dan proteksi perhitungan saat mode meja uji 1-fasa aktif.
-3. ⏳ **Peta GIS Gardu & Rute Navigasi Yantek (`/peta-gis`):** Verifikasi sebaran 10 koordinat gardu UP3 Mojokerto dan integrasi tombol navigasi Google Maps turn-by-turn.
-4. ⏳ **Persiapan Interface Web untuk Data Baru:** Menambahkan penangkap status Modbus (`mb`) pada Sensor Health Matrix (`/hardware`) dan standarisasi payload perintah Downlink Remote Control.
+1. ✅ **Update Whiteboard Roadmap Penyempurnaan:** Dokumentasi resmi fitur Cos Phi riil, Total kWh, offline storage buffer, dan CT calibration. *(Status: SELESAI - Commit `c883536`)*
+2. ✅ **Kalkulasi Lanjut IEEE C57.91 & NEMA (`/kalkulasi`):** Sinkronisasi data live gardu, penambahan Selector Rating Trafo Dinamis (50, 100, 160, 200, 250, 400 kVA), dan proteksi perhitungan saat mode meja uji 1-fasa aktif. *(Status: SELESAI - Commit `5efabdb`)*
+3. ✅ **Peta GIS Gardu & Rute Navigasi Yantek (`/peta-gis`):** Live binding telemetri suhu & pembebanan gardu terpilih, tombol switcher aktif gardu langsung pada peta, dan integrasi tombol navigasi Google Maps turn-by-turn. *(Status: SELESAI - Commit `ab651a5`)*
+4. ✅ **RTC Eksternal & Clock Sync:** Pemetaan flag `rtc` pada `mqttMapper.ts` dan visualisasi kesehatan baterai / kalibrasi DS3231 pada `/hardware`. *(Status: SELESAI - Commit `ba0d870`)*
+5. ✅ **Detail Status Error Modbus RS-485:** Pemetaan kode `mb` (`0x00 OK`, `0xE2 Timeout`, `0xE0 Invalid Slave`), logging backend collector, dan matriks kesehatan Fort FCN3000 pada `/hardware`. *(Status: SELESAI - Commit `dc69962`)*
+6. ✅ **Downlink Remote Control:** Standarisasi dual-topic `cmd` & `command`, normalisasi target ID gardu, tombol aksi Reset Sirine/Alarm, Sync RTC, dan Remote Reboot Node pada `/hardware`. *(Status: SELESAI - Commit `0377021`)*
 
 #### 🔹 FASE 2: Bundling Update Firmware ESP32 (1 Kali Edit, 1 Kali Compile, 1 Kali Flash)
-5. ⏳ **Bundling Update Firmware ESP32 (`main.cpp`):**
-   - **RTC DS3231:** Sinkronisasi waktu BTS 4G $\leftrightarrow$ DS3231 untuk ketahanan waktu offline.
+7. ⏳ **Bundling Update Firmware ESP32 (`main.cpp`):**
+   - **RTC DS3231:** Sinkronisasi waktu BTS 4G / NTP $\leftrightarrow$ DS3231 untuk ketahanan waktu offline.
    - **Detail Status Modbus RS-485:** Menyematkan field `"mb": resVolt` ke payload JSON telemetri.
-   - **Downlink Remote Control:** Mendaftarkan subscriber `AT+CMQTTSUB` pada topik `gapin/gardu/G01/command` untuk eksekusi remote reboot & reset.
+   - **Downlink Remote Control:** Mendaftarkan subscriber `AT+CMQTTSUB` pada topik `gapin/gardu/G01/cmd` untuk eksekusi remote reboot (`ESP.restart()`), alarm reset, dan interval update.
 
 ---
 
