@@ -20,6 +20,7 @@
 > 14. Persistensi Logbook Shift Digital & Sirene Audio K3 Web Audio API: Menambahkan persistensi data offline `localStorage` pada formulir buku jurnal shift operator (`/laporan`), status auto-save realtime dengan indikator visual, tombol reset ke format standar, serta sirene bahaya K3 sintetik native (Web Audio API dual-tone industrial siren 880Hz/660Hz untuk alarm kritikal & chime ganda 523Hz/659Hz untuk peringatan) dengan tombol kontrol mute di TopNavbar dan halaman `/alert`. Lulus uji Next.js build 100% tanpa error. *(Status: ACHIEVED - Pascol [16-09-2026])*
 > 15. Backup Telemetri Google Drive & Penanganan Token Kedaluwarsa: Mengimplementasikan modul ekspor snapshot data time-series SQLite ke berkas JSON dan mengunggahnya langsung ke folder Google Drive resmi PLN (`1lr9HOt5hEE1XbVNYnJ3Yavnl7vgeJhVW`) via Google Drive API v3 (`gdriveSync.js`). Menambahkan deteksi dan penanganan aman untuk masa kedaluwarsa refresh token (`invalid_grant`), sehingga sistem merespons status HTTP 401 dan menyediakan link otorisasi ulang tanpa menyebabkan server crash. *(Status: ACHIEVED - Pascol [16-09-2026])*
 > 16. Integrasi Penuh Backend Ingestion & Riwayat Database ke WebApp: Berhasil menyelaraskan parser payload JSON ESP32 di `mqttCollector.js` (pemetaan `ts_t` suhu fasa S, `amb` suhu ruang, kalkulasi unbalance NEMA otomatis, dan skor kesehatan), menghubungkan `TelemetryContext.tsx` di WebApp untuk menarik riwayat nyata time-series dari `/api/telemetry/history` database SQLite, serta memvalidasi alur *end-to-end* menggunakan simulator MQTT (`Code/Firmware/simulator.js`) dengan verifikasi pencatatan 9 record telemetri live di database. *(Status: ACHIEVED - Pascol [16-09-2026])*
+> 17. Grid 2x2 Desktop Overview & Penjumlahan Vektoral Arus Netral (Kirchhoff): Mengoptimalkan tata letak kartu Overview (`/`) pada desktop menjadi grid 2x2 harmonis (Baris 1: Tegangan F-N & Arus Beban 3-Fasa; Baris 2: Suhu Kabel IR & Total Daya/Kualitas Listrik), mempertahankan susunan vertikal 1-kolom di mobile, serta menambahkan perhitungan analitik Penjumlahan Vektoral Arus Netral $I_N = \sqrt{I_R^2 + I_S^2 + I_T^2 - (I_R I_S + I_S I_T + I_T I_R)}$ sebagai komparator kapasitas kawat netral (KHA LVTC 50mm² = 150A) karena KWH meter Fort FCN3000 tidak memiliki CT netral. *(Status: ACHIEVED - Pascol [17-09-2026])*
 
 ### 🚀 Immediate Action Plan (3 Prioritas Kerja Terstruktur):
 
@@ -32,6 +33,7 @@
 6. ✅ **Logbook Persistence & Audio Siren K3:** Auto-save shift logbook per-gardu dan sirene peringatan bahaya native Web Audio API.
 7. ✅ **Google Drive Telemetry Backup & Resilient Token Renewal:** Modul upload snapshot telemetri ke Google Drive Folder ID resmi PLN dan auto-handling token expired.
 8. ✅ **End-to-End Real Ingestion Loop:** Alur ESP32 MQTT $\to$ `mqttCollector.js` $\to$ SQLite `gardu_telemetry` $\to$ Express `/api/telemetry/history` $\to$ WebApp Recharts terverifikasi aktif 100%.
+9. ✅ **Optimalisasi Grid 2x2 Desktop & Arus Netral Vektoral:** Transformasi layout Overview desktop menjadi 4 card 2x2 grid dengan live formula Kirchoff $I_N$ dan perbandingan kapasitas kawat netral.
 
 #### 🔹 Prioritas 2 (Hardware & Meja Uji) - [IN PROGRESS]:
 1. **Inspeksi Sensor Fasa S (`0x5B`):** Lakukan *Swap Test* (tukar posisi colokan dengan Sensor T `0x5C`) untuk memastikan apakah kendala ada di kabel jumper breadboard kolom 30/31 atau alamat EEPROM sensor yang masih `0x5A`.
@@ -48,6 +50,16 @@
 
 # 💡 Section 2: Ideas to Discuss
 *Log ide abadi. Jangan pernah menghapus ide di section ini. Gunakan sebagai arsip evolusi pemikiran tim.*
+
+### [Status: SELESAI] Grid 2x2 Desktop Overview & Penjumlahan Vektoral Netral (1 Atomic Commit)
+- **Tanggal & Inisiator:** `[17-09-2026]` - Pascol & Agent
+- **Hasil & Keputusan:** **[SELESAI / 1 ATOMIC COMMIT MERGED KE DEVELOP]**
+  - **Commit `e8ffdc9` (2x2 Grid & Neutral Vector):** Merombak tata letak kartu Overview (`/`) menjadi komponen `OverviewGridCards.tsx` dengan grid 2x2 responsif di desktop (`md:grid-cols-2 gap-5`):
+    - **Baris 1 Kiri:** Card Tegangan (F-N) dengan indikator regulasi SPLN 220V ±10% dan deviasi VUR.
+    - **Baris 1 Kanan:** Card Arus Beban 3-Fasa dengan perhitungan Penjumlahan Vektoral Arus Netral ($I_N = \sqrt{I_R^2 + I_S^2 + I_T^2 - (I_R I_S + I_S I_T + I_T I_R)}$), perbandingan terhadap KHA Kawat Netral LVTC 50mm² (150A), status AMAN/WASPADA/KRITIS, serta drawer popover rumus Kirchhoff untuk komparasi KWH meter Fort FCN3000 (tanpa CT netral).
+    - **Baris 2 Kiri:** Card Suhu Kabel (IR MLX90614) 3-fasa dan ruang panel dengan diagnostik delta suhu hotspot ($\Delta T_{max}$) dan batas K3 PLN.
+    - **Baris 2 Kanan:** Card Total Daya Aktif, Estimasi Daya Semu kVA terhadap rating trafo, Power Factor, Frekuensi 50Hz, serta progress bar CUR & Indeks Anomali ML.
+  - Memutakhirkan `src/lib/electricalFormulas.ts` dengan fungsi `calculateNeutralVector` dan menyinkronkannya ke halaman kalkulasi teknik `/kalkulasi`. Kompilasi Next.js 16.3 lulus 100% tanpa error (`prerendered static clean`).
 
 ### [Status: SELESAI] Integrasi Penuh Backend MQTT Ingestion & Riwayat Database ke WebApp (1 Atomic Commit)
 - **Tanggal & Inisiator:** `[16-09-2026]` - Pascol & Agent
