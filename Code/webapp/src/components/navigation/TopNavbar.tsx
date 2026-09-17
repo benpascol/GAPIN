@@ -94,44 +94,48 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ setMobileOpen }) => {
   };
 
   return (
-    <header className="h-16 shrink-0 bg-gradient-to-r from-[#002f56] via-[#004f87] to-[#0070b8] text-white shadow-md border-b-2 border-sky-400 px-4 md:px-6 flex items-center justify-between z-20">
+    <header className="h-16 shrink-0 bg-gradient-to-r from-[#002f56] via-[#004f87] to-[#0070b8] text-white shadow-md border-b-2 border-sky-400 px-2.5 sm:px-4 md:px-6 flex items-center justify-between z-20">
       {/* Left: Mobile Hamburger & Page Title */}
-      <div className="flex items-center gap-3 md:gap-4 min-w-0">
+      <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink-0">
         <button
           onClick={() => setMobileOpen(true)}
-          className="lg:hidden p-2 text-sky-100 hover:text-white hover:bg-white/10 rounded-xl transition-colors focus:outline-none"
-          title="Buka Menu"
+          className="lg:hidden p-1.5 sm:p-2 text-sky-100 hover:text-white hover:bg-white/10 rounded-xl transition-colors focus:outline-none shrink-0"
+          title="Buka Menu Navigasi"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         <div className="min-w-0">
-          <h1 className="text-sm md:text-base font-extrabold text-white tracking-wide truncate">
+          <h1 className="text-xs sm:text-sm md:text-base font-extrabold text-white tracking-wide truncate max-w-[80px] xs:max-w-[120px] sm:max-w-[180px] md:max-w-none">
             {routeInfo.title}
           </h1>
-          <p className="text-[11px] text-sky-100/90 truncate hidden sm:block">
+          <p className="text-[11px] text-sky-100/90 truncate hidden md:block">
             {routeInfo.subtitle}
           </p>
         </div>
       </div>
 
       {/* Right: Controls & Badges */}
-      <div className="flex items-center gap-2 md:gap-3">
+      <div className="flex items-center gap-1 sm:gap-2 md:gap-3 shrink-0">
         {/* Gardu Selector Dropdown */}
-        <div className="relative">
+        <div className="relative shrink-0">
           <button
             onClick={() => setIsGarduDropdownOpen(!isGarduDropdownOpen)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-sky-300/40 text-xs font-semibold text-white transition-all shadow-xs"
+            className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-sky-300/40 text-xs font-semibold text-white transition-all shadow-xs"
+            title={selectedGardu.name}
           >
-            <span className="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
-            <span className="max-w-[100px] sm:max-w-[140px] truncate">
+            <span className="w-2 h-2 rounded-full bg-yellow-400 animate-pulse shrink-0"></span>
+            <span className="hidden sm:inline max-w-[130px] truncate">
               {selectedGardu.name}
             </span>
-            <ChevronDown className="w-3.5 h-3.5 text-sky-200" />
+            <span className="sm:hidden font-mono font-bold text-[11px]">
+              {selectedGardu.name.replace("Gardu Distribusi ", "")}
+            </span>
+            <ChevronDown className="w-3 h-3 text-sky-200 shrink-0" />
           </button>
 
           {isGarduDropdownOpen && (
-            <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-sky-200 shadow-2xl z-50 p-1.5 space-y-1 max-h-72 overflow-y-auto text-slate-800">
+            <div className="absolute right-0 mt-2 w-60 sm:w-64 rounded-2xl bg-white border border-sky-200 shadow-2xl z-50 p-1.5 space-y-1 max-h-72 overflow-y-auto text-slate-800">
               <div className="px-2.5 py-1 text-[10px] uppercase font-bold text-sky-900 tracking-wider">
                 Pilih Gardu Distribusi
               </div>
@@ -161,21 +165,21 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ setMobileOpen }) => {
         {/* Live / Sim Toggle */}
         <button
           onClick={() => setIsLive(!isLive)}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all ${
+          className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all shrink-0 ${
             isLive
               ? "bg-yellow-400 text-slate-950 border-yellow-300 hover:bg-yellow-300 shadow-sm"
               : "bg-white/15 text-white border-white/30 hover:bg-white/25"
           }`}
-          title={isLive ? "Data telemetri mengalir langsung" : "Mode simulasi aktif"}
+          title={isLive ? "Data telemetri mengalir langsung (Live)" : "Mode simulasi aktif"}
         >
           <Radio className={`w-3.5 h-3.5 ${isLive ? "text-red-600 animate-pulse" : ""}`} />
-          <span className="hidden sm:inline">{isLive ? "LIVE STREAM" : "SIMULASI"}</span>
+          <span className="hidden md:inline">{isLive ? "LIVE STREAM" : "SIMULASI"}</span>
         </button>
 
         {/* Audio Alarm Siren Toggle */}
         <button
           onClick={toggleAudioAlarm}
-          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+          className={`flex items-center gap-1 px-1.5 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all shrink-0 ${
             audioAlarmEnabled
               ? "bg-emerald-500/20 text-emerald-200 border-emerald-400/40 hover:bg-emerald-500/30"
               : "bg-slate-800/40 text-slate-300 border-slate-600/40 hover:bg-slate-800/60"
@@ -191,16 +195,16 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ setMobileOpen }) => {
           ) : (
             <VolumeX className="w-3.5 h-3.5 text-slate-400" />
           )}
-          <span className="hidden md:inline">{audioAlarmEnabled ? "Sirene ON" : "MUTE"}</span>
+          <span className="hidden lg:inline">{audioAlarmEnabled ? "Sirene ON" : "MUTE"}</span>
         </button>
 
         {/* Google Drive Interactive Action */}
-        <div className="relative">
+        <div className="relative shrink-0">
           {gdriveConnected ? (
             <button
               onClick={handleTriggerBackup}
               disabled={syncing}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-[#004f87] hover:bg-yellow-300 hover:text-slate-950 text-xs font-bold shadow-md transition-all border border-yellow-400"
+              className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl bg-white text-[#004f87] hover:bg-yellow-300 hover:text-slate-950 text-xs font-bold shadow-md transition-all border border-yellow-400"
               title="Klik untuk mengarsipkan backup harian ke Google Drive PLN"
             >
               {syncing ? (
@@ -208,18 +212,18 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ setMobileOpen }) => {
               ) : (
                 <CloudUpload className="w-3.5 h-3.5 text-sky-600" />
               )}
-              <span>{syncing ? "Mengunggah..." : "Backup GDrive"}</span>
+              <span className="hidden sm:inline">{syncing ? "Mengunggah..." : "Backup GDrive"}</span>
             </button>
           ) : (
             <a
               href="http://localhost:5000/api/auth/google/login"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-sky-300/40 shadow-xs transition-all"
+              className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-sky-300/40 shadow-xs transition-all"
               title="Hubungkan akun Google Drive PLN"
             >
               <Globe className="w-3.5 h-3.5 text-yellow-400" />
-              <span className="hidden md:inline">Hubungkan GDrive</span>
+              <span className="hidden sm:inline">GDrive</span>
             </a>
           )}
 
@@ -235,7 +239,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ setMobileOpen }) => {
         {/* Quick Link to Alert Center */}
         <Link
           href="/alert"
-          className="relative p-2 text-white hover:bg-white/10 rounded-xl transition-colors"
+          className="relative p-1.5 sm:p-2 text-white hover:bg-white/10 rounded-xl transition-colors shrink-0"
           title="Buka K3 Alert Center"
         >
           <Bell className="w-4 h-4" />
