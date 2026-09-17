@@ -24,35 +24,32 @@
 > 18. Fase 2 Cloud Hardening & Migrasi EMQX Serverless Privat Terenkripsi: Sukses migrasi dari broker publik tanpa enkripsi ke klaster privat EMQX Cloud Serverless (`i5a8a511.ala.asia-southeast1.emqxsl.com`), koneksi MQTTS TLS/SSL (Port 8883) dengan autentikasi Username & Password (`pln_gardu_node`), aktivasi SNI (`enableSNI=1`) pada modul seluler 4G A7670C, sinkronisasi WSS Port 8084 pada WebApp, serta sanitasi parser JSON NaN dan normalisasi identitas gardu (`G01` $\leftrightarrow$ `GARDU-MJK-001`) di backend SQLite. *(Status: ACHIEVED - Pascol [17-09-2026])*
 > 19. Resolusi SyntaxError NaN MQTT & Mode Standby 1-Fasa Meja Uji: Memperbaiki crash `SyntaxError: Unexpected token 'a', ... nan is not valid JSON` pada WebApp (`TelemetryContext.tsx`) dengan sanitasi string regex `:nan` $\to$ `:null`, menambahkan guard `isnan()` pada seluruh pembacaan sensor dan parameter listrik di firmware ESP32 (`main.cpp`), memperbarui `OverviewGridCards.tsx` untuk menampilkan tanda `- (Standby)` secara intuitif ketika fasa S dan T belum dihubungkan tegangan AC (< 10V) pada uji meja (bench test), serta membersihkan fallback default di backend database agar data telemetri 100% akurat terhadap kondisi riil. *(Status: ACHIEVED - Pascol [17-09-2026])*
 
-### 🚀 Immediate Action Plan (3 Prioritas Kerja Terstruktur):
+### 🚀 Immediate Action Plan (Fase 1: Website & Analytics, Fase 2: Bundling Firmware ESP32):
 
-#### 🔹 Prioritas 1 (Software & Live Ingestion) - [SELESAI 100%]:
-1. ✅ **Jalankan Backend Ingestion Service:** Service Express aktif di port 5000, database SQLite `gapin_telemetry.db` terhubung, worker `mqttCollector.js` online subscribe topik `gapin/gardu/+/telemetry`.
-2. ✅ **Buka WebApp Dashboard:** Next.js dev server aktif di port 3000, UI dashboard resmi PLN menyala indah di `http://localhost:3000`, live WebSocket MQTT terverifikasi online.
-3. ✅ **Root Landing API Directory:** Endpoint `http://localhost:5000` menampilkan direktori API GAPIN yang informatif.
-4. ✅ **Enterprise Feature Suite & Mobile Responsiveness:** Alert Center K3, Peta GIS Leaflet, Ekspor PDF/CSV Resmi PLN, dan Tab Kalkulasi Teknik Elektro NEMA/IEEE berhasil diintegrasikan dengan kompilasi Next.js 100% clean.
-5. ✅ **Restorasi Tema & Rebrand Telkomsel SIMPATI:** Mengembalikan nuansa terang korporat PLN, heningkan log terminal dari warning font Google, serta integrasi tombol Backup Google Drive.
-6. ✅ **Logbook Persistence & Audio Siren K3:** Auto-save shift logbook per-gardu dan sirene peringatan bahaya native Web Audio API.
-7. ✅ **Google Drive Telemetry Backup & Resilient Token Renewal:** Modul upload snapshot telemetri ke Google Drive Folder ID resmi PLN dan auto-handling token expired.
-8. ✅ **End-to-End Real Ingestion Loop:** Alur ESP32 MQTT $\to$ `mqttCollector.js` $\to$ SQLite `gardu_telemetry` $\to$ Express `/api/telemetry/history` $\to$ WebApp Recharts terverifikasi aktif 100%.
-9. ✅ **Optimalisasi Grid 2x2 Desktop & Arus Netral Vektoral:** Transformasi layout Overview desktop menjadi 4 card 2x2 grid dengan live formula Kirchoff $I_N$ dan perbandingan kapasitas kawat netral.
-10. ✅ **Fase 2 Cloud Hardening:** Migrasi ke broker privat EMQX Serverless dengan TLS/SSL MQTTS (Port 8883) & autentikasi penuh.
+#### 🔹 FASE 1: Penyempurnaan Web Dashboard & Analytics (Atomic Commit per Modul)
+1. ✅ **Update Whiteboard Roadmap Penyempurnaan:** Dokumentasi resmi fitur Cos Phi riil, Total kWh, offline storage buffer, dan CT calibration. *(Status: IN PROGRESS - Pascol [17-09-2026])*
+2. ⏳ **Kalkulasi Lanjut IEEE C57.91 & NEMA (`/kalkulasi`):** Sinkronisasi data live gardu, penambahan Selector Rating Trafo Dinamis (50, 100, 160, 250, 400 kVA), dan proteksi perhitungan saat mode meja uji 1-fasa aktif.
+3. ⏳ **Peta GIS Gardu & Rute Navigasi Yantek (`/peta-gis`):** Verifikasi sebaran 10 koordinat gardu UP3 Mojokerto dan integrasi tombol navigasi Google Maps turn-by-turn.
+4. ⏳ **Persiapan Interface Web untuk Data Baru:** Menambahkan penangkap status Modbus (`mb`) pada Sensor Health Matrix (`/hardware`) dan standarisasi payload perintah Downlink Remote Control.
 
-#### 🔹 Prioritas 2 (Hardware & Meja Uji) - [SELESAI 100%]:
-1. ✅ **Inspeksi & Isolasi 3 Sensor Suhu IR:** Berhasil mengidentifikasi dan memverifikasi ketiga sensor MLX90614 di bus I2C bersama (`0x5A` Fasa R, `0x5B` Fasa S, `0x5C` Fasa T) bersama RTC DS3231 (`0x68`) seluruhnya berstatus `READY ✅`.
-2. ✅ **Uji Beban Tegangan Nyata KWH Meter Fort FCN3000:** Modbus RS-485 via converter MAX485 berhasil membaca tegangan aktual $224.73\text{ V}$ dari jala-jala listrik PLN dengan status Modbus `0x00` (Success).
-
-#### 🔹 Prioritas 3 (Produksi Fisik & Deployment) - [IN PROGRESS]:
-1. ✅ **Paket Produksi PCB Selesai:** File `DesainPCB/Gerber_GAPIN_Production_Ready.zip` sudah diekspor dan siap kirim ke pabrik cetak PCB (JLCPCB / vendor lokal).
-2. **Setup Edge Server Mini PC Geekom di Kantor PLN:** Konfigurasi BIOS Auto Power-On (`State After G3` $\to$ `Power On`), pasang Tailscale VPN untuk Remote Desktop (`mstsc`) via prinsip Zero Open Port, dan jalankan service PostgreSQL/Backend di Mini PC.
-
-> [!WARNING]
-> **ATURAN PEMBARUAN WHITEBOARD:** Dokumen ini HANYA BOLEH diedit dan di-*commit* di dalam branch `develop`. DILARANG KERAS mengedit dokumen ini di *Personal/Feature Branch* untuk menghindari *Merge Conflict*.
+#### 🔹 FASE 2: Bundling Update Firmware ESP32 (1 Kali Edit, 1 Kali Compile, 1 Kali Flash)
+5. ⏳ **Bundling Update Firmware ESP32 (`main.cpp`):**
+   - **RTC DS3231:** Sinkronisasi waktu BTS 4G $\leftrightarrow$ DS3231 untuk ketahanan waktu offline.
+   - **Detail Status Modbus RS-485:** Menyematkan field `"mb": resVolt` ke payload JSON telemetri.
+   - **Downlink Remote Control:** Mendaftarkan subscriber `AT+CMQTTSUB` pada topik `gapin/gardu/G01/command` untuk eksekusi remote reboot & reset.
 
 ---
 
 # 💡 Section 2: Ideas to Discuss
 *Log ide abadi. Jangan pernah menghapus ide di section ini. Gunakan sebagai arsip evolusi pemikiran tim.*
+
+### [Status: BACKLOG RESMI] Roadmap Penyempurnaan Sistem Telemetri GAPIN (Fase Lanjutan)
+- **Tanggal & Inisiator:** `[17-09-2026]` - Pascol & Agent
+- **Daftar Fitur Masa Depan (Post-MVP & Deployment Lapangan):**
+  1. **Pembacaan Register Power Factor ($\cos \varphi$) Riil dari KWH Meter Fort FCN3000:** Mengganti estimasi konstanta 0.96 dengan register Modbus Cos Phi aktual agar perhitungan daya semu (kVA) dan daya reaktif (kVAR) 100% presisi.
+  2. **Pembacaan Register Energi Aktif Kumulatif Total ($kWh$):** Mengintegrasikan register total kWh impor/ekspor gardu untuk pemantauan losses energi dan akurasi neraca energi gardu distribusi.
+  3. **Penyimpanan Lokal Offline (*Store and Forward Buffer*):** Memanfaatkan flash memory internal ESP32 (SPIFFS / LittleFS) untuk mencatat telemetri saat sinyal 4G Telkomsel hilang sementara waktu, dan otomatis mem-flush data ke broker EMQX begitu koneksi pulih.
+  4. **Kalibrasi Dinamis CT Ratio di Lapangan:** Mendukung pengali rasio CT primer (misal 200/5A atau 400/5A) yang dapat disetel langsung dari Web UI Dashboard tanpa perlu compile ulang firmware.
 
 ### [Status: SELESAI] Perbaikan Responsivitas & Tabrakan Tombol Navbar Mobile (1 Atomic Commit)
 - **Tanggal & Inisiator:** `[17-09-2026]` - Pascol & Agent
