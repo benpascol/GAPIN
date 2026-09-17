@@ -36,11 +36,13 @@ function startMqttCollector() {
   client.on('message', async (topic, payload) => {
     try {
       const payloadStr = payload.toString();
-      const parsed = JSON.parse(payloadStr);
+      const sanitized = payloadStr.replace(/:\s*nan\b/gi, ':null');
+      const parsed = JSON.parse(sanitized);
 
       // Extract gardu ID from topic or payload
       const topicParts = topic.split('/');
-      const garduId = parsed.id || parsed.gardu_id || (topicParts.length >= 3 ? topicParts[2] : 'G01');
+      const rawId = parsed.id || parsed.gardu_id || (topicParts.length >= 3 ? topicParts[2] : 'G01');
+      const garduId = (String(rawId).includes('001') || rawId === 'G01') ? 'G01' : rawId;
 
       // Map short keys or standard JSON keys
       const dataToSave = {
