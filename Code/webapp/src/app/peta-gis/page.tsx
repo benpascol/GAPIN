@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import { useTelemetry } from "@/context/TelemetryContext";
 import {
   MapPin,
@@ -174,15 +174,40 @@ export default function PetaGisPage() {
   const [filterUlp, setFilterUlp] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
+  // Dynamically attach live telemetry to active gardu (GARDU-MJK-001)
+  const garduListWithLive = useMemo(() => {
+    const liveTemp = Math.max(
+      currentData?.tempCableR !== undefined ? Number(currentData.tempCableR) : 28.0,
+      currentData?.tempCableS !== undefined ? Number(currentData.tempCableS) : 28.0,
+      currentData?.tempCableT !== undefined ? Number(currentData.tempCableT) : 28.0
+    );
+    const livePower = Number(currentData?.powerKW ?? 0.0);
+    const liveLoadPct = Math.min(100, +((livePower / (100 * 0.96)) * 100).toFixed(1));
+
+    return GARDU_GEO_DATA.map((g) => {
+      if (g.id === "GARDU-MJK-001") {
+        return {
+          ...g,
+          tempC: +liveTemp.toFixed(1),
+          loadPct: liveLoadPct,
+          status: (liveTemp >= 70 ? "CRITICAL" : liveTemp >= 55 ? "WARNING" : "NORMAL") as "NORMAL" | "WARNING" | "CRITICAL",
+        };
+      }
+      return g;
+    });
+  }, [currentData]);
+
   // Filtered List
-  const filteredGardu = GARDU_GEO_DATA.filter((g) => {
-    const matchesUlp = filterUlp === "ALL" || g.ulp.toLowerCase().includes(filterUlp.toLowerCase());
-    const matchesSearch =
-      g.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      g.ulp.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      g.feeder.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesUlp && matchesSearch;
-  });
+  const filteredGardu = useMemo(() => {
+    return garduListWithLive.filter((g) => {
+      const matchesUlp = filterUlp === "ALL" || g.ulp.toLowerCase().includes(filterUlp.toLowerCase());
+      const matchesSearch =
+        g.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        g.ulp.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        g.feeder.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesUlp && matchesSearch;
+    });
+  }, [garduListWithLive, filterUlp, searchQuery]);
 
   // Initialize Fullscreen Leaflet Map
   useEffect(() => {
@@ -210,9 +235,9 @@ export default function PetaGisPage() {
         maxZoom: 19,
       }).addTo(map);
 
-      // Add Markers for all gardu
+      // Add Markers for all gardu with live status
       markersRef.current = {};
-      GARDU_GEO_DATA.forEach((g) => {
+      garduListWithLive.forEach((g) => {
         const pinColor =
           g.status === "CRITICAL"
             ? "#f43f5e" // rose-500
@@ -251,6 +276,7 @@ export default function PetaGisPage() {
               <span>Suhu Isolasi:</span>
               <strong>${g.tempC}°C</strong>
             </div>
+            ${g.id === selectedGardu.id ? '<div style="margin-top: 4px; font-size: 10px; color: #0284c7; font-weight: bold;">● GARDU AKTIF TERPILIH</div>' : ''}
           </div>
         `);
 
@@ -425,6 +451,32 @@ export default function PetaGisPage() {
               <Navigation className="w-3.5 h-3.5" />
               <span>Rute Google Maps Petugas</span>
             </a>
+
+            {activeGeoGardu.id !== selectedGardu.id ? (
+              <button
+                onClick={() => {
+                  setSelectedGardu({
+                    id: activeGeoGardu.id,
+                    name: activeGeoGardu.name,
+                    ulp: activeGeoGardu.ulp,
+                    location: `${activeGeoGardu.lat.toFixed(4)}, ${activeGeoGardu.lng.toFixed(4)}`,
+                    ctRatio: activeGeoGardu.ctRatio,
+                    feeder: activeGeoGardu.feeder,
+                    trafoKva: activeGeoGardu.capacityKVA,
+                  });
+                }}
+                className="py-2 px-3 rounded-xl bg-white hover:bg-sky-50 text-[#004f87] text-xs font-bold border border-sky-300 transition-all shadow-xs shrink-0 flex items-center gap-1.5"
+                title="Pilih gardu ini sebagai gardu aktif"
+              >
+                <Zap className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500" />
+                <span>Pilih Gardu</span>
+              </button>
+            ) : (
+              <span className="py-2 px-3 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-300 shrink-0 flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Aktif</span>
+              </span>
+            )}
           </div>
         </div>
       </div>
