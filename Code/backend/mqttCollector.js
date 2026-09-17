@@ -6,17 +6,31 @@ const TELEMETRY_TOPIC = process.env.MQTT_TOPIC || 'gapin/gardu/+/telemetry';
 
 function startMqttCollector() {
   console.log(`🔌 Connecting MQTT Collector to ${MQTT_BROKER}...`);
-  const client = mqtt.connect(MQTT_BROKER, {
+  const connectOptions = {
     clientId: `gapin_backend_${Math.random().toString(16).substring(2, 8)}`,
     clean: true,
-    reconnectPeriod: 3000
-  });
+    reconnectPeriod: 3000,
+    rejectUnauthorized: false
+  };
+
+  if (process.env.MQTT_USERNAME) {
+    connectOptions.username = process.env.MQTT_USERNAME;
+  }
+  if (process.env.MQTT_PASSWORD) {
+    connectOptions.password = process.env.MQTT_PASSWORD;
+  }
+
+  const client = mqtt.connect(MQTT_BROKER, connectOptions);
 
   client.on('connect', () => {
     console.log(`🌐 MQTT Collector Online! Subscribing to topic: ${TELEMETRY_TOPIC}`);
     client.subscribe(TELEMETRY_TOPIC, (err) => {
       if (err) console.error('❌ MQTT Subscription Error:', err);
     });
+  });
+
+  client.on('error', (err) => {
+    console.error('❌ MQTT Connection Error:', err.message);
   });
 
   client.on('message', async (topic, payload) => {
