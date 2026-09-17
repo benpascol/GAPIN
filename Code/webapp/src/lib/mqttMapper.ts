@@ -29,10 +29,16 @@ export function mapMqttPayloadToSnapshot(payload: MqttPayload) {
   const iS = payload.is !== undefined ? Number(payload.is) : 0.0;
   const iT = payload.it !== undefined ? Number(payload.it) : 0.0;
 
-  const tempCableR = payload.tr !== undefined ? Number(payload.tr) : 28.0;
-  const tempCableS = payload.ts_t !== undefined ? Number(payload.ts_t) : 28.0;
-  const tempCableT = payload.tt !== undefined ? Number(payload.tt) : 28.0;
-  const tempRoom = payload.amb !== undefined ? Number(payload.amb) : 27.0;
+  const getTemp = (val: any, fallback: number = 28.0) => {
+    if (val === undefined || val === null) return fallback;
+    const n = Number(val);
+    return isNaN(n) || n <= 0 ? fallback : n;
+  };
+
+  const tempCableR = getTemp(payload.tr, 28.0);
+  const tempCableS = getTemp(payload.ts_t, 28.0);
+  const tempCableT = getTemp(payload.tt, 28.0);
+  const tempRoom = getTemp(payload.amb, 27.0);
 
   const avgI = (iR + iS + iT) / 3;
   const maxIDiff = Math.max(Math.abs(iR - avgI), Math.abs(iS - avgI), Math.abs(iT - avgI));
@@ -65,6 +71,12 @@ export function mapDbRowToSnapshot(row: any) {
     ? String(row.timestamp || "00:00:00").slice(-8)
     : d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
+  const getTemp = (val: any, fallback: number = 28.0) => {
+    if (val === undefined || val === null) return fallback;
+    const n = Number(val);
+    return isNaN(n) || n <= 0 ? fallback : n;
+  };
+
   return {
     time: timeStr,
     vR: Number(row.v_r ?? 0.0),
@@ -73,10 +85,10 @@ export function mapDbRowToSnapshot(row: any) {
     iR: Number(row.i_r ?? 0.0),
     iS: Number(row.i_s ?? 0.0),
     iT: Number(row.i_t ?? 0.0),
-    tempRoom: Number(row.temp_room ?? 27.0),
-    tempCableR: Number(row.temp_cable_r ?? 28.0),
-    tempCableS: Number(row.temp_cable_s ?? 28.0),
-    tempCableT: Number(row.temp_cable_t ?? 28.0),
+    tempRoom: getTemp(row.temp_room, 27.0),
+    tempCableR: getTemp(row.temp_cable_r, 28.0),
+    tempCableS: getTemp(row.temp_cable_s, 28.0),
+    tempCableT: getTemp(row.temp_cable_t, 28.0),
     powerKW: Number(row.power_kw ?? 0.0),
     unbalancePct: Number(row.unbalance_pct ?? 0.0),
     anomalyScore: Number(row.anomaly_score ?? 0.05),

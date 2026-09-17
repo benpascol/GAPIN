@@ -250,7 +250,9 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     client.on("message", (topic, message) => {
       try {
-        const payload: MqttPayload = JSON.parse(message.toString());
+        const rawStr = message.toString();
+        const sanitized = rawStr.replace(/:\s*nan\b/gi, ':null');
+        const payload: MqttPayload = JSON.parse(sanitized);
         const snapshot = mapMqttPayloadToSnapshot(payload);
         setLatestMqttSnapshot(snapshot);
       } catch (e) {
