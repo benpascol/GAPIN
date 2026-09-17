@@ -17,7 +17,6 @@ import {
   CheckCircle2,
   Activity,
   Terminal,
-  BellOff,
 } from "lucide-react";
 
 export default function HardwarePage() {
@@ -45,18 +44,6 @@ export default function HardwarePage() {
       addLog(`Command RESTART berhasil dipublish ke broker EMQX Cloud. ESP32 sedang reboot (~15s)...`);
     } else {
       addLog(`Gagal mengirim command RESTART. Periksa koneksi broker MQTT.`);
-    }
-    setIsSending(false);
-  };
-
-  const handleResetAlarm = async () => {
-    setIsSending(true);
-    addLog(`Mengirim remote downlink command: RESET_ALARM ke node ${selectedGardu.id}...`);
-    const success = await sendDownlinkCommand("RESET_ALARM");
-    if (success) {
-      addLog(`Command RESET_ALARM terkirim. Sirine/buzzer lapangan di-mute dan status latch dinetralkan.`);
-    } else {
-      addLog(`Gagal mengirim command RESET_ALARM. Periksa koneksi broker.`);
     }
     setIsSending(false);
   };
@@ -345,31 +332,22 @@ export default function HardwarePage() {
               </div>
 
               {/* Action Buttons Grid */}
-              <div className="space-y-2">
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    onClick={handleSyncRTC}
-                    disabled={isSending}
-                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#004f87] text-xs font-bold border border-sky-200 transition-colors shadow-sm disabled:opacity-60"
-                  >
-                    <Clock className="w-3.5 h-3.5 text-[#005a9c]" />
-                    <span>Sync Jam RTC</span>
-                  </button>
-
-                  <button
-                    onClick={handleResetAlarm}
-                    disabled={isSending}
-                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition-colors shadow-sm disabled:opacity-60"
-                  >
-                    <BellOff className="w-3.5 h-3.5 text-amber-600" />
-                    <span>Reset Sirine</span>
-                  </button>
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  onClick={handleSyncRTC}
+                  disabled={isSending}
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#004f87] text-xs font-bold border border-sky-200 transition-colors shadow-sm disabled:opacity-60"
+                  title="Kirim perintah sinkronisasi waktu chip RTC DS3231 ke ESP32"
+                >
+                  <Clock className="w-3.5 h-3.5 text-[#005a9c]" />
+                  <span>Sync Jam RTC (DS3231)</span>
+                </button>
 
                 <button
                   onClick={handleRestart}
                   disabled={isSending}
-                  className="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 transition-colors shadow-sm disabled:opacity-60"
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 transition-colors shadow-sm disabled:opacity-60"
+                  title="Kirim perintah software reboot (ESP.restart()) ke node ESP32"
                 >
                   <RefreshCw className="w-3.5 h-3.5 text-rose-600" />
                   <span>Restart Remote Node (ESP32)</span>
