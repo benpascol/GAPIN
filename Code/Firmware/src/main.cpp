@@ -589,9 +589,26 @@ void loop() {
 
     // 5. BACA SUHU
     float tempR = sensorR_Ready ? mlx_R.readObjectTempC() : 28.5f;
+    if (isnan(tempR)) tempR = 28.5f;
+
     float tempS = sensorS_Ready ? mlx_S.readObjectTempC() : 28.5f;
+    if (isnan(tempS)) tempS = 28.5f;
+
     float tempT = sensorT_Ready ? mlx_T.readObjectTempC() : 28.5f;
+    if (isnan(tempT)) tempT = 28.5f;
+
     float tempAmb = sensorR_Ready ? mlx_R.readAmbientTempC() : 28.0f;
+    if (isnan(tempAmb)) tempAmb = 28.0f;
+
+    // Guard parameter Modbus dari nilai nan
+    if (isnan(vR)) vR = 0.0f;
+    if (isnan(vS)) vS = 0.0f;
+    if (isnan(vT)) vT = 0.0f;
+    if (isnan(iR)) iR = 0.0f;
+    if (isnan(iS)) iS = 0.0f;
+    if (isnan(iT)) iT = 0.0f;
+    if (isnan(power)) power = 0.0f;
+    if (isnan(freq)) freq = 50.0f;
 
     int statusCode = 0;
     if (tempR >= 70.0f || tempS >= 70.0f || tempT >= 70.0f) {
