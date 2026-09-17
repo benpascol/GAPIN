@@ -56,7 +56,7 @@ const char MQTT_TOPIC_DATA[] = "gapin/gardu/G01/telemetry";
 const char MQTT_TOPIC_ALRT[] = "gapin/gardu/G01/alert";
 const char MQTT_TOPIC_CMD[]  = "gapin/gardu/G01/cmd";
 
-unsigned long telemetryIntervalMs = 5000;
+unsigned long telemetryIntervalMs = 3000;
 
 // ====================================================================
 //           DRIVER NATIVE I2C RTC DS3231 (ADDR: 0x68)
@@ -387,6 +387,35 @@ void runAutomatedNetworkDiagnostics() {
 // ====================================================================
 //             SUBSISTEM KONEKSI MQTT A7670C
 // ====================================================================
+bool subscribeMQTT(const char* topic, int qos = 1) {
+  int topicLen = strlen(topic);
+
+  while (Serial1.available()) Serial1.read();
+  Serial1.printf("AT+CMQTTSUBTOPIC=0,%d,%d\r\n", topicLen, qos);
+  unsigned long start = millis();
+  bool gotPrompt = false;
+  while (millis() - start < 2500) {
+    if (Serial1.available() && Serial1.read() == '>') { gotPrompt = true; break; }
+    delay(5);
+  }
+  if (!gotPrompt) {
+    Serial.println("[MQTT] ⚠️ Timeout menunggu prompt sub topik (>)");
+    return false;
+  }
+  Serial1.print(topic);
+  delay(100);
+
+  // Eksekusi AT+CMQTTSUB=0
+  String res = sendATAndWaitFor("AT+CMQTTSUB=0", "+CMQTTSUB: 0,0", 4000);
+  if (res.indexOf("+CMQTTSUB: 0,0") != -1 || res.indexOf("OK") != -1) {
+    Serial.printf("[MQTT] 📥 Berhasil Berlangganan Topik Downlink: %s\n", topic);
+    return true;
+  } else {
+    Serial.printf("[MQTT] ⚠️ Respon subscribe topik %s: %s\n", topic, res.c_str());
+    return false;
+  }
+}
+
 bool tryConnectMQTT(const char* brokerUrl) {
   Serial.printf("\n[MQTT] 🔄 Mencoba connect ke: %s ...\n", brokerUrl);
 
@@ -430,8 +459,7 @@ bool tryConnectMQTT(const char* brokerUrl) {
     mqttConnected = true;
 
     delay(400);
-    sendATAndWaitFor("AT+CMQTTSUB=0,\"" + String(MQTT_TOPIC_CMD) + "\",1", "+CMQTTSUB:", 4000);
-    Serial.printf("[MQTT] 📥 Berlangganan Topik Downlink: %s\n", MQTT_TOPIC_CMD);
+    subscribeMQTT(MQTT_TOPIC_CMD, 1);
 
     return true;
   } else {
@@ -630,34 +658,35 @@ void loop() {
       if (downlinkBuffer.length() > 0) {
         downlinkBuffer.trim();
 
-        // Deteksi pesan downlink dari modem A7670C
-        if (downlinkBuffer.indexOf("+CMQTTRXPAYLOAD") != -1 || 
-            downlinkBuffer.indexOf("cmd") != -1 || 
-            downlinkBuffer.indexOf("RESTART") != -1 ||
-            downlinkBuffer.indexOf("SYNC_RTC") != -1 ||
-            downlinkBuffer.indexOf("RESET_ALARM") != -1) {
+        // Deteksi pesan downlink dari modem A7670C (Case-Insensitive)
+        String upperBuf = downlinkBuffer;
+        upperBuf.toUpperCase();
+
+        if (upperBuf.indexOf("+CMQTTRX") != -1 || 
+            upperBuf.indexOf("CMD") != -1 || 
+            upperBuf.indexOf("RESTART") != -1 ||
+            upperBuf.indexOf("REBOOT") != -1 ||
+            upperBuf.indexOf("SYNC_RTC") != -1) {
 
           Serial.printf("\n⚡ [REMOTE DOWNLINK MASUK] %s\n", downlinkBuffer.c_str());
 
-          if (downlinkBuffer.indexOf("RESTART") != -1 || downlinkBuffer.indexOf("REBOOT") != -1) {
+          if (upperBuf.indexOf("RESTART") != -1 || upperBuf.indexOf("REBOOT") != -1) {
             Serial.println("🔄 [REMOTE CONTROL] Perintah RESTART Diterima dari WebApp!");
             Serial.println("   Mengeksekusi ESP.restart() dalam 1 detik...");
             Serial.flush();
             delay(1000);
             ESP.restart();
-          } else if (downlinkBuffer.indexOf("RESET_ALARM") != -1) {
-            Serial.println("🔕 [REMOTE CONTROL] Perintah RESET_ALARM Diterima! Status alarm dinetralkan.");
-          } else if (downlinkBuffer.indexOf("SYNC_RTC") != -1) {
+          } else if (upperBuf.indexOf("SYNC_RTC") != -1) {
             Serial.println("⏰ [REMOTE CONTROL] Perintah SYNC_RTC Diterima! Sinkronisasi waktu jaringan...");
             syncNetworkTime();
-          } else if (downlinkBuffer.indexOf("SET_INTERVAL") != -1) {
+          } else if (upperBuf.indexOf("SET_INTERVAL") != -1) {
             int intIdx = downlinkBuffer.indexOf("intervalSeconds");
             if (intIdx == -1) intIdx = downlinkBuffer.indexOf("interval");
             if (intIdx != -1) {
               int colon = downlinkBuffer.indexOf(":", intIdx);
               if (colon != -1) {
                 int val = downlinkBuffer.substring(colon + 1).toInt();
-                if (val >= 3 && val <= 300) {
+                if (val >= 2 && val <= 300) {
                   telemetryIntervalMs = (unsigned long)val * 1000;
                   Serial.printf("⏱️ [REMOTE CONTROL] Interval Telemetri Diubah: %d detik\n", val);
                 }
