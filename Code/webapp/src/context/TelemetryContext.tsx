@@ -352,6 +352,9 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       powerKW: 37.8,
       unbalancePct: 5.4,
       anomalyScore: 0.12,
+      modbusCode: 0,
+      modbusText: "ONLINE (0x00 OK)",
+      modbusHealthy: true,
       isRtcSynced: true,
       rtcStatusText: "3.14V (Good • Terkalibrasi)",
     };

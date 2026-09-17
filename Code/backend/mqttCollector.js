@@ -97,9 +97,10 @@ function startMqttCollector() {
       }
       dataToSave.anomaly_score = anomalyScore;
       dataToSave.health_index = healthIndex;
+      dataToSave.modbus_code = parsed.mb !== undefined ? Number(parsed.mb) : 0;
 
       await saveTelemetry(dataToSave);
-      console.log(`💾 [MQTT -> DB] ${dataToSave.gardu_id} | V_R=${dataToSave.v_r}V I_R=${dataToSave.i_r}A | TR=${dataToSave.temp_cable_r}°C TS=${dataToSave.temp_cable_s}°C TT=${dataToSave.temp_cable_t}°C | Unbalance=${dataToSave.unbalance_pct}% | Health=${dataToSave.health_index}%`);
+      console.log(`💾 [MQTT -> DB] ${dataToSave.gardu_id} | V_R=${dataToSave.v_r}V I_R=${dataToSave.i_r}A | TR=${dataToSave.temp_cable_r}°C TS=${dataToSave.temp_cable_s}°C TT=${dataToSave.temp_cable_t}°C | Modbus=0x${(dataToSave.modbus_code || 0).toString(16).toUpperCase()} | Unbalance=${dataToSave.unbalance_pct}% | Health=${dataToSave.health_index}%`);
     } catch (err) {
       console.error('⚠️ Error parsing MQTT payload:', err.message);
     }

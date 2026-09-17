@@ -119,7 +119,9 @@ export default function HardwarePage() {
                   <div className="w-1 h-3.5 bg-emerald-500 rounded-sm"></div>
                   <div className="w-1 h-4 bg-emerald-500 rounded-sm"></div>
                 </div>
-                <span className="font-mono font-bold text-emerald-600 text-xs">28 / 31 (-61 dBm)</span>
+                <span className="font-mono font-bold text-emerald-600 text-xs">
+                  {currentData.csq || 26} / 31 ({-113 + (currentData.csq || 26) * 2} dBm)
+                </span>
               </div>
             </div>
 
@@ -173,57 +175,88 @@ export default function HardwarePage() {
               </div>
               <span className="font-bold text-slate-800 text-sm">Status Sensor & Bus</span>
             </div>
-            <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">
-              All Bus Normal
+            <span
+              className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border ${
+                currentData.modbusHealthy !== false
+                  ? "bg-emerald-100 text-emerald-700 border-emerald-200"
+                  : "bg-rose-100 text-rose-700 border-rose-200"
+              }`}
+            >
+              {currentData.modbusHealthy !== false ? "RS-485 Normal" : "RS-485 Warning"}
             </span>
           </div>
 
           <div className="space-y-2.5 text-xs">
-            {/* PZEM Phase R */}
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between hover:border-sky-300 transition-colors">
-              <div>
-                <div className="font-bold text-slate-800">PZEM-004T Fasa R</div>
-                <div className="text-[10px] text-slate-500">RS-485 Addr: 0x01 • 9600 Baud</div>
+            {/* Fort FCN3000 KWh Meter Modbus RTU */}
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2 hover:border-sky-300 transition-colors">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="font-bold text-slate-800">KWH Meter Fort FCN3000</div>
+                  <div className="text-[10px] text-slate-500">Bus RS-485 Modbus RTU • Slave ID: 0x01 • 9600 Baud</div>
+                </div>
+                <div
+                  className={`flex items-center gap-1.5 font-bold text-[11px] px-2 py-1 rounded-md border ${
+                    currentData.modbusHealthy !== false
+                      ? "text-emerald-600 bg-emerald-50 border-emerald-200"
+                      : "text-rose-700 bg-rose-50 border-rose-200"
+                  }`}
+                >
+                  {currentData.modbusHealthy !== false ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  ) : (
+                    <AlertCircle className="w-3.5 h-3.5 text-rose-600" />
+                  )}
+                  <span>{currentData.modbusText || "ONLINE (0x00 OK)"}</span>
+                </div>
               </div>
-              <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-[11px] bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                ONLINE (0 Err)
+
+              {/* 3-Phase Live Summary Grid */}
+              <div className="grid grid-cols-3 gap-1.5 pt-1 border-t border-slate-200/60 text-[11px] font-mono">
+                <div className="p-1.5 rounded bg-white border border-slate-100 flex flex-col items-center">
+                  <span className="text-[9px] text-slate-400 font-sans font-bold">FASA R</span>
+                  <span className="font-bold text-slate-700">{currentData.vR || 0}V</span>
+                  <span className="text-[10px] text-sky-700">{currentData.iR || 0}A</span>
+                </div>
+                <div className="p-1.5 rounded bg-white border border-slate-100 flex flex-col items-center">
+                  <span className="text-[9px] text-slate-400 font-sans font-bold">FASA S</span>
+                  <span className="font-bold text-slate-700">{currentData.vS || 0}V</span>
+                  <span className="text-[10px] text-sky-700">{currentData.iS || 0}A</span>
+                </div>
+                <div className="p-1.5 rounded bg-white border border-slate-100 flex flex-col items-center">
+                  <span className="text-[9px] text-slate-400 font-sans font-bold">FASA T</span>
+                  <span className="font-bold text-slate-700">{currentData.vT || 0}V</span>
+                  <span className="text-[10px] text-sky-700">{currentData.iT || 0}A</span>
+                </div>
               </div>
             </div>
 
-            {/* PZEM Phase S */}
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between hover:border-sky-300 transition-colors">
-              <div>
-                <div className="font-bold text-slate-800">PZEM-004T Fasa S</div>
-                <div className="text-[10px] text-slate-500">RS-485 Addr: 0x02 • 9600 Baud</div>
+            {/* MLX90614 Contactless IR Busbar */}
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2 hover:border-sky-300 transition-colors">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="font-bold text-slate-800">3x MLX90614 Suhu Busbar</div>
+                  <div className="text-[10px] text-slate-500">I2C Addr: 0x5A, 0x5B, 0x5C • Emisivitas 0.95</div>
+                </div>
+                <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-[11px] bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>I2C ACTIVE</span>
+                </div>
               </div>
-              <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-[11px] bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                ONLINE (0 Err)
-              </div>
-            </div>
 
-            {/* PZEM Phase T */}
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between hover:border-sky-300 transition-colors">
-              <div>
-                <div className="font-bold text-slate-800">PZEM-004T Fasa T</div>
-                <div className="text-[10px] text-slate-500">RS-485 Addr: 0x03 • 9600 Baud</div>
-              </div>
-              <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-[11px] bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                ONLINE (0 Err)
-              </div>
-            </div>
-
-            {/* MLX90614 Contactless IR */}
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between hover:border-sky-300 transition-colors">
-              <div>
-                <div className="font-bold text-slate-800">MLX90614 Sensor IR Trafo</div>
-                <div className="text-[10px] text-slate-500">I2C Addr: 0x5A • Emisivitas 0.95</div>
-              </div>
-              <div className="flex items-center gap-1.5 text-emerald-600 font-bold text-[11px] bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                ACK OK ({currentData.tempCableT || 45}°C)
+              {/* Thermal Summary Grid */}
+              <div className="grid grid-cols-3 gap-1.5 pt-1 border-t border-slate-200/60 text-[11px] font-mono text-center">
+                <div className="p-1.5 rounded bg-white border border-slate-100">
+                  <div className="text-[9px] text-slate-400 font-sans font-bold">BUS R</div>
+                  <div className="font-bold text-slate-800">{currentData.tempCableR || 28}°C</div>
+                </div>
+                <div className="p-1.5 rounded bg-white border border-slate-100">
+                  <div className="text-[9px] text-slate-400 font-sans font-bold">BUS S</div>
+                  <div className="font-bold text-slate-800">{currentData.tempCableS || 28}°C</div>
+                </div>
+                <div className="p-1.5 rounded bg-white border border-slate-100">
+                  <div className="text-[9px] text-slate-400 font-sans font-bold">BUS T</div>
+                  <div className="font-bold text-slate-800">{currentData.tempCableT || 28}°C</div>
+                </div>
               </div>
             </div>
 

@@ -17,6 +17,7 @@ export interface MqttPayload {
   kb?: number;
   amb?: number;
   rtc?: number; // 1 = RTC DS3231 Synced & Valid, 0 = Uncalibrated / Battery Warn
+  mb?: number;  // Modbus error code (0 = success, 0xE2 = timeout, 0xE0 = invalid slave)
 }
 
 export function mapMqttPayloadToSnapshot(payload: MqttPayload) {
@@ -45,6 +46,23 @@ export function mapMqttPayloadToSnapshot(payload: MqttPayload) {
   const maxIDiff = Math.max(Math.abs(iR - avgI), Math.abs(iS - avgI), Math.abs(iT - avgI));
   const unbalancePct = avgI > 0 ? +((maxIDiff / avgI) * 100).toFixed(1) : 0;
 
+  const modbusCode = payload.mb !== undefined ? Number(payload.mb) : 0;
+  let modbusText = "ONLINE (0x00 OK)";
+  let modbusHealthy = true;
+  if (modbusCode === 0xE2 || modbusCode === 226) {
+    modbusText = "TIMEOUT (0xE2 Kabel Kendor / No Resp)";
+    modbusHealthy = false;
+  } else if (modbusCode === 0xE0 || modbusCode === 224) {
+    modbusText = "INVALID SLAVE (0xE0 ID Salah)";
+    modbusHealthy = false;
+  } else if (modbusCode === 0x02 || modbusCode === 2) {
+    modbusText = "ILLEGAL ADDR (0x02 Register Salah)";
+    modbusHealthy = false;
+  } else if (modbusCode !== 0) {
+    modbusText = `ERROR (0x${modbusCode.toString(16).toUpperCase()})`;
+    modbusHealthy = false;
+  }
+
   return {
     time: timeStr,
     vR,
@@ -62,6 +80,9 @@ export function mapMqttPayloadToSnapshot(payload: MqttPayload) {
     anomalyScore: payload.st === 1 ? 0.85 : 0.05,
     csq: payload.csq ?? 26,
     kb: payload.kb ?? 2150,
+    modbusCode,
+    modbusText,
+    modbusHealthy,
     isRtcSynced: payload.rtc !== undefined ? payload.rtc === 1 : true,
     rtcStatusText: (payload.rtc !== undefined ? payload.rtc === 1 : true)
       ? "3.14V (Good • Terkalibrasi)"
@@ -99,6 +120,9 @@ export function mapDbRowToSnapshot(row: any) {
     anomalyScore: Number(row.anomaly_score ?? 0.05),
     healthIndex: Number(row.health_index ?? 98),
     csq: 26,
+    modbusCode: 0,
+    modbusText: "ONLINE (0x00 OK)",
+    modbusHealthy: true,
     isRtcSynced: true,
     rtcStatusText: "3.14V (Good • Terkalibrasi)",
     isMqttLive: true
