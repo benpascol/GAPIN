@@ -43,13 +43,14 @@
 String activeAPN = "internet"; // APN default Telkomsel Prabayar
 
 const char* BROKER_LIST[] = {
-  "tcp://broker.emqx.io:1883",
-  "tcp://broker.hivemq.com:1883",
-  "tcp://44.232.241.40:1883",
-  "tcp://test.mosquitto.org:1883"
+  "tcp://i5a8a511.ala.asia-southeast1.emqxsl.com:8883",
+  "tcp://broker.emqx.io:1883"
 };
-const int NUM_BROKERS = 4;
+const int NUM_BROKERS = 2;
 int activeBrokerIdx = 0;
+
+const char MQTT_USER[] = "pln_gardu_node";
+const char MQTT_PASS[] = "GapinPln2026!_01#02";
 
 const char MQTT_TOPIC_DATA[] = "gapin/gardu/G01/telemetry";
 const char MQTT_TOPIC_ALRT[] = "gapin/gardu/G01/alert";
@@ -292,9 +293,9 @@ void runAutomatedNetworkDiagnostics() {
 
   // 4. UJI DNS LOOKUP
   Serial.println("\n-----------------------------------------------------------------------");
-  Serial.println("👉 [TEST DNS] Menjalankan DNS Lookup 'broker.emqx.io' via AT+CDNSGIP:");
+  Serial.println("👉 [TEST DNS] Menjalankan DNS Lookup EMQX Serverless Cloud via AT+CDNSGIP:");
   Serial.println("-----------------------------------------------------------------------");
-  sendATAndWaitFor("AT+CDNSGIP=\"broker.emqx.io\"", "+CDNSGIP:", 8000);
+  sendATAndWaitFor("AT+CDNSGIP=\"i5a8a511.ala.asia-southeast1.emqxsl.com\"", "+CDNSGIP:", 8000);
 
   // 5. KESIMPULAN & ANALISIS JARINGAN
   Serial.println("\n=======================================================================");
@@ -321,11 +322,30 @@ bool tryConnectMQTT(const char* brokerUrl) {
   sendAT("AT+CMQTTSTART", 2000, false);
   delay(1500);
 
-  sendAT("AT+CMQTTACCQ=0,\"" + uniqueClientID + "\",0", 2000, false);
+  bool isSSL = (String(brokerUrl).indexOf(":8883") != -1);
+  if (isSSL) {
+    // Mode SSL: TLS 1.2 / all, tanpa validasi sertifikat CA (authmode 0)
+    sendAT("AT+CSSLCFG=\"sslversion\",0,4", 1000, false);
+    sendAT("AT+CSSLCFG=\"authmode\",0,0", 1000, false);
+  }
+
+  int serverType = isSSL ? 1 : 0;
+  sendAT("AT+CMQTTACCQ=0,\"" + uniqueClientID + "\"," + String(serverType), 2000, false);
   delay(1000);
 
-  String connCmd = "AT+CMQTTCONNECT=0,\"" + String(brokerUrl) + "\",60,1";
-  String resp = sendATAndWaitFor(connCmd, "+CMQTTCONNECT: 0,", 10000);
+  if (isSSL) {
+    // Kaitkan SSL Context 0 ke MQTT Client 0
+    sendAT("AT+CMQTTSSLCFG=0,0", 1000, false);
+    delay(500);
+  }
+
+  String connCmd;
+  if (strlen(MQTT_USER) > 0 && isSSL) {
+    connCmd = "AT+CMQTTCONNECT=0,\"" + String(brokerUrl) + "\",60,1,\"" + String(MQTT_USER) + "\",\"" + String(MQTT_PASS) + "\"";
+  } else {
+    connCmd = "AT+CMQTTCONNECT=0,\"" + String(brokerUrl) + "\",60,1";
+  }
+  String resp = sendATAndWaitFor(connCmd, "+CMQTTCONNECT: 0,", 12000);
 
   if (resp.indexOf("+CMQTTCONNECT: 0,0") != -1) {
     Serial.printf("[MQTT] 🎉 BERHASIL TERHUBUNG KE BROKER: %s !\n", brokerUrl);
