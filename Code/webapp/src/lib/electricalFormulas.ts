@@ -153,3 +153,64 @@ export function calculateTechnicalLosses(
     monthlyCostIDR: Math.round(monthlyCostIDR),
   };
 }
+
+export interface NeutralVectorResult {
+  neutralCurrent: number; // IN (A)
+  iAvg: number; // Rata-rata arus fasa (A)
+  neutralRatioPct: number; // Rasio IN / I_avg (%)
+  capacityLoadingPct: number; // Beban terhadap KHA Kawat Netral (misal 150A)
+  status: 'AMAN' | 'WASPADA' | 'KRITIS';
+  statusMessage: string;
+  formula: string;
+  kirchhoffVectorFormula: string;
+  explanation: string;
+}
+
+/**
+ * 4. Kalkulasi Penjumlahan Vektoral Arus Netral (I_N)
+ * Berdasarkan Hukum Kirchhoff Arus pada titik netral sistem 3-fasa 4-kawat:
+ * I_N_vektor = -(I_R_vektor + I_S_vektor + I_T_vektor)
+ * Dengan beda fasa 120° antar fasa simetris (cos 120° = -0.5):
+ * I_N = sqrt(I_R^2 + I_S^2 + I_T^2 - (I_R*I_S + I_S*I_T + I_T*I_R))
+ *
+ * Fungsi ini digunakan karena Kwh meter (Fort FCN3000) tidak mengukur kawat netral secara langsung,
+ * sehingga kalkulasi analitik ini menjadi komparasi penting untuk mengawasi kapasitas kawat netral
+ * dan potensi titik netral mengambang (floating neutral).
+ */
+export function calculateNeutralVector(
+  ir: number,
+  is: number,
+  it: number,
+  neutralKhaA: number = 150 // Standar KHA Twisted Cable LVTC 50 mm² kawat netral = ~150A
+): NeutralVectorResult {
+  const term1 = ir * ir + is * is + it * it;
+  const term2 = ir * is + is * it + it * ir;
+  const inVal = Math.sqrt(Math.max(0, term1 - term2));
+  const iAvg = (ir + is + it) / 3;
+  const neutralRatioPct = iAvg > 0 ? (inVal / iAvg) * 100 : 0;
+  const capacityLoadingPct = neutralKhaA > 0 ? (inVal / neutralKhaA) * 100 : 0;
+
+  let status: 'AMAN' | 'WASPADA' | 'KRITIS' = 'AMAN';
+  let statusMessage = 'Arus netral dalam batas ideal (<15% I_avg)';
+
+  if (neutralRatioPct > 30.0 || capacityLoadingPct > 50.0) {
+    status = 'KRITIS';
+    statusMessage = 'Ketidakseimbangan beban tinggi! Bahaya pergeseran netral & rugi kabel';
+  } else if (neutralRatioPct > 15.0 || capacityLoadingPct > 25.0) {
+    status = 'WASPADA';
+    statusMessage = 'Beban fasa mulai asimetris, pantau kenaikan suhu kawat netral';
+  }
+
+  return {
+    neutralCurrent: +inVal.toFixed(2),
+    iAvg: +iAvg.toFixed(1),
+    neutralRatioPct: +neutralRatioPct.toFixed(1),
+    capacityLoadingPct: +capacityLoadingPct.toFixed(1),
+    status,
+    statusMessage,
+    formula: 'I_N = √(I_R² + I_S² + I_T² - (I_R·I_S + I_S·I_T + I_T·I_R))',
+    kirchhoffVectorFormula: 'I_N = -(I_R∠0° + I_S∠-120° + I_T∠120°)',
+    explanation: 'Dihitung via penjumlahan vektoral Kirchhoff 120° sebagai komparator Kwh meter Fort FCN3000 (tanpa CT netral).',
+  };
+}
+
