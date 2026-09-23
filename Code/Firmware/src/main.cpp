@@ -3,6 +3,11 @@
 #include <SPI.h>
 #include <ModbusMaster.h>
 #include <Adafruit_MLX90614.h>
+#include <esp_task_wdt.h>
+#include <Preferences.h>
+
+// Watchdog Timeout (Detik)
+#define WDT_TIMEOUT_SECONDS 60
 
 // ====================================================================
 //                   KONFIGURASI PIN HARDWARE (GAPIN)
@@ -42,12 +47,8 @@
 // ====================================================================
 String activeAPN = "internet"; // APN default Telkomsel Prabayar
 
-const char* BROKER_LIST[] = {
-  "tcp://i5a8a511.ala.asia-southeast1.emqxsl.com:8883",
-  "tcp://broker.emqx.io:1883"
-};
-const int NUM_BROKERS = 2;
-int activeBrokerIdx = 0;
+// Broker Privat Resmi EMQX Cloud Serverless (MQTTS Port 8883)
+const char MQTT_BROKER[] = "tcp://i5a8a511.ala.asia-southeast1.emqxsl.com:8883";
 
 const char MQTT_USER[] = "pln_gardu_node";
 const char MQTT_PASS[] = "GapinPln2026Mjk";
@@ -56,7 +57,28 @@ const char MQTT_TOPIC_DATA[] = "gapin/gardu/G01/telemetry";
 const char MQTT_TOPIC_ALRT[] = "gapin/gardu/G01/alert";
 const char MQTT_TOPIC_CMD[]  = "gapin/gardu/G01/cmd";
 
-unsigned long telemetryIntervalMs = 3000;
+// Interval Telemetri Default: 10 Detik (10000 ms)
+unsigned long telemetryIntervalMs = 10000;
+
+// Pelacak Akumulasi Pemakaian Kuota SIM Card (Byte Counter & NVS)
+Preferences prefs;
+unsigned long totalTxBytes = 0;
+unsigned long lastSavedTxBytes = 0;
+unsigned long lastNvsSaveMillis = 0;
+const float SIM_PACKAGE_TOTAL_MB = 3072.0f; // Kuota Awal Telkomsel 3.0 GB (3072 MB)
+
+// Variabel Deteksi Delta-Trigger (Adaptive Real-Time)
+float lastSentVR = 0.0f;
+float lastSentTR = 0.0f;
+float lastSentTS = 0.0f;
+float lastSentTT = 0.0f;
+int   lastSentStatus = 0;
+unsigned long lastPublishMillis = 0;
+unsigned long lastSensorReadMillis = 0;
+
+// Watchdog & Self-Healing Timers
+int mqttFailCount = 0;
+unsigned long lastSuccessfulMqttMillis = 0;
 
 // ====================================================================
 //           DRIVER NATIVE I2C RTC DS3231 (ADDR: 0x68)
@@ -267,10 +289,31 @@ void powerOnModem() {
 
   pinMode(PIN_MODEM_PWR, OUTPUT);
   Serial.println("[MODEM] Memberi pulsa daya (PWK) untuk menyalakan SIMCom A7670C...");
-  digitalWrite(PIN_MODEM_PWR, LOW);
-  delay(1000);
   digitalWrite(PIN_MODEM_PWR, HIGH);
   delay(2500);
+  digitalWrite(PIN_MODEM_PWR, LOW); // Wajib dikembalikan ke LOW agar tidak terjadi forced power-down!
+  delay(3000);
+}
+
+// Watchdog Lapis 3: Hard Power Cycle Modem via GPIO 12 (PWK)
+void hardPowerCycleModem() {
+  Serial.println("\n🚨 [WATCHDOG LAPIS 3] 2 Menit Tidak Ada Respon MQTT! Melakukan Hard Power Cycle Modem via PWK (GPIO 12)...");
+  pinMode(PIN_MODEM_PWR, OUTPUT);
+  digitalWrite(PIN_MODEM_PWR, HIGH);
+  delay(2500);
+  digitalWrite(PIN_MODEM_PWR, LOW);
+  delay(3000);
+  digitalWrite(PIN_MODEM_PWR, HIGH);
+  delay(2500);
+  digitalWrite(PIN_MODEM_PWR, LOW);
+  delay(4000);
+
+  // Inisialisasi ulang AT
+  modemReady = false;
+  mqttConnected = false;
+  sendAT("ATE0", 1000, false);
+  sendAT("AT+NETOPEN=1", 4000, true);
+  lastSuccessfulMqttMillis = millis(); // Reset watchdog timer
 }
 
 void updateSignalCSQ() {
@@ -476,11 +519,28 @@ bool tryConnectMQTT(const char* brokerUrl) {
 }
 
 bool publishMQTT(const char* topic, const char* payload, int qos = 1) {
+  // Lapis 1 Watchdog: Pastikan Socket Jaringan Terbuka
+  String netCheck = sendAT("AT+NETOPEN?", 1000, false);
+  if (netCheck.indexOf("+NETOPEN: 1") == -1) {
+    Serial.println("[MQTT] ⚠️ Socket data seluler tertutup. Mengaktifkan AT+NETOPEN=1...");
+    sendAT("AT+NETOPEN=1", 4000, true);
+    delay(500);
+  }
+
   if (!mqttConnected) {
-    bool ok = tryConnectMQTT(BROKER_LIST[activeBrokerIdx]);
+    bool ok = tryConnectMQTT(MQTT_BROKER);
     if (!ok) {
-      activeBrokerIdx = (activeBrokerIdx + 1) % NUM_BROKERS;
-      Serial.printf("[MQTT] 🔀 Beralih ke alternatif: %s pada siklus berikutnya.\n", BROKER_LIST[activeBrokerIdx]);
+      mqttFailCount++;
+      Serial.printf("[MQTT] ❌ Gagal connect ke %s (Percobaan gagal ke-%d)\n", MQTT_BROKER, mqttFailCount);
+      if (mqttFailCount >= 3) {
+        Serial.println("🔄 [WATCHDOG LAPIS 2] Reset stack MQTT A7670C...");
+        sendAT("AT+CMQTTDISC=0,60", 1000, true);
+        sendAT("AT+CMQTTREL=0", 1000, true);
+        sendAT("AT+CMQTTSTOP", 1000, true);
+        delay(500);
+        sendAT("AT+CMQTTSTART", 2000, true);
+        mqttFailCount = 0;
+      }
       return false;
     }
   }
@@ -522,10 +582,34 @@ bool publishMQTT(const char* topic, const char* payload, int qos = 1) {
 
   String pubRes = sendATAndWaitFor("AT+CMQTTPUB=0," + String(qos) + ",60", "+CMQTTPUB:", 5000);
   if (pubRes.indexOf("+CMQTTPUB: 0,0") != -1 || pubRes.indexOf("OK") != -1) {
+    mqttConnected = true;
+    mqttFailCount = 0;
+    lastSuccessfulMqttMillis = millis();
+
+    // Hitung estimasi kuota yang terkirim (Payload + Topic + Overhead TCP/IP ~64B)
+    totalTxBytes += (payloadLen + topicLen + 64);
+
+    // Simpan akumulasi pemakaian ke NVS setiap 50 KB atau 10 menit
+    if ((totalTxBytes - lastSavedTxBytes >= 51200) || (millis() - lastNvsSaveMillis >= 600000)) {
+      prefs.putULong("tx_bytes", totalTxBytes);
+      lastSavedTxBytes = totalTxBytes;
+      lastNvsSaveMillis = millis();
+      Serial.printf("💾 [STORAGE] Akumulasi kuota berhasil disimpan ke NVS: %lu KB\n", totalTxBytes / 1024);
+    }
     return true;
   } else {
     Serial.printf("[MQTT] ⚠️ Publish Gagal: %s\n", pubRes.c_str());
     mqttConnected = false;
+    mqttFailCount++;
+    if (mqttFailCount >= 3) {
+      Serial.println("🔄 [WATCHDOG LAPIS 2] Reset stack MQTT A7670C setelah 3x gagal publish...");
+      sendAT("AT+CMQTTDISC=0,60", 1000, true);
+      sendAT("AT+CMQTTREL=0", 1000, true);
+      sendAT("AT+CMQTTSTOP", 1000, true);
+      delay(500);
+      sendAT("AT+CMQTTSTART", 2000, true);
+      mqttFailCount = 0;
+    }
     return false;
   }
 }
@@ -615,6 +699,23 @@ void setup() {
   // 4. JALANKAN DIAGNOSTIK KONEKTIVITAS DENGAN AT+CPING
   runAutomatedNetworkDiagnostics();
 
+  // 5. Inisialisasi NVS Storage untuk Pelacakan Kuota SIM Card
+  prefs.begin("gapin", false);
+  totalTxBytes = prefs.getULong("tx_bytes", 0);
+  lastSavedTxBytes = totalTxBytes;
+  Serial.printf("[STORAGE] 💾 Akumulasi Kuota Tersimpan di NVS: %lu KB (%.2f MB)\n", 
+                totalTxBytes / 1024, (float)totalTxBytes / (1024.0f * 1024.0f));
+
+  // 6. Inisialisasi Watchdog Lapis 4 (ESP32 Hardware Task WDT)
+  esp_task_wdt_init(WDT_TIMEOUT_SECONDS, true);
+  esp_task_wdt_add(NULL);
+  Serial.printf("[WDT] 🛡️ Hardware Task Watchdog Aktif (%d Detik)\n", WDT_TIMEOUT_SECONDS);
+
+  // Inisialisasi Timer Awal
+  lastSuccessfulMqttMillis = millis();
+  lastPublishMillis = millis();
+  lastSensorReadMillis = millis();
+
   Serial.println("\n=======================================================================");
   Serial.println("🚀 SISTEM SIAP! MEMULAI SIKLUS POLLING MODBUS & TRANSMISI TELEMETRI...");
   Serial.println("ℹ️ TIPS: Anda dapat mengetik perintah AT apapun di Serial Monitor ini!");
@@ -626,7 +727,14 @@ void setup() {
 //                              LOOP
 // ====================================================================
 void loop() {
+  // Watchdog Lapis 4: Reset hardware task watchdog timer pada setiap siklus loop
+  esp_task_wdt_reset();
   digitalWrite(PIN_LED, !digitalRead(PIN_LED));
+
+  // --- WATCHDOG LAPIS 3: HARD POWER CYCLE MODEM JIKA MACET > 2 MENIT ---
+  if (millis() - lastSuccessfulMqttMillis > 120000) {
+    hardPowerCycleModem();
+  }
 
   // --- INTERACTIVE SERIAL MONITOR HANDLER ---
   while (Serial.available()) {
@@ -701,9 +809,9 @@ void loop() {
     }
   }
 
-  // --- SIKLUS TELEMETRI GAPIN (Dinamis telemetryIntervalMs) ---
-  if (millis() - lastTelemetryMillis >= telemetryIntervalMs) {
-    lastTelemetryMillis = millis();
+  // --- SIKLUS POLLING SENSOR (Setiap 1000 ms) & ADAPTIVE DELTA TRIGGER ---
+  if (millis() - lastSensorReadMillis >= 1000) {
+    lastSensorReadMillis = millis();
 
     float vR = 0.0f, vS = 0.0f, vT = 0.0f;
     float iR = 0.0f, iS = 0.0f, iT = 0.0f;
@@ -766,62 +874,112 @@ void loop() {
 
     int statusCode = 0;
     if (tempR >= 70.0f || tempS >= 70.0f || tempT >= 70.0f) {
-      statusCode = 2;
+      statusCode = 2; // Bahaya / Overheat
     } else if (tempR >= 55.0f || tempS >= 55.0f || tempT >= 55.0f) {
-      statusCode = 1;
+      statusCode = 1; // Waspada
     }
 
-    unsigned long currentTs = getCurrentEpoch();
-    updateSignalCSQ();
+    // --- EVALUASI ADAPTIVE DELTA-TRIGGER (REAL-TIME EVENT) ---
+    bool isDeltaTriggered = false;
+    String triggerReason = "";
 
-    // ================================================================
-    //           TAMPILKAN DASHBOARD KE SERIAL MONITOR
-    // ================================================================
-    Serial.println("------------------------- [ MONITORING GAPIN LIVE ] -------------------------");
-    Serial.printf("⏰ WAKTU      : Epoch %lu (Sinkron 4G Telkomsel)\n", currentTs);
-    Serial.printf("📶 MODEM 4G   : APN: %s | CSQ: %d/31 (-%d dBm) | IP: %s\n", 
-                  activeAPN.c_str(), lastCSQ, 113 - (lastCSQ * 2), localIP.c_str());
-    Serial.printf("☁️ MQTT BROKER : %s | Status: %s\n",
-                  BROKER_LIST[activeBrokerIdx], mqttConnected ? "TERHUBUNG ✅" : "MENYAMBUNG 🔄");
-    Serial.println("-----------------------------------------------------------------------------");
-    Serial.printf("🔴 FASA R     : %6.2f V | %5.2f A | Suhu: %5.2f °C (Obj) / %5.2f °C (Amb)\n",
-                  vR, iR, tempR, tempAmb);
-    Serial.printf("🟡 FASA S     : %6.2f V | %5.2f A | Suhu: %5.2f °C (Obj) %s\n",
-                  vS, iS, tempS, vS < 10.0f ? "[Bench Standby]" : "");
-    Serial.printf("🔵 FASA T     : %6.2f V | %5.2f A | Suhu: %5.2f °C (Obj) %s\n",
-                  vT, iT, tempT, vT < 10.0f ? "[Bench Standby]" : "");
-    Serial.printf("⚡ PARAMETER  : Freq: %5.2f Hz | Total Daya: %6.2f W | Modbus Status: 0x%02X\n",
-                  freq, power, resVolt);
-    Serial.println("-----------------------------------------------------------------------------");
-
-    // ================================================================
-    //         BENTUK PAYLOAD JSON & PUBLISH KE MQTT
-    // ================================================================
-    char payload[360];
-    snprintf(payload, sizeof(payload),
-             "{\"id\":\"G01\",\"ts\":%lu,\"vr\":%.1f,\"vs\":%.1f,\"vt\":%.1f,"
-             "\"ir\":%.2f,\"is\":%.2f,\"it\":%.2f,\"tr\":%.1f,\"ts_t\":%.1f,\"tt\":%.1f,"
-             "\"amb\":%.1f,\"p\":%.1f,\"f\":%.2f,\"csq\":%d,\"st\":%d,\"mb\":%d,\"rtc\":%d}",
-             currentTs, vR, vS, vT, iR, iS, iT, tempR, tempS, tempT, tempAmb, power, freq, lastCSQ, statusCode, resVolt, rtc_Ready ? 1 : 0);
-
-    Serial.printf("📤 [PAYLOAD] %s (%d bytes)\n", payload, strlen(payload));
-
-    bool pubOk = publishMQTT(MQTT_TOPIC_DATA, payload, 1);
-    if (pubOk) {
-      Serial.printf("   🎉 SUKSES PUBLISH ke Topik: %s\n", MQTT_TOPIC_DATA);
-    } else {
-      Serial.println("   🔄 Sedang menyambungkan koneksi MQTT (M2M Private Subnet)...");
+    // A. Delta Tegangan >= 10 Volt
+    if (lastSentVR > 1.0f && abs(vR - lastSentVR) >= 10.0f) {
+      isDeltaTriggered = true;
+      triggerReason += "[ΔV >= 10V] ";
+    }
+    // B. Delta Suhu >= 2.0 °C
+    if (lastSentTR > 1.0f && (abs(tempR - lastSentTR) >= 2.0f || abs(tempS - lastSentTS) >= 2.0f || abs(tempT - lastSentTT) >= 2.0f)) {
+      isDeltaTriggered = true;
+      triggerReason += "[ΔT >= 2°C] ";
+    }
+    // C. Perubahan Status K3 (Normal / Waspada / Kritis)
+    if (statusCode != lastSentStatus) {
+      isDeltaTriggered = true;
+      triggerReason += "[Status K3 Berubah] ";
     }
 
-    if (statusCode == 2) {
-      char alertMsg[120];
-      snprintf(alertMsg, sizeof(alertMsg),
-               "{\"alert\":\"OVERHEAT\",\"id\":\"G01\",\"tr\":%.1f,\"ts_t\":%.1f,\"tt\":%.1f}",
-               tempR, tempS, tempT);
-      publishMQTT(MQTT_TOPIC_ALRT, alertMsg, 1);
-      Serial.printf("   🚨 EMERGENCY ALERT DIKIRIM KE: %s!\n", MQTT_TOPIC_ALRT);
-    }
+    bool isPeriodicTime = (millis() - lastPublishMillis >= telemetryIntervalMs);
 
-    Serial.println("=============================================================================\n");
+    // Kirim payload jika interval normal (10s) tercapai ATAU terjadi kejadian ekstrem (Delta-Trigger)
+    if (isPeriodicTime || isDeltaTriggered) {
+      lastPublishMillis = millis();
+
+      // Hitung Estimasi Pemakaian Kuota SIM Card
+      float usedMB = (float)totalTxBytes / (1024.0f * 1024.0f);
+      float remMB = SIM_PACKAGE_TOTAL_MB - usedMB;
+      if (remMB < 0.0f) remMB = 0.0f;
+      float remPct = (remMB / SIM_PACKAGE_TOTAL_MB) * 100.0f;
+      unsigned long totalKB = totalTxBytes / 1024;
+
+      unsigned long currentTs = getCurrentEpoch();
+      updateSignalCSQ();
+
+      // ================================================================
+      //           TAMPILKAN DASHBOARD KE SERIAL MONITOR
+      // ================================================================
+      Serial.println("------------------------- [ MONITORING GAPIN LIVE ] -------------------------");
+      Serial.printf("⏰ WAKTU      : Epoch %lu (Sinkron 4G Telkomsel)\n", currentTs);
+      Serial.printf("📶 MODEM 4G   : APN: %s | CSQ: %d/31 (-%d dBm) | IP: %s\n", 
+                    activeAPN.c_str(), lastCSQ, 113 - (lastCSQ * 2), localIP.c_str());
+      Serial.printf("☁️ MQTT BROKER : %s | Status: %s\n",
+                    MQTT_BROKER, mqttConnected ? "TERHUBUNG ✅" : "MENYAMBUNG 🔄");
+      Serial.printf("💳 KUOTA SIM  : Paket: %.0f MB | Terpakai: %.2f MB (%lu KB) | Sisa: %.1f MB (%.1f%%)\n",
+                    SIM_PACKAGE_TOTAL_MB, usedMB, totalKB, remMB, remPct);
+      if (isDeltaTriggered) {
+        Serial.printf("⚡ PICU DATA  : 🚨 EVENT-DRIVEN DELTA TRIGGER! Pemicu: %s\n", triggerReason.c_str());
+      } else {
+        Serial.println("⚡ PICU DATA  : ⏱️ PERIODIK NORMAL (Interval 10 Detik)");
+      }
+      Serial.println("-----------------------------------------------------------------------------");
+      Serial.printf("🔴 FASA R     : %6.2f V | %5.2f A | Suhu: %5.2f °C (Obj) / %5.2f °C (Amb)\n",
+                    vR, iR, tempR, tempAmb);
+      Serial.printf("🟡 FASA S     : %6.2f V | %5.2f A | Suhu: %5.2f °C (Obj) %s\n",
+                    vS, iS, tempS, vS < 10.0f ? "[Bench Standby]" : "");
+      Serial.printf("🔵 FASA T     : %6.2f V | %5.2f A | Suhu: %5.2f °C (Obj) %s\n",
+                    vT, iT, tempT, vT < 10.0f ? "[Bench Standby]" : "");
+      Serial.printf("⚡ PARAMETER  : Freq: %5.2f Hz | Total Daya: %6.2f W | Modbus Status: 0x%02X\n",
+                    freq, power, resVolt);
+      Serial.println("-----------------------------------------------------------------------------");
+
+      // ================================================================
+      //         BENTUK PAYLOAD JSON & PUBLISH KE MQTT
+      // ================================================================
+      char payload[420];
+      snprintf(payload, sizeof(payload),
+               "{\"id\":\"G01\",\"ts\":%lu,\"vr\":%.1f,\"vs\":%.1f,\"vt\":%.1f,"
+               "\"ir\":%.2f,\"is\":%.2f,\"it\":%.2f,\"tr\":%.1f,\"ts_t\":%.1f,\"tt\":%.1f,"
+               "\"amb\":%.1f,\"p\":%.1f,\"f\":%.2f,\"csq\":%d,\"st\":%d,\"mb\":%d,\"rtc\":%d,"
+               "\"kb\":%lu,\"q_rem\":%.1f,\"q_pct\":%.1f}",
+               currentTs, vR, vS, vT, iR, iS, iT, tempR, tempS, tempT, tempAmb, power, freq, 
+               lastCSQ, statusCode, resVolt, rtc_Ready ? 1 : 0,
+               totalKB, remMB, remPct);
+
+      Serial.printf("📤 [PAYLOAD] %s (%d bytes)\n", payload, strlen(payload));
+
+      bool pubOk = publishMQTT(MQTT_TOPIC_DATA, payload, 1);
+      if (pubOk) {
+        Serial.printf("   🎉 SUKSES PUBLISH ke Topik: %s\n", MQTT_TOPIC_DATA);
+        // Perbarui baseline nilai terkirim
+        lastSentVR = vR;
+        lastSentTR = tempR;
+        lastSentTS = tempS;
+        lastSentTT = tempT;
+        lastSentStatus = statusCode;
+      } else {
+        Serial.println("   🔄 Sedang menyambungkan koneksi MQTT (M2M Private Subnet)...");
+      }
+
+      if (statusCode == 2) {
+        char alertMsg[140];
+        snprintf(alertMsg, sizeof(alertMsg),
+                 "{\"alert\":\"OVERHEAT\",\"id\":\"G01\",\"tr\":%.1f,\"ts_t\":%.1f,\"tt\":%.1f}",
+                 tempR, tempS, tempT);
+        publishMQTT(MQTT_TOPIC_ALRT, alertMsg, 1);
+        Serial.printf("   🚨 EMERGENCY ALERT DIKIRIM KE: %s!\n", MQTT_TOPIC_ALRT);
+      }
+
+      Serial.println("=============================================================================\n");
+    }
   }
 }
