@@ -100,17 +100,17 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
           // Prioritize direct MQTT stream: only populate chartData from DB on cold start or when MQTT idle
           setChartData((prev) => {
-            if (prev.length > 0 && lastPacketTimeRef.current > 0 && Date.now() - lastPacketTimeRef.current < 15000) {
+            if (prev.length > 0 && lastPacketTimeRef.current > 0 && Date.now() - lastPacketTimeRef.current < 30000) {
               return prev;
             }
             return mapped;
           });
 
-          if (lastPacketTimeRef.current === 0 || Date.now() - lastPacketTimeRef.current >= 15000) {
+          if (lastPacketTimeRef.current === 0 || Date.now() - lastPacketTimeRef.current >= 30000) {
             setLatestMqttSnapshot(latest);
             setLastUpdated(latest.time || new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
 
-            if (latest.rawTimestamp && Date.now() - latest.rawTimestamp < 15000) {
+            if (latest.rawTimestamp && Date.now() - latest.rawTimestamp < 30000) {
               lastPacketTimeRef.current = latest.rawTimestamp;
               setIsNodeOnline(true);
             }
@@ -124,10 +124,10 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     return false;
   };
 
-  // Telemetry Watchdog: Detect when node stops transmitting (> 15 seconds)
+  // Telemetry Watchdog: Detect when node stops transmitting (> 30 seconds)
   useEffect(() => {
     const checkLiveness = () => {
-      if (lastPacketTimeRef.current > 0 && Date.now() - lastPacketTimeRef.current > 15000) {
+      if (lastPacketTimeRef.current > 0 && Date.now() - lastPacketTimeRef.current > 30000) {
         setIsNodeOnline(false);
       }
     };
