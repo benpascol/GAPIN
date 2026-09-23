@@ -65,7 +65,7 @@ Preferences prefs;
 unsigned long totalTxBytes = 0;
 unsigned long lastSavedTxBytes = 0;
 unsigned long lastNvsSaveMillis = 0;
-const float SIM_PACKAGE_TOTAL_MB = 3072.0f; // Kuota Awal Telkomsel 3.0 GB (3072 MB)
+float simPackageTotalMb = 3072.0f; // Kuota Awal Default Telkomsel 3.0 GB (3072 MB)
 
 // Variabel Deteksi Delta-Trigger (Adaptive Real-Time)
 float lastSentVR = 0.0f;
@@ -703,8 +703,9 @@ void setup() {
   prefs.begin("gapin", false);
   totalTxBytes = prefs.getULong("tx_bytes", 0);
   lastSavedTxBytes = totalTxBytes;
-  Serial.printf("[STORAGE] 💾 Akumulasi Kuota Tersimpan di NVS: %lu KB (%.2f MB)\n", 
-                totalTxBytes / 1024, (float)totalTxBytes / (1024.0f * 1024.0f));
+  simPackageTotalMb = prefs.getFloat("sim_pkg_mb", 3072.0f);
+  Serial.printf("[STORAGE] 💾 Akumulasi Kuota Tersimpan di NVS: %lu KB (%.2f MB) dari Paket %.0f MB\n", 
+                totalTxBytes / 1024, (float)totalTxBytes / (1024.0f * 1024.0f), simPackageTotalMb);
 
   // 6. Inisialisasi Watchdog Lapis 4 (ESP32 Hardware Task WDT)
   esp_task_wdt_init(WDT_TIMEOUT_SECONDS, true);
@@ -746,6 +747,14 @@ void loop() {
         
         if (userSerialBuffer.equalsIgnoreCase("ping")) {
           sendPingA7670("8.8.8.8", 15000);
+        } else if (userSerialBuffer.equalsIgnoreCase("cek_nomor")) {
+          Serial.println("👉 [USSD] Menjalankan Dial *808# untuk Cek Nomor Kartu Telkomsel...");
+          sendATAndWaitFor("AT+CUSD=1,\"*808#\",15", "+CUSD:", 10000);
+        } else if (userSerialBuffer.equalsIgnoreCase("reset_kuota")) {
+          totalTxBytes = 0;
+          lastSavedTxBytes = 0;
+          prefs.putULong("tx_bytes", 0);
+          Serial.printf("💳 [LOCAL] Kuota SIM Berhasil Di-Reset Manual via Serial Monitor! (Paket: %.0f MB, Terpakai: 0 KB)\n", simPackageTotalMb);
         } else {
           sendATAndWaitFor(userSerialBuffer, "OK", 5000);
         }
@@ -774,7 +783,10 @@ void loop() {
             upperBuf.indexOf("CMD") != -1 || 
             upperBuf.indexOf("RESTART") != -1 ||
             upperBuf.indexOf("REBOOT") != -1 ||
-            upperBuf.indexOf("SYNC_RTC") != -1) {
+            upperBuf.indexOf("SYNC_RTC") != -1 ||
+            upperBuf.indexOf("RESET_QUOTA") != -1 ||
+            upperBuf.indexOf("SET_QUOTA") != -1 ||
+            upperBuf.indexOf("REFILL_QUOTA") != -1) {
 
           Serial.printf("\n⚡ [REMOTE DOWNLINK MASUK] %s\n", downlinkBuffer.c_str());
 
@@ -800,6 +812,28 @@ void loop() {
                 }
               }
             }
+          } else if (upperBuf.indexOf("RESET_QUOTA") != -1 || 
+                     upperBuf.indexOf("SET_QUOTA") != -1 || 
+                     upperBuf.indexOf("REFILL_QUOTA") != -1) {
+            totalTxBytes = 0;
+            lastSavedTxBytes = 0;
+            prefs.putULong("tx_bytes", 0);
+
+            // Periksa jika ada penyesuaian kuota paket baru (misal {"cmd":"RESET_QUOTA","packageMb":3072})
+            int pkgIdx = downlinkBuffer.indexOf("packageMb");
+            if (pkgIdx == -1) pkgIdx = downlinkBuffer.indexOf("quotaMb");
+            if (pkgIdx != -1) {
+              int colon = downlinkBuffer.indexOf(":", pkgIdx);
+              if (colon != -1) {
+                float val = downlinkBuffer.substring(colon + 1).toFloat();
+                if (val >= 100.0f) {
+                  simPackageTotalMb = val;
+                  prefs.putFloat("sim_pkg_mb", simPackageTotalMb);
+                }
+              }
+            }
+            Serial.printf("💳 [REMOTE CONTROL] Kuota SIM Berhasil Di-Reset dari Remote WebApp/MQTT! Paket: %.0f MB, Terpakai: 0 KB (100%% Utuh)\n", 
+                          simPackageTotalMb);
           }
         }
         downlinkBuffer = "";
@@ -907,9 +941,9 @@ void loop() {
 
       // Hitung Estimasi Pemakaian Kuota SIM Card
       float usedMB = (float)totalTxBytes / (1024.0f * 1024.0f);
-      float remMB = SIM_PACKAGE_TOTAL_MB - usedMB;
+      float remMB = simPackageTotalMb - usedMB;
       if (remMB < 0.0f) remMB = 0.0f;
-      float remPct = (remMB / SIM_PACKAGE_TOTAL_MB) * 100.0f;
+      float remPct = (remMB / simPackageTotalMb) * 100.0f;
       unsigned long totalKB = totalTxBytes / 1024;
 
       unsigned long currentTs = getCurrentEpoch();
@@ -925,7 +959,7 @@ void loop() {
       Serial.printf("☁️ MQTT BROKER : %s | Status: %s\n",
                     MQTT_BROKER, mqttConnected ? "TERHUBUNG ✅" : "MENYAMBUNG 🔄");
       Serial.printf("💳 KUOTA SIM  : Paket: %.0f MB | Terpakai: %.2f MB (%lu KB) | Sisa: %.1f MB (%.1f%%)\n",
-                    SIM_PACKAGE_TOTAL_MB, usedMB, totalKB, remMB, remPct);
+                    simPackageTotalMb, usedMB, totalKB, remMB, remPct);
       if (isDeltaTriggered) {
         Serial.printf("⚡ PICU DATA  : 🚨 EVENT-DRIVEN DELTA TRIGGER! Pemicu: %s\n", triggerReason.c_str());
       } else {
