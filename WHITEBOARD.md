@@ -21,26 +21,36 @@
 > 15. Backup Telemetri Google Drive & Penanganan Token Kedaluwarsa: Mengimplementasikan modul ekspor snapshot data time-series SQLite ke berkas JSON dan mengunggahnya langsung ke folder Google Drive resmi PLN (`1lr9HOt5hEE1XbVNYnJ3Yavnl7vgeJhVW`) via Google Drive API v3 (`gdriveSync.js`). Menambahkan deteksi dan penanganan aman untuk masa kedaluwarsa refresh token (`invalid_grant`), sehingga sistem merespons status HTTP 401 dan menyediakan link otorisasi ulang tanpa menyebabkan server crash. *(Status: ACHIEVED - Pascol [16-09-2026])*
 > 16. Integrasi Penuh Backend Ingestion & Riwayat Database ke WebApp: Berhasil menyelaraskan parser payload JSON ESP32 di `mqttCollector.js` (pemetaan `ts_t` suhu fasa S, `amb` suhu ruang, kalkulasi unbalance NEMA otomatis, dan skor kesehatan), menghubungkan `TelemetryContext.tsx` di WebApp untuk menarik riwayat nyata time-series dari `/api/telemetry/history` database SQLite, serta memvalidasi alur *end-to-end* menggunakan simulator MQTT (`Code/Firmware/simulator.js`) dengan verifikasi pencatatan 9 record telemetri live di database. *(Status: ACHIEVED - Pascol [16-09-2026])*
 > 17. Grid 2x2 Desktop Overview & Penjumlahan Vektoral Arus Netral (Kirchhoff): Mengoptimalkan tata letak kartu Overview (`/`) pada desktop menjadi grid 2x2 harmonis (Baris 1: Tegangan F-N & Arus Beban 3-Fasa; Baris 2: Suhu Kabel IR & Total Daya/Kualitas Listrik), mempertahankan susunan vertikal 1-kolom di mobile, serta menambahkan perhitungan analitik Penjumlahan Vektoral Arus Netral $I_N = \sqrt{I_R^2 + I_S^2 + I_T^2 - (I_R I_S + I_S I_T + I_T I_R)}$ sebagai komparator kapasitas kawat netral (KHA LVTC 50mm² = 150A) karena KWH meter Fort FCN3000 tidak memiliki CT netral. *(Status: ACHIEVED - Pascol [17-09-2026])*
-> 18. Fase 2 Cloud Hardening & Migrasi EMQX Serverless Privat Terenkripsi: Sukses migrasi dari broker publik tanpa enkripsi ke klaster privat EMQX Cloud Serverless (`i5a8a511.ala.asia-southeast1.emqxsl.com`), koneksi MQTTS TLS/SSL (Port 8883) dengan autentikasi Username & Password (`pln_gardu_node`), aktivasi SNI (`enableSNI=1`) pada modul seluler 4G A7670C, sinkronisasi WSS Port 8084 pada WebApp, serta sanitasi parser JSON NaN dan normalisasi identitas gardu (`G01` $\leftrightarrow$ `GARDU-MJK-001`) di backend SQLite. *(Status: ACHIEVED - Pascol [17-09-2026])*
-> 19. Resolusi SyntaxError NaN MQTT & Mode Standby 1-Fasa Meja Uji: Memperbaiki crash `SyntaxError: Unexpected token 'a', ... nan is not valid JSON` pada WebApp (`TelemetryContext.tsx`) dengan sanitasi string regex `:nan` $\to$ `:null`, menambahkan guard `isnan()` pada seluruh pembacaan sensor dan parameter listrik di firmware ESP32 (`main.cpp`), memperbarui `OverviewGridCards.tsx` untuk menampilkan tanda `- (Standby)` secara intuitif ketika fasa S dan T belum dihubungkan tegangan AC (< 10V) pada uji meja (bench test), serta membersihkan fallback default di backend database agar data telemetri 100% akurat terhadap kondisi riil. *(Status: ACHIEVED - Pascol [17-09-2026])*
+> 20. Audit Hardware RS-485 DI/RO & Netlist PCB KiCad: Verifikasi menyeluruh memastikan jalur sinyal 100% tepat dan sinkron dengan standar industri transceiver. DI (Driver Input) terhubung ke `RS485_TX` (GPIO 17 ESP32), dan RO (Receiver Output) terhubung ke `RS485_RX` (GPIO 16 ESP32). PCB yang telah diproduksi terkonfirmasi aman tanpa ada jalur yang tertukar. *(Status: ACHIEVED - Pascol & Agent [21-09-2026])*
+> 21. Perhitungan Bandwidth & Kuota EMQX Cloud Serverless: Klarifikasi spesifikasi 1.000 Sessions (kapasitas simultan) dan audit batas kuota gratis 1 GB/bulan. Kalkulasi matematis menunjukkan interval 10 detik hanya memakan ~178 MB/bulan (17.8% kuota gratis), sehingga sistem aman berjalan nonstop 24/7 tanpa risiko penagihan. *(Status: ACHIEVED - Pascol & Agent [21-09-2026])*
+> 22. Dokumen Roadmap Induk 4 Pilar (`Docs/ANALISIS_DAN_ROADMAP_PENGEMBANGAN_SISTEM.md`): Merilis peta jalan strategis untuk mengeliminasi kebingungan pengembangan lanjutan: Pilar 1 (Firmware Self-Healing & Adaptive Telemetry), Pilar 2 (Pelaporan & Rekonsiliasi Excel .xlsx Trafo vs Billman), Pilar 3 (Infrastruktur Backend Mandiri Tanpa Laptop), dan Pilar 4 (Integrasi Data Riil Android App). *(Status: ACHIEVED - Pascol & Agent [21-09-2026])*
+> 23. Firmware ESP32 Pilar 1 (Self-Healing 4-Layer, Adaptive Telemetri Delta-Trigger, & Pelacak Kuota SIM Card NVS): Berhasil mengimplementasikan firmware mandiri yang kokoh di `Code/Firmware/src/main.cpp`. Menggunakan interval normal 10 detik dengan bypass instan (0 delay) jika terjadi lonjakan parameter ($\Delta V \ge 10\text{V}$, $\Delta T \ge 2^\circ\text{C}$, atau perubahan status K3). Dilengkapi 4 lapis self-healing watchdog (NETOPEN guard, MQTT reset stack, hard power cycle modem via PWK GPIO 12 setelah 2 menit idle, dan Hardware Task WDT 60s). Menyertakan pelacak akumulasi kuota seluler yang tersimpan aman di NVS ESP32 (`Preferences.h`) sehingga data sisa kuota (MB & %) tidak hilang saat reboot, serta memperbarui watchdog liveness WebApp menjadi 30 detik. Lulus uji kompilasi PlatformIO 100% SUCCESS tanpa error. *(Status: ACHIEVED - Pascol & Agent [23-09-2026])*
 
-### 🚀 Immediate Action Plan (Fase 1: Website & Analytics, Fase 2: Bundling Firmware ESP32):
+### 🚀 Immediate Action Plan (Roadmap 4 Pilar Terstruktur):
 
-#### 🔹 FASE 1: Penyempurnaan Web Dashboard & Analytics (Atomic Commit per Modul)
-1. ✅ **Update Whiteboard Roadmap Penyempurnaan:** Dokumentasi resmi fitur Cos Phi riil, Total kWh, offline storage buffer, dan CT calibration. *(Status: SELESAI - Commit `c883536`)*
-2. ✅ **Kalkulasi Lanjut IEEE C57.91 & NEMA (`/kalkulasi`):** Sinkronisasi data live gardu, penambahan Selector Rating Trafo Dinamis (50, 100, 160, 200, 250, 400 kVA), dan proteksi perhitungan saat mode meja uji 1-fasa aktif. *(Status: SELESAI - Commit `5efabdb`)*
-3. ✅ **Peta GIS Gardu & Rute Navigasi Yantek (`/peta-gis`):** Live binding telemetri suhu & pembebanan gardu terpilih, tombol switcher aktif gardu langsung pada peta, dan integrasi tombol navigasi Google Maps turn-by-turn. *(Status: SELESAI - Commit `ab651a5`)*
-4. ✅ **RTC Eksternal & Clock Sync:** Pemetaan flag `rtc` pada `mqttMapper.ts` dan visualisasi kesehatan baterai / kalibrasi DS3231 pada `/hardware`. *(Status: SELESAI - Commit `ba0d870`)*
-5. ✅ **Detail Status Error Modbus RS-485:** Pemetaan kode `mb` (`0x00 OK`, `0xE2 Timeout`, `0xE0 Invalid Slave`), logging backend collector, dan matriks kesehatan Fort FCN3000 pada `/hardware`. *(Status: SELESAI - Commit `dc69962`)*
-6. ✅ **Downlink Remote Control:** Standarisasi dual-topic `cmd` & `command`, normalisasi target ID gardu, tombol aksi Reset Sirine/Alarm, Sync RTC, dan Remote Reboot Node pada `/hardware`. *(Status: SELESAI - Commit `0377021`)*
+#### 🔹 PILAR 1: Firmware ESP32 Self-Healing & Adaptive Telemetry (`main.cpp`) — [SELESAI ✅]
+1. [x] **Interval Default 10 Detik & Event-Trigger:** Polling Modbus & IR tiap 1s, evaluasi delta-trigger ($\Delta T \ge 2^\circ\text{C}$, $\Delta V \ge 10\text{V}$, status K3), dan periodik 10s.
+2. [x] **Pelacak Kuota SIM Card (Byte Counter & NVS ESP32):** Pelacakan data terkirim (`totalTxBytes`), kalkulasi sisa kuota MB & %, dan persistensi aman di NVS via `Preferences.h`.
+3. [x] **4-Layer Self-Healing Watchdog:**
+   - Layer 1: Auto-check `AT+NETOPEN?` sebelum publish.
+   - Layer 2: Reset MQTT Stack (`AT+CMQTTSTOP` $\to$ `AT+CMQTTSTART`) setelah 3x gagal.
+   - Layer 3: Hard Power Cycle Modem via GPIO 12 (PWK) setelah 2 menit internet terputus.
+   - Layer 4: Hardware Watchdog Timer (WDT) ESP32 (timeout 60 detik).
+4. [x] **Kompilasi PlatformIO:** Verifikasi build `firmware.bin` sukses (RAM 7.0%, Flash 25.9%).
+5. [x] **WebWatchdog Liveness:** Penyesuaian threshold WebApp dari 15s ke 30s.
 
-#### 🔹 FASE 2: Bundling Update Firmware ESP32 (1 Kali Edit, 1 Kali Compile, 1 Kali Flash)
-7. ✅ **Bundling Update Firmware ESP32 (`main.cpp`):**
-   - **Smart Power-On Modem A7670C:** Pengecekan handshake `AT` sebelum pulsa PWRKEY agar modem yang sudah aktif tidak mati saat tombol EN/Reset ditekan.
-   - **RTC DS3231 Driver Native I2C:** Sinkronisasi otomatis waktu jaringan BTS 4G (`AT+CCLK?`) $\leftrightarrow$ chip RTC DS3231 (`0x68`), fallback pembacaan waktu offline, dan pengiriman flag `"rtc": 1`.
-   - **Detail Status Modbus RS-485:** Menyematkan field `"mb": resVolt` ke payload JSON telemetri.
-   - **Downlink Remote Control:** Mendaftarkan subscriber `AT+CMQTTSUB` pada topik `gapin/gardu/G01/cmd`, eksekusi remote reboot (`ESP.restart()`), mute alarm, dan interval update dinamis.
-   - *(Status: SELESAI - Commit `ed0a510`, Lulus Kompilasi PlatformIO 100% SUCCESS, Flash 25.0%, RAM 6.9%)*
+#### 🔹 PILAR 2: Fitur Pelaporan `/laporan` & Rekonsiliasi Excel (.xlsx) Resmi PLN — [NEXT]
+6. [ ] **Ekspor Excel Multi-Sheet (.xlsx):**
+   - Sheet 1: Rekonsiliasi Neraca Energi Trafo Gardu vs Data Billman ULP (Perhitungan Susut/Losses kWh dan deteksi anomali).
+   - Sheet 2: Rekapitulasi Beban Shift WBP (17:00-22:00) vs LWBP (22:00-17:00).
+   - Sheet 3: Jurnal Logbook Operator Shift Digital.
+   - Sheet 4: Raw Time-Series Data Telemetri.
+
+#### 🔹 PILAR 3: Infrastruktur Backend & Hosting Mandiri (Lepas Ketergantungan Laptop)
+4. [ ] Persiapan Dockerfile / deployment script untuk Cloud VPS / Server PLN lokal.
+
+#### 🔹 PILAR 4: Integrasi & UI Polish Mobile App Android (`Code/aplikasi`)
+5. [ ] Sambungkan ViewModel ke real MQTT client / backend API & perataan tema Bright PLN Corporate.
 
 ---
 
