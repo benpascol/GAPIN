@@ -78,10 +78,13 @@ Untuk menjamin modul di tiang listrik tidak pernah mogok permanen tanpa memerluk
 
 ## 📋 BAGIAN 4: ROADMAP LENGKAP & DETAIL FITUR LANJUTAN
 
-### 🟢 PILAR 1: Pembaruan Firmware ESP32 (`main.cpp`) — [SEGERA]
-- [ ] Ubah default interval telemetri menjadi 10 detik.
-- [ ] Terapkan sensor delta trigger (bypass interval saat ada perubahan fasa/suhu drastis).
-- [ ] Tanamkan 4 Lapis Self-Healing Watchdog (NETOPEN guard, MQTT reset, GPIO 12 PWK cycle, WDT).
+### 🟢 PILAR 1: Pembaruan Firmware ESP32 (`main.cpp`) & Redesain PCB Rev 2 — [SELESAI ✅]
+- [x] Ubah default interval telemetri menjadi 10 detik (aktif di commit `8d541e4`).
+- [x] Terapkan sensor delta trigger (bypass interval saat ada perubahan fasa/suhu drastis) (aktif di commit `8d541e4`).
+- [x] Tanamkan 4 Lapis Self-Healing Watchdog (NETOPEN guard, MQTT reset, GPIO 12 PWK cycle, WDT) (aktif di commit `8d541e4`).
+- [x] Terapkan dial USSD cek nomor Telkomsel dan handler downlink remote `RESET_QUOTA` (aktif di commit `b15bb85`).
+- [x] Redesain PCB GAPIN Rev 2: Koreksi pitch ESP32 $25.40\text{ mm}$, MAX485 $41.00\text{ mm}$, RTC 4-pin, DFM drill $1.15\text{ mm}$/pad $1.95\text{ mm}$, dan teardrops (0 DRC error).
+- [x] Kompilasi PlatformIO ESP32 100% SUCCESS (RAM 7.0%, Flash 26.6%).
 
 ---
 
