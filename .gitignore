@@ -3,9 +3,9 @@
 
 # 2. PlatformIO & C++ (Firmware)
 .pio/
-.pio
 compile_commands.json
 .cache/
+Code/Firmware/include/secrets.h
 
 # 3. VSCode Workspace & Local History
 .vscode/.browse.c_cpp.db*
@@ -14,9 +14,7 @@ compile_commands.json
 .vscode/ipch
 *.code-workspace
 .DS_Store
-.history/
 **/.history/
-.history
 
 # 4. KiCad (Desain PCB)
 *.kicad_pcb-bak
@@ -42,6 +40,7 @@ DesainPCBnew/
 drc_report.json
 erc_*.txt
 DesainPCB/.gitignore
+DesainPCB/README.txt
 
 # 5. OS (Windows / Mac)
 Thumbs.db
@@ -55,23 +54,22 @@ venv/
 
 # 7. Android Project (Code/aplikasi)
 *.iml
-.gradle
-/build
-/captures
-.externalNativeBuild
-.cxx
+.gradle/
+/build/
+**/build/
+/captures/
+.externalNativeBuild/
+.cxx/
 local.properties
 .idea/
-**/build/
 *.apk
 *.aab
 
-# 8. Node.js & Database (Code/backend & Code/webapp)
-node_modules/
+# 8. Node.js, Database, & Secrets (Code/backend & Code/webapp)
 **/node_modules/
 .next/
 **/data/*.db
-*.db
+Code/backend/data/*.json
 .env
-.env.local
-DesainPCB/README.txt
+.env.*
+!.env.example

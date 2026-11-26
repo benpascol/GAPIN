@@ -6,8 +6,10 @@ import { GARDU_LIST, generateTimeSeriesData } from "@/lib/mockData";
 import { mapMqttPayloadToSnapshot, mapDbRowToSnapshot, MqttPayload } from "@/lib/mqttMapper";
 import { Gardu } from "@/components/HeaderPanel";
 
-const MQTT_BROKER_URL = "wss://i5a8a511.ala.asia-southeast1.emqxsl.com:8084/mqtt";
-const MQTT_TOPIC = "gapin/gardu/+/telemetry";
+const MQTT_BROKER_URL = process.env.NEXT_PUBLIC_MQTT_BROKER_URL || "";
+const MQTT_USER = process.env.NEXT_PUBLIC_MQTT_USER || "";
+const MQTT_PASS = process.env.NEXT_PUBLIC_MQTT_PASS || "";
+const MQTT_TOPIC = process.env.NEXT_PUBLIC_MQTT_TOPIC || "gapin/gardu/+/telemetry";
 
 export interface AlertItem {
   id: string;
@@ -175,11 +177,15 @@ export const TelemetryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   // Persistent MQTT Connection
   useEffect(() => {
+    if (!MQTT_BROKER_URL) {
+      console.warn("[TelemetryContext] NEXT_PUBLIC_MQTT_BROKER_URL belum diset di .env.local. Melewati koneksi MQTT WSS.");
+      return;
+    }
     console.log("[TelemetryContext] Initializing persistent MQTT Client:", MQTT_BROKER_URL);
     const client = mqtt.connect(MQTT_BROKER_URL, {
       clientId: `gapin_web_${Math.random().toString(16).substring(2, 8)}`,
-      username: "pln_gardu_node",
-      password: "GapinPln2026Mjk",
+      username: MQTT_USER,
+      password: MQTT_PASS,
       clean: true,
       connectTimeout: 15000,
       reconnectPeriod: 5000,
