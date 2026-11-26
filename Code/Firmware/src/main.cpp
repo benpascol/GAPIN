@@ -5,6 +5,7 @@
 #include <Adafruit_MLX90614.h>
 #include <esp_task_wdt.h>
 #include <Preferences.h>
+#include "secrets.h"
 
 // Watchdog Timeout (Detik)
 #define WDT_TIMEOUT_SECONDS 60
@@ -48,10 +49,11 @@
 String activeAPN = "internet"; // APN default Telkomsel Prabayar
 
 // Broker Privat Resmi EMQX Cloud Serverless (MQTTS Port 8883)
-const char MQTT_BROKER[] = "tcp://i5a8a511.ala.asia-southeast1.emqxsl.com:8883";
+// Kredensial didefinisikan di include/secrets.h (lihat include/secrets.h.example)
+const char MQTT_BROKER[] = SECRET_MQTT_BROKER;
 
-const char MQTT_USER[] = "pln_gardu_node";
-const char MQTT_PASS[] = "GapinPln2026Mjk";
+const char MQTT_USER[] = SECRET_MQTT_USER;
+const char MQTT_PASS[] = SECRET_MQTT_PASS;
 
 const char MQTT_TOPIC_DATA[] = "gapin/gardu/G01/telemetry";
 const char MQTT_TOPIC_ALRT[] = "gapin/gardu/G01/alert";
@@ -192,6 +194,7 @@ String sendAT(const String& cmd, unsigned long timeout = 2000, bool printDebug =
   String response = "";
   unsigned long start = millis();
   while (millis() - start < timeout) {
+    esp_task_wdt_reset();
     while (Serial1.available()) {
       char c = Serial1.read();
       response += c;
@@ -219,6 +222,7 @@ String sendATAndWaitFor(const String& cmd, const String& expectedTag, unsigned l
   String response = "";
   unsigned long start = millis();
   while (millis() - start < timeout) {
+    esp_task_wdt_reset();
     while (Serial1.available()) {
       char c = Serial1.read();
       Serial.write(c); // Streaming langsung ke Serial Monitor
@@ -252,6 +256,7 @@ String sendPingA7670(const String& targetHost, unsigned long timeout = 15000) {
   String response = "";
   unsigned long start = millis();
   while (millis() - start < timeout) {
+    esp_task_wdt_reset();
     while (Serial1.available()) {
       char c = Serial1.read();
       Serial.write(c);
@@ -737,30 +742,36 @@ void loop() {
     hardPowerCycleModem();
   }
 
-  // --- INTERACTIVE SERIAL MONITOR HANDLER ---
+  // --- INTERACTIVE SERIAL MONITOR HANDLER (DENGAN FILTER ANTI-LOOPBACK) ---
   while (Serial.available()) {
     char c = Serial.read();
     if (c == '\r' || c == '\n') {
       if (userSerialBuffer.length() > 0) {
         userSerialBuffer.trim();
-        Serial.printf("\n⌨️ [USER INPUT] %s\n", userSerialBuffer.c_str());
-        
+        String upperCmd = userSerialBuffer;
+        upperCmd.toUpperCase();
+
         if (userSerialBuffer.equalsIgnoreCase("ping")) {
+          Serial.printf("\n⌨️ [USER INPUT] %s\n", userSerialBuffer.c_str());
           sendPingA7670("8.8.8.8", 15000);
         } else if (userSerialBuffer.equalsIgnoreCase("cek_nomor")) {
+          Serial.printf("\n⌨️ [USER INPUT] %s\n", userSerialBuffer.c_str());
           Serial.println("👉 [USSD] Menjalankan Dial *808# untuk Cek Nomor Kartu Telkomsel...");
           sendATAndWaitFor("AT+CUSD=1,\"*808#\",15", "+CUSD:", 10000);
         } else if (userSerialBuffer.equalsIgnoreCase("reset_kuota")) {
+          Serial.printf("\n⌨️ [USER INPUT] %s\n", userSerialBuffer.c_str());
           totalTxBytes = 0;
           lastSavedTxBytes = 0;
           prefs.putULong("tx_bytes", 0);
           Serial.printf("💳 [LOCAL] Kuota SIM Berhasil Di-Reset Manual via Serial Monitor! (Paket: %.0f MB, Terpakai: 0 KB)\n", simPackageTotalMb);
-        } else {
+        } else if (upperCmd.startsWith("AT")) {
+          Serial.printf("\n⌨️ [USER INPUT] %s\n", userSerialBuffer.c_str());
           sendATAndWaitFor(userSerialBuffer, "OK", 5000);
         }
+        // Abaikan teks lain (mencegah loopback TX0->RX0 memicu Watchdog crash)
         userSerialBuffer = "";
       }
-    } else {
+    } else if (userSerialBuffer.length() < 128) {
       userSerialBuffer += c;
     }
   }
