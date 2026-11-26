@@ -4,6 +4,10 @@ Repositori ini berisi kode sumber, aplikasi pemantauan, service backend, dan des
 
 Sistem ini berfungsi sebagai sentral cerdas di gardu trafo distribusi PLN untuk memantau kualitas kelistrikan (Tegangan, Arus, Frekuensi, Daya) serta mendeteksi potensi *overheating* busbar fasa R-S-T secara non-kontak sebelum terjadi kegagalan trafo.
 
+> [!IMPORTANT]
+> **Untuk Tim Penerus / Teknisi PT PLN (Persero) UP3 Mojokerto:**  
+> Panduan lengkap status proyek, detail pinout PCB, ontologi komponen, daftar belanja komponen (*BOM*), perbandingan opsi desain PCB (2-Layer Pabrik vs 1-Layer Etsa), *troubleshooting* RS-485 & modem, bedah kode lengkap, serta SOP lanjutan hingga instalasi gardu tersedia pada **[`BLUEPRINT.md`](./BLUEPRINT.md)**.
+
 ---
 
 ## 🏗 Arsitektur Sistem & Perangkat Keras
@@ -146,7 +150,8 @@ GAPIN/
 ├── DesainPCB/              # Desain Hardware PCB 2-Layer (KiCad 8.0)
 │   ├── DesainPCB.kicad_pcb # Layout PCB, Footprint, & Edge.Cuts
 │   └── DesainPCB.kicad_sch # Skematik Sirkuit GAPIN
-├── Docs/                   # Dokumentasi, Estimasi Payload, Gambar & Blueprint
+├── Docs/                   # Dokumentasi, Estimasi Payload, Gambar & Blueprint Assets
+├── BLUEPRINT.md            # Master Engineering Blueprint & Panduan Handover PLN
 ├── WHITEBOARD.md           # Grand Plan, Log Ide, & Status Tracker Proyek
 └── RULEBOOK.md             # Konstitusi Aturan Main & Gitflow Workflow
 ```
