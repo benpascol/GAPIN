@@ -280,6 +280,11 @@ Kesalahan paling umum saat _debugging_ GAPIN adalah tertukarnya 3 port serial ma
   }
   ```
 - **Remote _Downlink_ (`gapin/gardu/G01/cmd`):** Mendukung perintah jarak jauh `RESTART`/`REBOOT`, `SYNC_RTC`, dan `RESET_QUOTA` / `SET_QUOTA:<MB>`.
+- **Mode _4G-Primary_ + _Strict Wi-Fi Fallback_ + _Auto-Promote_ 5 Menit:**
+  - **Prioritas Mutlak 4G LTE:** Saat _boot_, `main.cpp` selalu mencoba menyalakan dan memverifikasi modem `A7670C` terlebih dahulu (`PWK` $\to$ `AT` $\to$ `AT+CPIN?` $\to$ `AT+CSQ`).
+  - **_Gate_ Ketat Sebelum Fallback:** Wi-Fi fallback (`WiFiClientSecure` + `PubSubClient` port `8883`) **hanya aktif** jika saat _boot_ modem tidak merespon `AT`, kartu SIM tidak `READY`, atau `CSQ=0` disertai gagal MQTT; atau saat _runtime_ modem gagal pulih setelah **2× siklus penuh `hardPowerCycleModem()`**.
+  - **_Anti-Lock-In_ (`tryPromoteModemFromFallback()`):** Selama di mode Wi-Fi fallback, setiap **5 menit** (`300.000 ms`) ESP32 otomatis menguji `Serial1` (termasuk 1× pulsa `PWK`). Begitu teknisi memasang modem baru yang sehat + SIM `READY`, ESP32 otomatis memutus Wi-Fi (`WIFI_OFF`) dan kembali ke **Mode Utama 4G LTE**.
+  - **Kredensial Firmware (`secrets.h`):** Seluruh kredensial MQTT & Wi-Fi fallback dipisah ke `Code/Firmware/include/secrets.h` (*gitignored*) dengan template di [`Code/Firmware/include/secrets.h.example`](./Code/Firmware/include/secrets.h.example).
 
 ### 6.2 Backend Server (`Code/backend/` — Node.js Express, Port `5000`)
 
@@ -287,7 +292,7 @@ Kesalahan paling umum saat _debugging_ GAPIN adalah tertukarnya 3 port serial ma
 - **`mqttCollector.js` (`116` baris):** Berlangganan `gapin/gardu/+/telemetry`, membersihkan `nan` $\to$ `null`, menghitung _NEMA Unbalance %_, _Anomaly Score_ (`0,05` normal; `0,45` bila suhu $\ge 55^\circ\text{C}$ atau unbalance $> 10\%$; `0,85` bila $\ge 70^\circ\text{C}$ atau $> 20\%$), dan _Health Index_ (`96`/`82`/`65`).
 - **`db.js` (`185` baris):** Konektor ganda — otomatis memakai **SQLite** (`data/gapin_telemetry.db`) secara lokal, dan langsung beralih ke **PostgreSQL / TimescaleDB** bila `USE_POSTGRES=true` di `.env`.
 - **`gdriveSync.js` (`205` baris):** Mengunggah cadangan _time-series_ ke folder Google Drive PLN via OAuth2 dengan proteksi _token expired_ (`invalid_grant` $\to$ HTTP `401` tanpa crash).
-- **Keamanan & Setup `.env`:** Salin [`Code/backend/.env.example`](./Code/backend/.env.example) menjadi `.env` lalu isi kredensial EMQX, PostgreSQL, dan Google OAuth2. _(Catatan audit `RULEBOOK.md` Pilar 5: kredensial EMQX yang saat ini masih tertulis di `main.cpp` dan `TelemetryContext.tsx` wajib dipindahkan ke `secrets.h` / `.env.local` sebelum publikasi eksternal)._
+- **Keamanan & Setup `.env`:** Seluruh kredensial rahasia sudah dipisahkan dari kode sumber ke 3 berkas lokal yang di-ignore Git: `Code/Firmware/include/secrets.h`, `Code/backend/.env`, dan `Code/webapp/.env.local`. Pengguna/tim penerus wajib menyalin ketiga berkas `.example` terkait dan mengisinya sesuai tutorial pada **Sub-bab 6.6** di bawah.
 
 ![Terminal Backend](./Docs/Blueprint_Assets/terminal_backend.png)
 _Gambar 6.1 Eksekusi Peladen Backend Node.js (`port 5000`), SQLite, dan Google Drive OAuth2._
@@ -325,6 +330,33 @@ _Gambar 6.3 Purwarupa Aplikasi Android `GAPIN SCADA Mobile` Berjalan pada Perang
 1. **Firmware (`main.cpp`):** Ubah topik `MQTT_TOPIC_DATA`, `MQTT_TOPIC_ALRT`, dan `MQTT_TOPIC_CMD` dari `G01` ke `G02` (dan seterusnya); _Client ID_ sudah otomatis unik berbasis alamat MAC chip ESP32 (`GAPIN_<MAC>`).
 2. **Backend (`mqttCollector.js`):** Sudah menggunakan _wildcard_ `gapin/gardu/+/telemetry` — otomatis mengenali dan menyimpan gardu baru tanpa ubah kode!
 3. **Webapp & Android:** Tambahkan entri metadata gardu baru (nama, ULP, koordinat GIS, rasio CT) pada `GARDU_LIST` di `Code/webapp/src/lib/mockData.ts` dan `GapinModels.kt`.
+
+### 6.6 Tutorial Setup EMQX Cloud Console & OAuth2 Google Drive
+
+Karena repositori ini tidak menyimpan kredensial produksi, ikuti langkah berikut saat menyiapkan sistem dari awal (*fresh clone*) atau saat mengganti akun/kredensial:
+
+#### A. Setup Broker MQTT di EMQX Cloud Console
+1. Buka **[EMQX Cloud Console](https://cloud-intl.emqx.com/)** lalu login atau daftar akun baru.
+2. Buat *Project* baru (misal `GAPIN`) dan pilih **New Deployment $\to$ EMQX Broker - Serverless** (region terdekat: `Asia-Pacific`, kuota gratis 1 GB trafik/bulan & 1.000 sesi).
+3. Catat informasi koneksi pada halaman **Deployment Overview**:
+   - **Address / Host:** misal `xxxxxxxx.ala.asia-southeast1.emqxsl.com`
+   - **MQTT over TLS Port:** `8883` (dipakai Firmware ESP32 & Backend Node.js)
+   - **WebSocket over TLS Port (WSS):** `8084` (dipakai Web Dashboard Next.js)
+4. Buka menu **Access Control $\to$ Authentication**, lalu klik **+ Add** untuk membuat username/password MQTT (misal `pln_gardu_node` + password kuat).
+5. *(Catatan Penting)* Jika deployment Serverless lama tidak menerima trafik, EMQX otomatis mengubah statusnya menjadi **`Stopped`**. Klik deployment tersebut lalu tekan **Start / Resume** hingga statusnya **`Running`** sebelum menyalakan perangkat.
+6. Masukkan Host, Port, Username, dan Password ke 3 berkas konfigurasi lokal (*gitignored*):
+   - [`Code/Firmware/include/secrets.h.example`](./Code/Firmware/include/secrets.h.example) $\to$ salin jadi `secrets.h`
+   - [`Code/backend/.env.example`](./Code/backend/.env.example) $\to$ salin jadi `.env`
+   - [`Code/webapp/.env.example`](./Code/webapp/.env.example) $\to$ salin jadi `.env.local`
+
+#### B. Setup OAuth2 Google Drive (Backup Snapshot Otomatis)
+1. Buka **[Google Cloud Console](https://console.cloud.google.com/)**, buat *Project* baru, lalu aktifkan **Google Drive API** di menu *APIs & Services $\to$ Library*.
+2. Masuk ke *APIs & Services $\to$ OAuth consent screen*, pilih **External**, isi nama aplikasi, dan tambahkan email akun Google Anda pada daftar **Test Users**.
+3. Masuk ke *Credentials $\to$ Create Credentials $\to$ OAuth client ID* (tipe **Web application**), lalu isi *Authorized redirect URI* dengan:
+   `http://localhost:5000/api/auth/google/callback`
+4. Salin `Client ID`, `Client Secret`, dan **Folder ID** tujuan Google Drive (ambil dari URL folder Drive: `drive.google.com/drive/folders/<FOLDER_ID>`) ke `Code/backend/.env`.
+5. Jalankan backend (`cd Code/backend && npm start`), lalu buka browser ke `http://localhost:5000/api/auth/google/login` untuk login akun Google. Token akan otomatis tersimpan di `Code/backend/data/gdrive_tokens.json` (*gitignored*).
+6. Jika token kedaluwarsa (`invalid_grant` / HTTP `401`), cukup buka ulang `/api/auth/google/login` untuk memperbarui otorisasi.
 
 ---
 
