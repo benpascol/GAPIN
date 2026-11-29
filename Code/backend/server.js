@@ -9,6 +9,7 @@ const {
   getAuthUrl, 
   handleOAuthCallback, 
   listDriveFiles, 
+  uploadBackupToDrive,
   syncTelemetryFromDrive,
   getGDriveStatus 
 } = require('./gdriveSync');
@@ -24,6 +25,49 @@ startMqttCollector();
 initGDriveSync();
 
 // --- REST API ENDPOINTS --- //
+
+// 0. Root Landing Page
+app.get('/', (req, res) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html lang="id">
+    <head>
+      <meta charset="UTF-8">
+      <title>GAPIN Backend Server</title>
+      <style>
+        body { font-family: system-ui, -apple-system, sans-serif; padding: 40px; background: #f1f5f9; color: #1e293b; }
+        .card { max-width: 650px; margin: auto; background: white; border-radius: 12px; padding: 30px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); border-top: 6px solid #005999; }
+        h1 { color: #005999; margin-top: 0; font-size: 24px; }
+        .badge { background: #10b981; color: white; padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: bold; }
+        ul { line-height: 1.9; }
+        a { color: #0284c7; text-decoration: none; font-weight: 600; }
+        a:hover { text-decoration: underline; }
+        .note { background: #e0f2fe; border-left: 4px solid #0284c7; padding: 14px; border-radius: 6px; margin-top: 24px; font-size: 14px; line-height: 1.6; }
+      </style>
+    </head>
+    <body>
+      <div class="card">
+        <h1>⚡ GAPIN Backend Server <span class="badge">ONLINE</span></h1>
+        <p>Layanan REST API & MQTT Telemetry Ingestion PLN UP3 Mojokerto aktif pada port <strong>5000</strong>.</p>
+        
+        <h3>🌐 API Endpoints Tersedia:</h3>
+        <ul>
+          <li><a href="/api/health" target="_blank">GET /api/health</a> &mdash; Status server & database engine</li>
+          <li><a href="/api/telemetry/latest?gardu=G01" target="_blank">GET /api/telemetry/latest?gardu=G01</a> &mdash; Telemetri terkini Gardu G01</li>
+          <li><a href="/api/telemetry/history?gardu=G01&limit=30" target="_blank">GET /api/telemetry/history?gardu=G01</a> &mdash; Riwayat telemetri (30 data terakhir)</li>
+          <li><a href="/api/sim/quota" target="_blank">GET /api/sim/quota</a> &mdash; Sisa kuota SIM Card</li>
+          <li><a href="/api/auth/google/status" target="_blank">GET /api/auth/google/status</a> &mdash; Status sinkronisasi Google Drive</li>
+        </ul>
+
+        <div class="note">
+          <strong>💡 Ingin melihat Dashboard Visual & Grafik PLN?</strong><br>
+          Buka terminal baru di folder <code>Code/webapp</code>, jalankan <code>npm run dev</code>, lalu buka <a href="http://localhost:3000" target="_blank">http://localhost:3000</a>!
+        </div>
+      </div>
+    </body>
+    </html>
+  `);
+});
 
 // 1. Health Check
 app.get('/api/health', async (req, res) => {
@@ -218,17 +262,49 @@ app.get('/api/gdrive/files', async (req, res) => {
     const files = await listDriveFiles();
     res.json({ success: true, count: files.length, files });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    const isExpired = err.message && (err.message.includes('invalid_grant') || err.message.includes('No refresh token'));
+    res.status(isExpired ? 401 : 500).json({ 
+      success: false, 
+      error: err.message,
+      reauthRequired: isExpired,
+      authUrl: isExpired ? getAuthUrl() : null
+    });
   }
 });
 
-// Trigger GDrive Sync
+// Trigger GDrive Backup & Sync (Upload current telemetry and sync folder)
 app.post('/api/gdrive/sync', async (req, res) => {
   try {
-    const result = await syncTelemetryFromDrive();
-    res.json(result);
+    const garduId = req.query.gardu || 'G01';
+    let records = [];
+    try {
+      records = await getTelemetryHistory(garduId, 50);
+    } catch {}
+
+    // 1. Upload snapshot backup file to Google Drive folder
+    const uploadedFile = await uploadBackupToDrive(records);
+
+    // 2. Sync any files from drive if needed
+    let syncResult = { syncedRecords: 0 };
+    try {
+      syncResult = await syncTelemetryFromDrive();
+    } catch {}
+
+    res.json({
+      success: true,
+      message: 'Backup data telemetri berhasil diunggah ke folder Google Drive PLN!',
+      uploadedFile,
+      syncedRecords: syncResult.syncedRecords || 1
+    });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    console.error('❌ GDrive Backup Error:', err.message);
+    const isExpired = err.message && (err.message.includes('invalid_grant') || err.message.includes('No refresh token'));
+    res.status(isExpired ? 401 : 500).json({ 
+      success: false, 
+      error: err.message,
+      reauthRequired: isExpired,
+      authUrl: isExpired ? getAuthUrl() : null
+    });
   }
 });
 

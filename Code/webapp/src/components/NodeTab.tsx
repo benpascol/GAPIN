@@ -81,22 +81,22 @@ export default function NodeTab({ selectedGardu, currentSnapshot }: NodeTabProps
 
       <div className="glass-panel-pln rounded-2xl p-6 shadow-lg md:col-span-2">
         <h3 className="font-extrabold text-sky-950 text-sm mb-4 flex items-center space-x-2">
-          <Wifi className="h-5 w-5 text-amber-600" />
-          <span>Monitoring SIM Card IoT M2M & Konektivitas 4G LTE (Modem A7670C)</span>
+          <Wifi className="h-5 w-5 text-red-600" />
+          <span>Monitoring SIM Card Seluler & Konektivitas 4G LTE (Modem A7670C)</span>
         </h3>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="p-4 rounded-xl bg-white border border-sky-200 space-y-1 shadow-sm">
             <div className="text-xs text-slate-600 font-medium">Provider & Kartu SIM</div>
             <div className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse"></span>
-              Indosat Ooredoo M2M (IM3)
+              <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse"></span>
+              Telkomsel SIMPATI IoT
             </div>
             <div className="text-[11px] font-mono text-sky-800 font-semibold">ICCID: 8962 0100 0018 2557 6743</div>
           </div>
 
           <div className="p-4 rounded-xl bg-white border border-sky-200 space-y-1 shadow-sm">
-            <div className="text-xs text-slate-600 font-medium">Sisa Kuota Data M2M (Bulanan)</div>
+            <div className="text-xs text-slate-600 font-medium">Sisa Kuota Paket SIMPATI (Bulanan)</div>
             <div className="font-bold text-sky-800 text-base font-mono">
               1.62 GB <span className="text-xs text-slate-600 font-normal">/ 2.00 GB (81% Tersedia)</span>
             </div>
@@ -106,12 +106,12 @@ export default function NodeTab({ selectedGardu, currentSnapshot }: NodeTabProps
           </div>
 
           <div className="p-4 rounded-xl bg-white border border-sky-200 space-y-1 shadow-sm">
-            <div className="text-xs text-slate-600 font-medium">Status Jaringan & REST API</div>
+            <div className="text-xs text-slate-600 font-medium">Status Jaringan & Paket Data</div>
             <div className="font-bold text-emerald-700 text-sm flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-emerald-500"></span>
-              Cisco Jasper API: OK (Active)
+              Layanan SIMPATI: Aktif (4G LTE)
             </div>
-            <div className="text-[11px] font-mono text-slate-700 font-semibold">APN: m2m.indosat.com | Signal: -73 dBm (Strong)</div>
+            <div className="text-[11px] font-mono text-slate-700 font-semibold">APN: telkomsel | Signal: -73 dBm (Strong)</div>
           </div>
         </div>
       </div>

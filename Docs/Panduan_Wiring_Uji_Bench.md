@@ -334,3 +334,25 @@ Lakukan pemeriksaan menyeluruh sebelum menyalakan saklar stopkontak PLN 220V unt
 4. [ ] **Verifikasi Jumper Common Ground:** Pastikan Rel Biru Atas dan Rel Biru Bawah terhubung kuat dengan kawat jumper.
 5. [ ] **Verifikasi Resistor Pull-Up:** Pastikan kedua resistor 4.7kΩ terpasang dari Rel Merah Bawah (+3.3V) ke Kolom 30 dan 31.
 6. [ ] **Verifikasi Sambungan RS485:** Pastikan kabel A+ dan B- terpasang kencang di terminal KWH Meter Fort FCN3000.
+
+---
+
+## 🛠️ 11. Spesifikasi Fabrikasi PCB GAPIN Rev 2 & Transisi ke Board Permanen
+
+Setelah pengujian di breadboard selesai dan tervalidasi, rangkaian dipindahkan ke PCB permanen **GAPIN Rev 2** dengan parameter desain yang telah diaudit:
+
+1. **Kompatibilitas ESP32-WROOM-32U vs ESP-32S:**
+   * **Pinout Identik:** Seluruh pemetaan pin sinyal (I2C GPIO 21/22, UART1 Modem GPIO 14/27/12, UART2 RS485 GPIO 16/17/4) 100% identik antara ESP-32S dan ESP32-WROOM-32U.
+   * **Antena Eksternal IPEX/U.FL:** ESP32-WROOM-32U memiliki konektor antena eksternal IPEX. Untuk sistem GAPIN, antena WiFi/BLE ESP32 tidak wajib dipasang karena seluruh transmisi telemetri SCADA berjalan lewat modem 4G LTE SIMCom A7670C.
+   * **Pitch Socket Fisik:** Jarak baris header kiri (`J5`) ke kanan (`J6`) dikunci tepat pada **$25.40\text{ mm}$ ($1.00\text{ inch}$)** untuk DevKit 38-Pin.
+2. **Modul MAX485 Transceiver:**
+   * Jarak header TTL (`J3`) ke BUS (`J10`) dikunci tepat pada **$41.00\text{ mm}$ ($4.1\text{ cm}$)**.
+3. **Modul RTC DS3231 4-Pin:**
+   * Menggunakan footprint 4-pin vertikal: `Pin 1: SCL` $\rightarrow$ `Pin 2: SDA` $\rightarrow$ `Pin 3: +3.3V` $\rightarrow$ `Pin 4: GND`.
+4. **Parameter DFM (Design for Manufacturing) Solder Manual:**
+   * Diameter Pad Tembaga: **$1.95\text{ mm}$**
+   * Diameter Lubang Bor (*Drill*): **$1.15\text{ mm}$** (ramah mata bor $1.0\text{ mm} - 1.1\text{ mm}$ etsa lokal).
+   * Lebar Jalur Rel Daya (+5V & GND): **$1.20\text{ mm}$** (anti-drop voltage transmisi 4G 2A).
+   * Teardrops & Fillet: Aktif di seluruh pad dan percabangan T-junction untuk mencegah pad terkelupas (*pad lifting*).
+   * Status DRC KiCad 10: **0 Unconnected, 0 Shorts, 0 Footprint Errors**.
+

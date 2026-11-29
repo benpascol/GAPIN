@@ -1,8 +1,0 @@
-{
-  "access_token": "ya29.a0AdMD6EijIOzcj7eGP950l9dqd7x893saHjM5FD-7syht1actQ-1W65dWk1gd8vvZOEaNqMK0iPsD32m-R13OxcgMEeAYCgRabHdBpqS8chdr_COAiQq1pHa95Bl_a52UwMckmxSAAMQ7JwL6oyvT8H_uCBNDNihvu7-MDPqF0AfFfqsdk5W5uOf88MZ5BeSMo2rTiGoaCgYKAdYSARUSFQHGX2MirF8YYqzi97a5O-vuAAWLuQ0206",
-  "refresh_token": "1//0g_BzLFHjGJc_CgYIARAAGBASNwF-L9IrM46VfdB3q2mORgBtrdQsuh34NEPRL8s24DG5Q_fFv2t27xbs1jWTPEFax9UpRSU-rKk",
-  "scope": "https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly",
-  "token_type": "Bearer",
-  "refresh_token_expires_in": 604799,
-  "expiry_date": 1788842161867
-}
