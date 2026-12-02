@@ -13,7 +13,8 @@
 
 > [!IMPORTANT]
 > **Untuk Tim Penerus / Teknisi PT PLN (Persero) UP3 Mojokerto:**  
-> Panduan lengkap status proyek, detail pinout PCB `J1`–`J11`, ontologi komponen, daftar belanja komponen (*BOM*), perbandingan desain PCB (2-Layer Pabrik vs 1-Layer Etsa), *troubleshooting* RS-485 & modem, bedah kode lengkap, serta SOP instalasi gardu tersedia pada **[`BLUEPRINT.md`](./BLUEPRINT.md)**.
+> - **Baru mulai dari nol (belum terbiasa Git, VS Code, Node.js, KiCad, atau Android Studio)?** Baca **[`PANDUAN.md`](./PANDUAN.md)** untuk tutorial langkah demi langkah dari instalasi hingga *smoke test*.
+> - **Panduan teknis lengkap (pinout PCB `J1`–`J11`, ontologi komponen, *BOM*, perbandingan PCB 2-Layer vs 1-Layer, bedah kode, & pengembangan lanjutan):** Baca **[`BLUEPRINT.md`](./BLUEPRINT.md)**.
 
 > [!WARNING]
 > **Wajib Konfigurasi Kredensial Sebelum Menjalankan Proyek:**  
@@ -149,6 +150,7 @@ GAPIN/
 ├── DesainPCB/              # Desain PCB 2-Layer KiCad 10 + Gerber_GAPIN_Production_Ready.zip
 ├── Docs/                   # Dokumentasi teknis, datasheet, & Blueprint_Assets/
 ├── BLUEPRINT.md            # Master Engineering Blueprint & Panduan Handover PLN
+├── PANDUAN.md              # Panduan Pemula dari Nol (Git, VS Code, KiCad, & FAQ)
 ├── WHITEBOARD.md           # Grand Plan, Roadmap 4 Pilar & Status Tracker
 ├── RULEBOOK.md             # Konstitusi Aturan Main, Keamanan & Gitflow Workflow
 └── LICENSE                 # MIT License

@@ -7,6 +7,10 @@ Dokumen ini merupakan **kitab rujukan teknis terpadu (_Master Engineering Ontolo
 
 ---
 
+> [!NOTE]
+> **Baru Mengenal Git, VS Code, Node.js, KiCad, atau Android Studio?**  
+> Baca terlebih dahulu **[`PANDUAN.md`](./PANDUAN.md)** — panduan pemula *Zero-to-Hero* langkah demi langkah dari nol (cara daftar & install Git, cara `clone`/`pull`/`commit`/`push`, peta folder, ekstensi VS Code, KiCad, hingga kamus error umum).
+
 ## DAFTAR ISI
 
 1. [Navigasi Repositori & _The Holy Trinity of Docs_](#1-navigasi-repositori--the-holy-trinity-of-docs)
@@ -16,6 +20,7 @@ Dokumen ini merupakan **kitab rujukan teknis terpadu (_Master Engineering Ontolo
 5. [Deep-Dive RS-485 Modbus RTU, Masalah Serial (`0xE2` & Loopback), & Cara Cek Serial](#5-deep-dive-rs-485-modbus-rtu-masalah-serial--cara-cek-serial)
 6. [Bedah Rinci Kode Perangkat Lunak (Firmware, Backend, Webapp, Android, & Ekspansi Multi-Gardu)](#6-bedah-rinci-kode-perangkat-lunak)
 7. [BOM Belanja Lanjutan, Daftar Jebakan Fatal, SOP Eksekusi, & Roadmap 4 Pilar](#7-bom-belanja-lanjutan-daftar-jebakan-fatal-sop-eksekusi--roadmap-4-pilar)
+8. [Panduan Teknis Pengembangan Lanjutan (Yang Perlu Diselesaikan Tim PLN)](#8-panduan-teknis-pengembangan-lanjutan-yang-perlu-diselesaikan-tim-pln)
 
 ---
 
@@ -391,3 +396,105 @@ Karena repositori ini tidak menyimpan kredensial produksi, ikuti langkah berikut
 2. **Tahap 2 (Pilar 2 — Pelaporan Excel `.xlsx`):** Kembangkan generator `.xlsx` 4-sheet rekonsiliasi trafo vs billman pada `Code/backend` / `/laporan` melengkapi ekspor `.csv` & `.pdf` yang sudah aktif.
 3. **Tahap 3 (Pilar 3 — Hosting Mandiri):** _Deploy_ `Code/backend` + `PostgreSQL/TimescaleDB` + `Code/webapp` pada Mini PC / VPS internal PLN UP3 Mojokerto (lepas dari laptop).
 4. **Tahap 4 (Pilar 4 — Integrasi Android & Pemasangan Gardu):** Sambungkan `Code/aplikasi` ke server produksi, cetak PCB Rev 2 PTH, lalu pasang di panel PHB-TR gardu target sesuai SOP K3 PLN.
+
+---
+
+## 8. Panduan Teknis Pengembangan Lanjutan (Yang Perlu Diselesaikan Tim PLN)
+
+Bab ini menjadi peta kerja praktis bagi tim penerus PT PLN (Persero) UP3 Mojokerto untuk menyelesaikan proyek GAPIN dari tahap *Pre-Deployment (Bench Verified)* menuju operasional penuh di gardu distribusi.
+
+### 8.1 Peta Pekerjaan Tersisa (*Handover Backlog*)
+
+| Domain | Status Terakhir | Pekerjaan yang Harus Dilanjutkan | Target Berkas / Lokasi |
+| :--- | :--- | :--- | :--- |
+| **Hardware Modem & 3-Fasa** | Modem `A7670C` terindikasi mati (`PWK 0,07 V`); uji meja baru 1 fasa | Uji isolasi / ganti modem `FS-MCore-A7670C V1.2`, pasang kartu SIM aktif, uji baca 3-fasa penuh + CT di panel gardu | `DesainPCB/` & panel PHB-TR |
+| **Desain PCB 1-Layer (Opsional)** | PCB 2-Layer sudah **0 DRC Error** (`Gerber_GAPIN_Production_Ready.zip`) | Jika PLN ingin mencetak mandiri dengan metode etsa kimia tanpa pabrik, buat varian layout 1-layer + jumper kawat di folder terpisah | `DesainPCB/1Layer/` *(baru)* |
+| **Pilar 2 — Ekspor Excel `.xlsx`** | Saat ini baru tersedia ekspor `.csv` dan `.pdf` kop PLN | Tambah ekspor `.xlsx` 4-sheet + rekonsiliasi susut trafo vs data Billman ULP | `Code/webapp/src/lib/reportGenerator.ts` & `src/app/laporan/page.tsx` |
+| **Pilar 3 — Server Mandiri 24/7** | Backend & Webapp masih dijalankan manual di laptop (`localhost`) | *Deploy* ke Mini PC / VPS PLN dengan **PM2**, aktifkan **PostgreSQL**, dan ekstrak URL API `localhost:5000` ke env | `Code/backend/db.js` & `Code/webapp/src/context/TelemetryContext.tsx` |
+| **Pilar 4 — Android App Live** | Aplikasi Android masih berjalan pada *Demo Mode* (`startSimulationEngine`) | Ganti sumber data `GapinViewModel.kt` ke REST API Backend / MQTT Broker asli, lalu build `.apk` rilis | `Code/aplikasi/.../data/GapinViewModel.kt` |
+
+---
+
+### 8.2 Tutorial Pengembangan Hardware & Ekspansi Lapangan
+
+#### A. Mengganti Modem & Menghidupkan Kembali Telemetri 4G
+1. Uji modem `FS-MCore-A7670C` langsung ke `PSU 5 V / 6 A` dengan **antena 4G terpasang**. Jika LED `P` tetap padam, beli modul pengganti tipe yang sama (**`FS-MCore-A7670C V1.2`** 7-pin agar langsung cocok dengan header `J2` di PCB).
+2. Pasang Nano-SIM Telkomsel aktif, isi `SECRET_MQTT_BROKER`, `SECRET_MQTT_USER`, `SECRET_MQTT_PASS` pada `Code/Firmware/include/secrets.h`, lalu nyalakan ESP32.
+3. Firmware `main.cpp` **tidak perlu diubah** untuk kembali ke 4G: karena *4G-Primary* adalah mode bawaan, begitu modem sehat terpasang, ESP32 otomatis memprioritaskan 4G LTE (bahkan bila sebelumnya sedang berada di mode Wi-Fi Fallback, ia akan otomatis pindah kembali dalam maksimal 5 menit).
+
+#### B. Pengawatan 3-Fasa Penuh & Kalibrasi Rasio CT di Gardu
+1. Pastikan tegangan fasa `Ua (11)`, `Ub (12)`, `Uc (13)`, dan netral `Un (14)` pada terminal belakang `FORT FCN300` diproteksi *Fuse* `2 A`.
+2. Sambungkan 3 buah CT (*Current Transformer*) fasa R, S, T ke terminal `4–9` (`Ia*/Ia`, `Ib*/Ib`, `Ic*/Ic`) sesuai polaritas `S1/S2`.
+3. Sesuaikan rasio CT pada menu pengaturan `FORT FCN300` dan catat rasio tersebut di metadata Webapp (`Code/webapp/src/lib/mockData.ts`) agar kalkulasi beban & susut akurat.
+4. Untuk pemasangan di **gardu ke-2, ke-3, dst. (`G02`, `G03`, ...)**:
+   - Ubah konstanta topik di `Code/Firmware/src/main.cpp` (`MQTT_TOPIC_DATA`, `ALRT`, `CMD` dan `"id":"G01"` $\to$ `"G02"`).
+   - Tambahkan entri gardu baru pada array `GARDU_LIST` di `Code/webapp/src/lib/mockData.ts` (isi `id`, `name`, `ulp`, koordinat `lat`/`lng`, `ctRatio`, dan `capacityKva`).
+
+---
+
+### 8.3 Tutorial Pilar 2: Menambah Ekspor Excel Multi-Sheet (`.xlsx`)
+
+1. **Install library ExcelJS** di folder Webapp:
+   ```powershell
+   cd Code\webapp
+   npm install exceljs
+   ```
+2. **Tambahkan fungsi generator di `Code/webapp/src/lib/reportGenerator.ts`:**
+   - Buat fungsi `exportReconciliationXLSX(gardu, snapshot, historyData, billmanKwh)` yang menghasilkan 4 *worksheet*:
+     1. **`Rekonsiliasi_Susut`:** Membandingkan total energi terukur trafo gardu (kWh) terhadap total pemakaian pelanggan dari data Billman ULP, lalu menghitung `Susut_kWh = kWh_Gardu - kWh_Billman` dan `Susut_Persen (%)`.
+     2. **`Beban_WBP_LWBP`:** Pemisahan rata-rata beban puncak **WBP (`17:00–22:00`)** vs luar beban puncak **LWBP (`22:00–17:00`)**.
+     3. **`Logbook_Shift`:** Mengambil data jurnal operator yang tersimpan di `localStorage` pada halaman `/laporan`.
+     4. **`Raw_Telemetri`:** Seluruh baris *time-series* dari SQLite/PostgreSQL.
+3. **Pasang tombol pemicu di `Code/webapp/src/app/laporan/page.tsx`:**
+   - Tambahkan input angka sederhana *"Total kWh Billman ULP"* dan tombol **"Ekspor Excel (.xlsx)"** di sebelah tombol CSV & PDF yang sudah ada.
+
+---
+
+### 8.4 Tutorial Pilar 3: Deploy Backend & Webapp 24/7 ke Server / Mini PC / VPS PLN
+
+#### A. Beralih dari SQLite ke PostgreSQL (Untuk Skala Banyak Gardu)
+1. Install **PostgreSQL 15+** (atau TimescaleDB) pada server PLN/VPS, lalu buat database kosong bernama `gapin_db`.
+2. Buka `Code/backend/.env`, tambahkan variabel berikut:
+   ```env
+   USE_POSTGRES=true
+   POSTGRES_HOST=127.0.0.1
+   POSTGRES_PORT=5432
+   POSTGRES_USER=postgres
+   POSTGRES_PASSWORD=password_postgres_anda
+   POSTGRES_DB=gapin_db
+   ```
+3. Saat `node server.js` dijalankan, `Code/backend/db.js` **otomatis** beralih dari SQLite ke PostgreSQL dan membuat tabel `gardu_telemetry` beserta indeks `idx_gardu_ts`.
+
+#### B. Agar Webapp Bisa Diakses dari Komputer Lain (Bukan Hanya `localhost`)
+1. Pada `Code/webapp/src/context/TelemetryContext.tsx`, baris `fetch("http://localhost:5000/api/telemetry/history...")` saat ini masih menunjuk ke `localhost:5000`.
+2. Ubah menjadi `const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";`, lalu isi `NEXT_PUBLIC_API_URL=http://<IP_SERVER_PLN>:5000` di `Code/webapp/.env.local`.
+
+#### C. Menjalankan Otomatis 24/7 dengan PM2 (Anti-Mati saat Terminal Ditutup)
+```powershell
+npm install -g pm2
+
+# 1. Jalankan Backend
+cd Code\backend
+npm install --production
+pm2 start server.js --name gapin-backend
+
+# 2. Build & Jalankan Webapp Mode Produksi
+cd ..\webapp
+npm install
+npm run build
+pm2 start npm --name gapin-webapp -- start
+
+# 3. Simpan daftar proses agar otomatis jalan saat server restart
+pm2 save
+```
+
+---
+
+### 8.5 Tutorial Pilar 4: Menyambungkan Aplikasi Android ke Server Asli
+
+1. Buka folder `Code/aplikasi` di **Android Studio** (pastikan Gradle JDK memakai **`JVM 21`**).
+2. Tambahkan dependensi **OkHttp / Retrofit** (atau **Eclipse Paho Android MQTT**) di `Code/aplikasi/app/build.gradle.kts`.
+3. Buka `Code/aplikasi/app/src/main/java/com/pln/gapin/data/GapinViewModel.kt`:
+   - Matikan/hapus pemanggilan `startSimulationEngine()` pada blok `init { ... }`, dan ubah default `isSimulated = false`.
+   - Buat coroutine *loop* setiap 5 detik yang memanggil `GET http://<IP_SERVER_PLN>:5000/api/telemetry/latest?gardu=G01`, mem-parsing JSON dengan `Gson`, lalu memperbarui `_uiState.update { ... }` dan memanggil `setMqttConnectionState(true)`.
+4. Uji di perangkat Android fisik via USB Debugging, lalu generate APK melalui menu **Build $\to$ Build Bundle(s) / APK(s) $\to$ Build APK(s)**.
